@@ -616,6 +616,9 @@ var TRANSLATIONS = {
     no_pool_yet: "No pool chores yet.",
     unassigned: "Unassigned",
     available: "Available",
+    once_a_week: "Once a week",
+    done_this_week: "Done this week",
+    once_a_week_help: "Once claimed and finished, it can't be claimed again until next week (weeks start Sunday).",
     of_done: "{done} of {total} done",
     pts: "pts",
     sync_failed: "Sync failed \u2014 changes saved on this device only.",
@@ -715,6 +718,9 @@ var TRANSLATIONS = {
     no_pool_yet: "A\xFAn no hay tareas extra.",
     unassigned: "Sin asignar",
     available: "Disponible",
+    once_a_week: "Una vez por semana",
+    done_this_week: "Hecho esta semana",
+    once_a_week_help: "Una vez reclamada y terminada, no se puede volver a reclamar hasta la pr\xF3xima semana (la semana empieza el domingo).",
     of_done: "{done} de {total} hechas",
     pts: "pts",
     sync_failed: "Error de sincronizaci\xF3n \u2014 cambios guardados solo en este dispositivo.",
@@ -814,6 +820,9 @@ var TRANSLATIONS = {
     no_pool_yet: "Noch keine Bonus-Aufgaben.",
     unassigned: "Nicht zugewiesen",
     available: "Verf\xFCgbar",
+    once_a_week: "Einmal pro Woche",
+    done_this_week: "Diese Woche erledigt",
+    once_a_week_help: "Nach dem Erledigen erst n\xE4chste Woche wieder verf\xFCgbar (Woche beginnt am Sonntag).",
     of_done: "{done} von {total} erledigt",
     pts: "Pkt.",
     sync_failed: "Synchronisierung fehlgeschlagen \u2014 \xC4nderungen nur auf diesem Ger\xE4t gespeichert.",
@@ -913,6 +922,9 @@ var TRANSLATIONS = {
     no_pool_yet: "Pas encore de t\xE2ches bonus.",
     unassigned: "Non assign\xE9e",
     available: "Disponible",
+    once_a_week: "Une fois par semaine",
+    done_this_week: "Fait cette semaine",
+    once_a_week_help: "Une fois r\xE9clam\xE9e et termin\xE9e, elle ne peut plus \xEAtre r\xE9clam\xE9e avant la semaine prochaine (la semaine commence le dimanche).",
     of_done: "{done} sur {total} faites",
     pts: "pts",
     sync_failed: "\xC9chec de la synchronisation \u2014 modifications enregistr\xE9es uniquement sur cet appareil.",
@@ -1012,6 +1024,9 @@ var TRANSLATIONS = {
     no_pool_yet: "Nog geen bonusklusjes.",
     unassigned: "Niet toegewezen",
     available: "Beschikbaar",
+    once_a_week: "E\xE9n keer per week",
+    done_this_week: "Deze week gedaan",
+    once_a_week_help: "Na afronden pas volgende week weer te claimen (week begint op zondag).",
     of_done: "{done} van {total} klaar",
     pts: "ptn",
     sync_failed: "Synchronisatie mislukt \u2014 wijzigingen alleen op dit apparaat opgeslagen.",
@@ -1062,7 +1077,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.0.1";
+var CARD_VERSION = "2.1.0";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -1199,6 +1214,13 @@ function dateKey(d3) {
   const mm = String(d3.getMonth() + 1).padStart(2, "0");
   const dd = String(d3.getDate()).padStart(2, "0");
   return `${d3.getFullYear()}-${mm}-${dd}`;
+}
+function weekStartKey(key) {
+  const [y3, m2, d3] = String(key || "").split("-").map(Number);
+  if (!y3 || !m2 || !d3) return "";
+  const dt = new Date(y3, m2 - 1, d3);
+  dt.setDate(dt.getDate() - dt.getDay());
+  return dateKey(dt);
 }
 function isWeekday() {
   const d3 = (/* @__PURE__ */ new Date()).getDay();
@@ -1690,23 +1712,55 @@ var ChoreTrackerCard = class extends i4 {
   }
   // A claimed Available Chore goes back in the pool once the member's copy
   // has been retired (the day after it was finished), so it can be claimed
-  // again every day. Unfinished or pending claims keep their copy.
-  _releaseFinishedClaims() {
-    const live = new Set((this._data.chores || []).map((c4) => c4._poolRef).filter(Boolean));
+  // again every day. "Once a week" chores remember when they were finished
+  // and stay hidden until next week; if one was claimed but not finished by
+  // the end of the day, it goes back so anyone can claim it again.
+  // Runs before one-off retirement so finished copies are still visible.
+  _releaseFinishedClaims(today) {
     let changed = false;
+    const chores = this._data.chores || [];
     (this._data.pool || []).forEach((p3) => {
-      if (p3.claimedBy && !live.has(p3.id)) {
+      if (!p3.claimedBy) return;
+      const copy = chores.find((c4) => c4._poolRef === p3.id);
+      if (!copy) {
+        p3.claimedBy = null;
+        changed = true;
+        return;
+      }
+      const st = (copy.memberStates || {})[p3.claimedBy] || {};
+      if (st.completed && st.completedDate && st.completedDate !== today && p3.doneDate !== st.completedDate) {
+        p3.doneDate = st.completedDate;
+        changed = true;
+      }
+      const claimedBefore = copy.claimedDate && copy.claimedDate !== today;
+      if (p3.weekly && claimedBefore && !st.completed && !st.pending) {
+        this._data.chores = (this._data.chores || []).filter((c4) => c4 !== copy);
         p3.claimedBy = null;
         changed = true;
       }
     });
+    if (changed) {
+      const live = new Set((this._data.chores || []).map((c4) => c4._poolRef).filter(Boolean));
+      (this._data.pool || []).forEach((p3) => {
+        if (p3.claimedBy && !live.has(p3.id)) p3.claimedBy = null;
+      });
+    }
     return changed;
+  }
+  _doneThisWeek(poolChore, today = todayStr()) {
+    return !!(poolChore.weekly && poolChore.doneDate && weekStartKey(poolChore.doneDate) === weekStartKey(today));
   }
   // Auto-reset chores based on recurrence schedule
   _checkRecurrenceResets() {
     const today = todayStr();
-    let changed = this._retireFinishedOneOffs(today);
-    changed = this._releaseFinishedClaims() || changed;
+    let changed = this._releaseFinishedClaims(today);
+    changed = this._retireFinishedOneOffs(today) || changed;
+    if (changed) {
+      const live = new Set((this._data.chores || []).map((c4) => c4._poolRef).filter(Boolean));
+      (this._data.pool || []).forEach((p3) => {
+        if (p3.claimedBy && !live.has(p3.id)) p3.claimedBy = null;
+      });
+    }
     (this._data.chores || []).forEach((chore) => {
       if (!chore.recurrence || chore.recurrence === "none") return;
       (chore.assignedTo || []).forEach((memberId) => {
@@ -1829,7 +1883,7 @@ var ChoreTrackerCard = class extends i4 {
     member.streak = streak;
   }
   _getPoolChores() {
-    return (this._data.pool || []).filter((c4) => !c4.claimedBy);
+    return (this._data.pool || []).filter((c4) => !c4.claimedBy && !this._doneThisWeek(c4));
   }
   _eligibleClaimers() {
     return (this._data.members || []).filter((m2) => this._allChoresDone(m2.id));
@@ -2557,6 +2611,8 @@ var ChoreTrackerCard = class extends i4 {
           <input class="form-input" id="pc-points" type="number" min="0" .value=${String(chore.points || 0)} />
           <label>${this._t("dollar_value")}</label>
           <input class="form-input" id="pc-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
+          <label class="checkbox-row"><input type="checkbox" id="pc-weekly" .checked=${!!chore.weekly} /> 📅 ${this._t("once_a_week")}</label>
+          <div class="form-hint">${this._t("once_a_week_help")}</div>
           <div class="form-actions">
             <button class="primary-btn" @click=${() => this._savePoolChore(editing)}>${this._t("save")}</button>
             <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
@@ -2575,7 +2631,7 @@ var ChoreTrackerCard = class extends i4 {
               <span class="chore-emoji">${c4.emoji || getChoreEmoji(c4.title)}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${c4.title}</div>
-                <div class="admin-item-meta">${claimer ? this._t("claimed_by", { name: claimer.name }) : this._t("available")} · ⭐${c4.points || 0} · 💵$${num(c4.dollars).toFixed(2)}</div>
+                <div class="admin-item-meta">${claimer ? this._t("claimed_by", { name: claimer.name }) : this._doneThisWeek(c4) ? `\u2705 ${this._t("done_this_week")}` : this._t("available")}${c4.weekly ? ` \xB7 \u{1F4C5} ${this._t("once_a_week")}` : ""} · ⭐${c4.points || 0} · 💵$${num(c4.dollars).toFixed(2)}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn dark move-btn" ?disabled=${pool[0]?.id === c4.id}
@@ -2957,12 +3013,13 @@ var ChoreTrackerCard = class extends i4 {
     const emoji = this._getInput("pc-emoji")?.value?.trim() || "";
     const points = Math.max(0, Math.round(num(this._getInput("pc-points")?.value)));
     const dollars = Math.max(0, round2(this._getInput("pc-dollars")?.value));
+    const weekly = !!this._getInput("pc-weekly")?.checked;
     if (editing === "new-pool") {
       if (!this._data.pool) this._data.pool = [];
-      this._data.pool.push({ id: this._uid(), title, emoji, points, dollars, claimedBy: null });
+      this._data.pool.push({ id: this._uid(), title, emoji, points, dollars, weekly, claimedBy: null });
     } else {
       const chore = (this._data.pool || []).find((c4) => c4.id === editing);
-      if (chore) Object.assign(chore, { title, emoji, points, dollars });
+      if (chore) Object.assign(chore, { title, emoji, points, dollars, weekly });
     }
     this._saveData();
     this._cancelEdit();
@@ -2984,7 +3041,7 @@ var ChoreTrackerCard = class extends i4 {
   // one — they earn that reward only, never both.
   _claimChore(choreId, memberId, rewardType) {
     const poolChore = (this._data.pool || []).find((c4) => c4.id === choreId);
-    if (!poolChore || poolChore.claimedBy) return;
+    if (!poolChore || poolChore.claimedBy || this._doneThisWeek(poolChore)) return;
     if (!this._allChoresDone(memberId)) return;
     const hasBoth = num(poolChore.points) > 0 && num(poolChore.dollars) > 0;
     if (hasBoth && !rewardType) {
@@ -3003,7 +3060,8 @@ var ChoreTrackerCard = class extends i4 {
       assignedTo: [memberId],
       memberStates: {},
       recurrence: "none",
-      _poolRef: choreId
+      _poolRef: choreId,
+      claimedDate: todayStr()
     });
     poolChore.claimedBy = memberId;
     this._saveData();
@@ -3285,6 +3343,8 @@ var ChoreTrackerCard = class extends i4 {
     .edit-form { display: flex; flex-direction: column; gap: 7px; }
     .form-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-text-color, #003366); margin-bottom: 4px; }
     .edit-form label { font-size: 0.86rem; font-weight: 600; color: var(--secondary-text-color, #666); margin-top: 3px; }
+    .edit-form .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
+    .edit-form .form-hint { font-size: 0.78rem; color: var(--secondary-text-color, #666); }
     .form-input {
       padding: 8px 11px; border: 1.5px solid var(--divider-color, #ccc);
       border-radius: 7px; font-size: 0.97rem;

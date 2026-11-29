@@ -179,6 +179,12 @@ add_pool_chore:
         number:
           min: 0
           mode: box
+    weekly:
+      name: Once a week
+      description: Once finished, can't be claimed again until next week (weeks start Sunday).
+      required: false
+      selector:
+        boolean:
 
 update_pool_chore:
   name: Update an available chore
@@ -208,6 +214,12 @@ update_pool_chore:
         number:
           min: 0
           mode: box
+    weekly:
+      name: Once a week
+      description: Once finished, can't be claimed again until next week (weeks start Sunday).
+      required: false
+      selector:
+        boolean:
 
 delete_pool_chore:
   name: Delete an available chore

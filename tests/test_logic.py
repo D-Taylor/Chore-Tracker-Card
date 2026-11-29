@@ -300,6 +300,44 @@ def test_claimed_pool_chore_is_released_the_next_day():
     assert [c["id"] for c in data["chores"]] == ["c2"]
 
 
+def _weekly_pool(state, claimed="2026-11-24"):
+    return {
+        "pool": [{"id": "p", "weekly": True, "claimedBy": "kid"}],
+        "chores": [{"id": "c", "_poolRef": "p", "assignedTo": ["kid"], "recurrence": "none",
+                    "claimedDate": claimed, "memberStates": {"kid": state}}],
+    }
+
+
+def test_weekly_pool_chore_is_locked_until_next_week():
+    # Finished Tuesday 2026-11-24; the week runs Sun 11-22 .. Sat 11-28
+    data = _weekly_pool({"completed": True, "completedDate": "2026-11-24"})
+    logic.check_recurrence_resets(data, date(2026, 11, 25))
+    pool = data["pool"][0]
+    assert pool["claimedBy"] is None and pool["doneDate"] == "2026-11-24"
+    assert logic.done_this_week(pool, "2026-11-28"), "should stay locked through Saturday"
+    assert not logic.done_this_week(pool, "2026-11-29"), "claimable again on Sunday"
+
+
+def test_unfinished_weekly_claim_returns_to_pool():
+    data = _weekly_pool({})
+    logic.check_recurrence_resets(data, date(2026, 11, 25))
+    assert data["pool"][0]["claimedBy"] is None
+    assert not data["chores"]
+    assert not logic.done_this_week(data["pool"][0], "2026-11-25")
+
+
+def test_pending_weekly_claim_is_kept():
+    data = _weekly_pool({"pending": True})
+    logic.check_recurrence_resets(data, date(2026, 11, 25))
+    assert data["pool"][0]["claimedBy"] == "kid"
+
+
+def test_weekly_claim_made_today_is_kept():
+    data = _weekly_pool({}, claimed="2026-11-25")
+    logic.check_recurrence_resets(data, date(2026, 11, 25))
+    assert data["pool"][0]["claimedBy"] == "kid"
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

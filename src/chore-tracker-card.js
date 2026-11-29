@@ -2,7 +2,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.0.1';
+const CARD_VERSION = '2.1.0';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -81,6 +81,15 @@ function dateKey(d) {
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+// Sunday that starts the week containing the given YYYY-MM-DD date
+function weekStartKey(key) {
+  const [y, m, d] = String(key || '').split('-').map(Number);
+  if (!y || !m || !d) return '';
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - dt.getDay());
+  return dateKey(dt);
 }
 
 function isWeekday() {
@@ -646,21 +655,50 @@ class ChoreTrackerCard extends LitElement {
 
   // A claimed Available Chore goes back in the pool once the member's copy
   // has been retired (the day after it was finished), so it can be claimed
-  // again every day. Unfinished or pending claims keep their copy.
-  _releaseFinishedClaims() {
-    const live = new Set((this._data.chores || []).map(c => c._poolRef).filter(Boolean));
+  // again every day. "Once a week" chores remember when they were finished
+  // and stay hidden until next week; if one was claimed but not finished by
+  // the end of the day, it goes back so anyone can claim it again.
+  // Runs before one-off retirement so finished copies are still visible.
+  _releaseFinishedClaims(today) {
     let changed = false;
+    const chores = this._data.chores || [];
     (this._data.pool || []).forEach(p => {
-      if (p.claimedBy && !live.has(p.id)) { p.claimedBy = null; changed = true; }
+      if (!p.claimedBy) return;
+      const copy = chores.find(c => c._poolRef === p.id);
+      if (!copy) { p.claimedBy = null; changed = true; return; }
+      const st = (copy.memberStates || {})[p.claimedBy] || {};
+      if (st.completed && st.completedDate && st.completedDate !== today && p.doneDate !== st.completedDate) {
+        p.doneDate = st.completedDate;
+        changed = true;
+      }
+      const claimedBefore = copy.claimedDate && copy.claimedDate !== today;
+      if (p.weekly && claimedBefore && !st.completed && !st.pending) {
+        this._data.chores = (this._data.chores || []).filter(c => c !== copy);
+        p.claimedBy = null;
+        changed = true;
+      }
     });
+    if (changed) {
+      const live = new Set((this._data.chores || []).map(c => c._poolRef).filter(Boolean));
+      (this._data.pool || []).forEach(p => { if (p.claimedBy && !live.has(p.id)) p.claimedBy = null; });
+    }
     return changed;
+  }
+
+  _doneThisWeek(poolChore, today = todayStr()) {
+    return !!(poolChore.weekly && poolChore.doneDate &&
+      weekStartKey(poolChore.doneDate) === weekStartKey(today));
   }
 
   // Auto-reset chores based on recurrence schedule
   _checkRecurrenceResets() {
     const today = todayStr();
-    let changed = this._retireFinishedOneOffs(today);
-    changed = this._releaseFinishedClaims() || changed;
+    let changed = this._releaseFinishedClaims(today);
+    changed = this._retireFinishedOneOffs(today) || changed;
+    if (changed) {
+      const live = new Set((this._data.chores || []).map(c => c._poolRef).filter(Boolean));
+      (this._data.pool || []).forEach(p => { if (p.claimedBy && !live.has(p.id)) p.claimedBy = null; });
+    }
     (this._data.chores || []).forEach(chore => {
       if (!chore.recurrence || chore.recurrence === 'none') return;
       (chore.assignedTo || []).forEach(memberId => {
@@ -811,7 +849,7 @@ class ChoreTrackerCard extends LitElement {
   }
 
   _getPoolChores() {
-    return (this._data.pool || []).filter(c => !c.claimedBy);
+    return (this._data.pool || []).filter(c => !c.claimedBy && !this._doneThisWeek(c));
   }
 
   _eligibleClaimers() {
@@ -1597,6 +1635,8 @@ class ChoreTrackerCard extends LitElement {
           <input class="form-input" id="pc-points" type="number" min="0" .value=${String(chore.points || 0)} />
           <label>${this._t('dollar_value')}</label>
           <input class="form-input" id="pc-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
+          <label class="checkbox-row"><input type="checkbox" id="pc-weekly" .checked=${!!chore.weekly} /> 📅 ${this._t('once_a_week')}</label>
+          <div class="form-hint">${this._t('once_a_week_help')}</div>
           <div class="form-actions">
             <button class="primary-btn" @click=${() => this._savePoolChore(editing)}>${this._t('save')}</button>
             <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t('cancel')}</button>
@@ -1616,7 +1656,7 @@ class ChoreTrackerCard extends LitElement {
               <span class="chore-emoji">${c.emoji || getChoreEmoji(c.title)}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${c.title}</div>
-                <div class="admin-item-meta">${claimer ? this._t('claimed_by', { name: claimer.name }) : this._t('available')} · ⭐${c.points || 0} · 💵$${num(c.dollars).toFixed(2)}</div>
+                <div class="admin-item-meta">${claimer ? this._t('claimed_by', { name: claimer.name }) : this._doneThisWeek(c) ? `✅ ${this._t('done_this_week')}` : this._t('available')}${c.weekly ? ` · 📅 ${this._t('once_a_week')}` : ''} · ⭐${c.points || 0} · 💵$${num(c.dollars).toFixed(2)}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn dark move-btn" ?disabled=${pool[0]?.id === c.id}
@@ -2044,12 +2084,13 @@ class ChoreTrackerCard extends LitElement {
     const emoji = this._getInput('pc-emoji')?.value?.trim() || '';
     const points = Math.max(0, Math.round(num(this._getInput('pc-points')?.value)));
     const dollars = Math.max(0, round2(this._getInput('pc-dollars')?.value));
+    const weekly = !!this._getInput('pc-weekly')?.checked;
     if (editing === 'new-pool') {
       if (!this._data.pool) this._data.pool = [];
-      this._data.pool.push({ id: this._uid(), title, emoji, points, dollars, claimedBy: null });
+      this._data.pool.push({ id: this._uid(), title, emoji, points, dollars, weekly, claimedBy: null });
     } else {
       const chore = (this._data.pool || []).find(c => c.id === editing);
-      if (chore) Object.assign(chore, { title, emoji, points, dollars });
+      if (chore) Object.assign(chore, { title, emoji, points, dollars, weekly });
     }
     this._saveData();
     this._cancelEdit();
@@ -2074,7 +2115,7 @@ class ChoreTrackerCard extends LitElement {
   // one — they earn that reward only, never both.
   _claimChore(choreId, memberId, rewardType) {
     const poolChore = (this._data.pool || []).find(c => c.id === choreId);
-    if (!poolChore || poolChore.claimedBy) return;
+    if (!poolChore || poolChore.claimedBy || this._doneThisWeek(poolChore)) return;
     if (!this._allChoresDone(memberId)) return;
 
     const hasBoth = num(poolChore.points) > 0 && num(poolChore.dollars) > 0;
@@ -2097,6 +2138,7 @@ class ChoreTrackerCard extends LitElement {
       memberStates: {},
       recurrence: 'none',
       _poolRef: choreId,
+      claimedDate: todayStr(),
     });
     poolChore.claimedBy = memberId;
 
@@ -2381,6 +2423,8 @@ class ChoreTrackerCard extends LitElement {
     .edit-form { display: flex; flex-direction: column; gap: 7px; }
     .form-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-text-color, #003366); margin-bottom: 4px; }
     .edit-form label { font-size: 0.86rem; font-weight: 600; color: var(--secondary-text-color, #666); margin-top: 3px; }
+    .edit-form .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
+    .edit-form .form-hint { font-size: 0.78rem; color: var(--secondary-text-color, #666); }
     .form-input {
       padding: 8px 11px; border: 1.5px solid var(--divider-color, #ccc);
       border-radius: 7px; font-size: 0.97rem;

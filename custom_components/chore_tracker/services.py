@@ -286,6 +286,7 @@ class ChoreTrackerServices:
                 "emoji": call.data.get("emoji", ""),
                 "points": logic.as_int(call.data.get("points")),
                 "dollars": logic.round2(call.data.get("dollars")),
+                "weekly": bool(call.data.get("weekly", False)),
                 "claimedBy": None,
             }
         )
@@ -304,6 +305,8 @@ class ChoreTrackerServices:
             chore["points"] = logic.as_int(call.data["points"])
         if "dollars" in call.data:
             chore["dollars"] = logic.round2(call.data["dollars"])
+        if "weekly" in call.data:
+            chore["weekly"] = bool(call.data["weekly"])
         self._commit()
 
     async def delete_pool_chore(self, call: ServiceCall) -> None:
@@ -324,6 +327,8 @@ class ChoreTrackerServices:
         )
         member = self._member(call.data["member_id"])
         if not pool_chore or not member or pool_chore.get("claimedBy"):
+            return
+        if logic.done_this_week(pool_chore, logic.date_key(_today(self.hass))):
             return
         dow = logic.weekday_index(_today(self.hass))
         if not logic.all_chores_done(self.data, member["id"], dow, self.require_approval):
@@ -347,6 +352,7 @@ class ChoreTrackerServices:
                 "memberStates": {},
                 "recurrence": "none",
                 "_poolRef": pool_chore["id"],
+                "claimedDate": logic.date_key(_today(self.hass)),
             }
         )
         pool_chore["claimedBy"] = member["id"]
@@ -662,6 +668,7 @@ SERVICE_SCHEMAS: dict[str, vol.Schema] = {
             vol.Optional("emoji"): cv.string,
             vol.Optional("points"): vol.Coerce(float),
             vol.Optional("dollars"): vol.Coerce(float),
+            vol.Optional("weekly"): cv.boolean,
         }
     ),
     "update_pool_chore": vol.Schema(
@@ -671,6 +678,7 @@ SERVICE_SCHEMAS: dict[str, vol.Schema] = {
             vol.Optional("emoji"): cv.string,
             vol.Optional("points"): vol.Coerce(float),
             vol.Optional("dollars"): vol.Coerce(float),
+            vol.Optional("weekly"): cv.boolean,
         }
     ),
     "delete_pool_chore": vol.Schema({vol.Required("chore_id"): cv.string}),

@@ -324,13 +324,23 @@ def retire_finished_one_offs(data: dict, today: str) -> bool:
     return changed
 
 
-def release_finished_claims(data: dict) -> bool:
-    """Put Available Chores back in the pool once their claimed copy is gone.
+def week_start_key(key: str) -> str:
+    """The Sunday that starts the week containing ``key`` (YYYY-MM-DD)."""
+    day = parse_key(key)
+    if not day:
+        return ""
+    return date_key(day - timedelta(days=weekday_index(day)))
 
-    The member's copy is retired the day after it is finished, so a pool chore
-    becomes claimable again every day. Claims still being worked on (or waiting
-    for approval) keep their copy and stay claimed.
-    """
+
+def done_this_week(pool_chore: dict, today_key: str) -> bool:
+    """A "once a week" Available Chore finished this week can't be claimed."""
+    done = pool_chore.get("doneDate")
+    return bool(
+        pool_chore.get("weekly") and done and week_start_key(done) == week_start_key(today_key)
+    )
+
+
+def _drop_orphan_claims(data: dict) -> bool:
     live_refs = {c.get("_poolRef") for c in data.get("chores") or [] if c.get("_poolRef")}
     changed = False
     for pool_chore in data.get("pool") or []:
@@ -338,6 +348,39 @@ def release_finished_claims(data: dict) -> bool:
             pool_chore["claimedBy"] = None
             changed = True
     return changed
+
+
+def release_finished_claims(data: dict, today_key: str) -> bool:
+    """Day-rollover upkeep for claimed Available Chores.
+
+    Runs before one-off retirement so finished copies are still visible.
+    Records when each claim was finished (``doneDate``) so "once a week"
+    chores stay hidden until next week; a "once a week" claim left unfinished
+    at the end of the day goes back to the pool for anyone to claim.
+    Claims whose copy is gone are released.
+    """
+    changed = False
+    chores = data.get("chores") or []
+    for pool_chore in data.get("pool") or []:
+        member_id = pool_chore.get("claimedBy")
+        if not member_id:
+            continue
+        copy = next((c for c in chores if c.get("_poolRef") == pool_chore.get("id")), None)
+        if copy is None:
+            continue
+        state = (copy.get("memberStates") or {}).get(member_id) or {}
+        finished = state.get("completedDate")
+        if state.get("completed") and finished and finished != today_key \
+                and pool_chore.get("doneDate") != finished:
+            pool_chore["doneDate"] = finished
+            changed = True
+        claimed = copy.get("claimedDate")
+        if pool_chore.get("weekly") and claimed and claimed != today_key \
+                and not state.get("completed") and not state.get("pending"):
+            data["chores"] = [c for c in data.get("chores") or [] if c is not copy]
+            pool_chore["claimedBy"] = None
+            changed = True
+    return _drop_orphan_claims(data) or changed
 
 
 def check_recurrence_resets(data: dict, today: date) -> bool:
@@ -348,8 +391,9 @@ def check_recurrence_resets(data: dict, today: date) -> bool:
     """
     today_key = date_key(today)
     dow = weekday_index(today)
-    changed = retire_finished_one_offs(data, today_key)
-    changed = release_finished_claims(data) or changed
+    changed = release_finished_claims(data, today_key)
+    changed = retire_finished_one_offs(data, today_key) or changed
+    changed = _drop_orphan_claims(data) or changed
 
     for chore in data.get("chores") or []:
         recurrence = chore.get("recurrence") or RECUR_NONE

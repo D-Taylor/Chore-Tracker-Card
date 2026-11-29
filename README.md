@@ -165,6 +165,10 @@ An Available Chore that offers **both** points and a dollar value makes the clai
 
 The pool holds optional extra chores that members can **claim** — but only after completing **all** of their currently assigned chores. Claiming asks which eligible member is taking the chore and moves it to their personal list.
 
+A claimed chore goes back into the pool the day after it's finished, so it can be claimed again every day.
+
+**Once a week** — tick *Once a week* when editing an Available Chore (good for bathrooms). After someone finishes it, it stays out of the pool until the next week starts (weeks start Sunday). If it's claimed but not finished by the end of the day, it goes back into the pool so anyone can claim it again. One waiting for approval stays with the member who claimed it.
+
 ## Recurring & day-scheduled chores
 
 Each chore has a recurrence setting in the admin console:
