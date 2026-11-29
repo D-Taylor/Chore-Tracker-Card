@@ -618,7 +618,7 @@ var TRANSLATIONS = {
     available: "Available",
     once_a_week: "Once a week",
     done_this_week: "Done this week",
-    once_a_week_help: "Once claimed and finished, it can't be claimed again until next week (weeks start Sunday).",
+    once_a_week_help: "Once claimed and finished, it can't be claimed again until Saturday morning.",
     of_done: "{done} of {total} done",
     pts: "pts",
     sync_failed: "Sync failed \u2014 changes saved on this device only.",
@@ -720,7 +720,7 @@ var TRANSLATIONS = {
     available: "Disponible",
     once_a_week: "Una vez por semana",
     done_this_week: "Hecho esta semana",
-    once_a_week_help: "Una vez reclamada y terminada, no se puede volver a reclamar hasta la pr\xF3xima semana (la semana empieza el domingo).",
+    once_a_week_help: "Una vez reclamada y terminada, no se puede volver a reclamar hasta el s\xE1bado por la ma\xF1ana.",
     of_done: "{done} de {total} hechas",
     pts: "pts",
     sync_failed: "Error de sincronizaci\xF3n \u2014 cambios guardados solo en este dispositivo.",
@@ -822,7 +822,7 @@ var TRANSLATIONS = {
     available: "Verf\xFCgbar",
     once_a_week: "Einmal pro Woche",
     done_this_week: "Diese Woche erledigt",
-    once_a_week_help: "Nach dem Erledigen erst n\xE4chste Woche wieder verf\xFCgbar (Woche beginnt am Sonntag).",
+    once_a_week_help: "Nach dem Erledigen erst am Samstagmorgen wieder verf\xFCgbar.",
     of_done: "{done} von {total} erledigt",
     pts: "Pkt.",
     sync_failed: "Synchronisierung fehlgeschlagen \u2014 \xC4nderungen nur auf diesem Ger\xE4t gespeichert.",
@@ -924,7 +924,7 @@ var TRANSLATIONS = {
     available: "Disponible",
     once_a_week: "Une fois par semaine",
     done_this_week: "Fait cette semaine",
-    once_a_week_help: "Une fois r\xE9clam\xE9e et termin\xE9e, elle ne peut plus \xEAtre r\xE9clam\xE9e avant la semaine prochaine (la semaine commence le dimanche).",
+    once_a_week_help: "Une fois r\xE9clam\xE9e et termin\xE9e, elle ne peut plus \xEAtre r\xE9clam\xE9e avant samedi matin.",
     of_done: "{done} sur {total} faites",
     pts: "pts",
     sync_failed: "\xC9chec de la synchronisation \u2014 modifications enregistr\xE9es uniquement sur cet appareil.",
@@ -1026,7 +1026,7 @@ var TRANSLATIONS = {
     available: "Beschikbaar",
     once_a_week: "E\xE9n keer per week",
     done_this_week: "Deze week gedaan",
-    once_a_week_help: "Na afronden pas volgende week weer te claimen (week begint op zondag).",
+    once_a_week_help: "Na afronden pas zaterdagochtend weer te claimen.",
     of_done: "{done} van {total} klaar",
     pts: "ptn",
     sync_failed: "Synchronisatie mislukt \u2014 wijzigingen alleen op dit apparaat opgeslagen.",
@@ -1077,7 +1077,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.1.0";
+var CARD_VERSION = "2.1.1";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -1219,7 +1219,7 @@ function weekStartKey(key) {
   const [y3, m2, d3] = String(key || "").split("-").map(Number);
   if (!y3 || !m2 || !d3) return "";
   const dt = new Date(y3, m2 - 1, d3);
-  dt.setDate(dt.getDate() - dt.getDay());
+  dt.setDate(dt.getDate() - (dt.getDay() + 1) % 7);
   return dateKey(dt);
 }
 function isWeekday() {

@@ -181,7 +181,7 @@ add_pool_chore:
           mode: box
     weekly:
       name: Once a week
-      description: Once finished, can't be claimed again until next week (weeks start Sunday).
+      description: Once finished, can't be claimed again until Saturday morning.
       required: false
       selector:
         boolean:
@@ -216,7 +216,7 @@ update_pool_chore:
           mode: box
     weekly:
       name: Once a week
-      description: Once finished, can't be claimed again until next week (weeks start Sunday).
+      description: Once finished, can't be claimed again until Saturday morning.
       required: false
       selector:
         boolean:

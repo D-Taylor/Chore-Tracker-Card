@@ -309,13 +309,19 @@ def _weekly_pool(state, claimed="2026-11-24"):
 
 
 def test_weekly_pool_chore_is_locked_until_next_week():
-    # Finished Tuesday 2026-11-24; the week runs Sun 11-22 .. Sat 11-28
+    # Finished Tuesday 2026-11-24; the chore week runs Sat 11-21 .. Fri 11-27
     data = _weekly_pool({"completed": True, "completedDate": "2026-11-24"})
     logic.check_recurrence_resets(data, date(2026, 11, 25))
     pool = data["pool"][0]
     assert pool["claimedBy"] is None and pool["doneDate"] == "2026-11-24"
-    assert logic.done_this_week(pool, "2026-11-28"), "should stay locked through Saturday"
-    assert not logic.done_this_week(pool, "2026-11-29"), "claimable again on Sunday"
+    assert logic.done_this_week(pool, "2026-11-27"), "should stay locked through Friday"
+    assert not logic.done_this_week(pool, "2026-11-28"), "claimable again Saturday morning"
+
+
+def test_weekly_pool_chore_done_saturday_waits_a_full_week():
+    pool = {"weekly": True, "doneDate": "2026-11-28"}
+    assert logic.done_this_week(pool, "2026-12-04")
+    assert not logic.done_this_week(pool, "2026-12-05")
 
 
 def test_unfinished_weekly_claim_returns_to_pool():

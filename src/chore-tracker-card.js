@@ -2,7 +2,7 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.1.0';
+const CARD_VERSION = '2.1.1';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -83,12 +83,13 @@ function dateKey(d) {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-// Sunday that starts the week containing the given YYYY-MM-DD date
+// "Once a week" chores reset on Saturday morning, the family's big chore day.
+// Returns the Saturday that starts the chore week containing a YYYY-MM-DD date.
 function weekStartKey(key) {
   const [y, m, d] = String(key || '').split('-').map(Number);
   if (!y || !m || !d) return '';
   const dt = new Date(y, m - 1, d);
-  dt.setDate(dt.getDate() - dt.getDay());
+  dt.setDate(dt.getDate() - ((dt.getDay() + 1) % 7));
   return dateKey(dt);
 }
 

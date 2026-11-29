@@ -325,11 +325,14 @@ def retire_finished_one_offs(data: dict, today: str) -> bool:
 
 
 def week_start_key(key: str) -> str:
-    """The Sunday that starts the week containing ``key`` (YYYY-MM-DD)."""
+    """The Saturday that starts the chore week containing ``key`` (YYYY-MM-DD).
+
+    "Once a week" chores reset on Saturday morning, the family's big chore day.
+    """
     day = parse_key(key)
     if not day:
         return ""
-    return date_key(day - timedelta(days=weekday_index(day)))
+    return date_key(day - timedelta(days=(weekday_index(day) + 1) % 7))
 
 
 def done_this_week(pool_chore: dict, today_key: str) -> bool:
