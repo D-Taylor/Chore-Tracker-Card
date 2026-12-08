@@ -1,7 +1,7 @@
 {
   "domain": "chore_tracker",
   "name": "Chore Tracker",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "documentation": "https://github.com/jrdutch/Chore-Tracker-Card",
   "issue_tracker": "https://github.com/jrdutch/Chore-Tracker-Card/issues",
   "codeowners": ["@jrdutch"],

@@ -11,6 +11,8 @@ Two kinds:
 
 from __future__ import annotations
 
+import copy
+
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -111,7 +113,13 @@ class ChoreTrackerDataSensor(ChoreTrackerBase):
     def extra_state_attributes(self) -> dict:
         data = self._store.data
         history = data.get("history") or []
-        return {
+        # A copy, never the store's own lists: the services change those lists in
+        # place, and Home Assistant only announces a new state when the new
+        # attributes differ from the old ones. Handing it the live lists made the
+        # old state change along with them, so a service call (a check-off, an
+        # approval) never reached the cards, and a card's next save_data put its
+        # stale copy back over it.
+        return copy.deepcopy({
             "members": data.get("members") or [],
             "chores": data.get("chores") or [],
             "pool": data.get("pool") or [],
@@ -122,7 +130,7 @@ class ChoreTrackerDataSensor(ChoreTrackerBase):
             # Full log (capped at HISTORY_MAX by the store) — the card saves
             # the whole dataset back, so it must see all of it.
             "history": history,
-        }
+        })
 
 
 class ChoreTrackerMemberSensor(ChoreTrackerBase):
