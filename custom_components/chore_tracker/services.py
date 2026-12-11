@@ -129,7 +129,7 @@ class ChoreTrackerServices:
         states = chore.setdefault("memberStates", {})
         state = states.setdefault(member["id"], {})
 
-        if self.require_approval:
+        if logic.chore_needs_approval(chore, self.require_approval):
             # Tapping requests approval; points wait for an admin.
             if state.get("completed"):
                 return
@@ -241,6 +241,7 @@ class ChoreTrackerServices:
                 "recurrence": call.data.get("recurrence", "none"),
                 "recurrenceDays": call.data.get("recurrence_days") or [],
                 "assignedTo": call.data.get("assigned_to") or [],
+                "requireApproval": bool(call.data.get("require_approval", False)),
                 "memberStates": {},
             }
         )
@@ -265,6 +266,8 @@ class ChoreTrackerServices:
             chore["recurrenceDays"] = call.data["recurrence_days"] or []
         if "assigned_to" in call.data:
             chore["assignedTo"] = call.data["assigned_to"] or []
+        if "require_approval" in call.data:
+            chore["requireApproval"] = bool(call.data["require_approval"])
         self._commit()
 
     async def delete_chore(self, call: ServiceCall) -> None:
@@ -644,6 +647,7 @@ SERVICE_SCHEMAS: dict[str, vol.Schema] = {
             vol.Optional("recurrence"): cv.string,
             vol.Optional("recurrence_days"): [vol.Coerce(int)],
             vol.Optional("assigned_to"): [cv.string],
+            vol.Optional("require_approval"): cv.boolean,
         }
     ),
     "update_chore": vol.Schema(
@@ -656,6 +660,7 @@ SERVICE_SCHEMAS: dict[str, vol.Schema] = {
             vol.Optional("recurrence"): cv.string,
             vol.Optional("recurrence_days"): [vol.Coerce(int)],
             vol.Optional("assigned_to"): [cv.string],
+            vol.Optional("require_approval"): cv.boolean,
         }
     ),
     "delete_chore": vol.Schema({vol.Required("chore_id"): cv.string}),

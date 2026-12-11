@@ -90,6 +90,11 @@ def member_chores_all(data: dict, member_id: str) -> list[dict]:
     ]
 
 
+def chore_needs_approval(chore: dict, require_all: bool) -> bool:
+    """The global setting forces approval on every chore; otherwise each chore decides."""
+    return bool(require_all) or chore.get("requireApproval") is True
+
+
 def member_chores(data: dict, member_id: str, dow: int, require_approval: bool) -> list[dict]:
     """Chores a member should see today, with completion flags resolved."""
     result = []
@@ -100,7 +105,9 @@ def member_chores(data: dict, member_id: str, dow: int, require_approval: bool) 
         entry = dict(chore)
         entry["completed"] = bool(state.get("completed"))
         entry["pending"] = bool(
-            require_approval and state.get("pending") and not state.get("completed")
+            chore_needs_approval(chore, require_approval)
+            and state.get("pending")
+            and not state.get("completed")
         )
         result.append(entry)
     return result

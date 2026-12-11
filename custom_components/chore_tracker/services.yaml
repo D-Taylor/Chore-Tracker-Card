@@ -89,6 +89,10 @@ add_chore:
       required: false
       selector:
         object:
+    require_approval:
+      required: false
+      selector:
+        boolean:
 
 update_chore:
   name: Update a chore
@@ -130,6 +134,10 @@ update_chore:
       required: false
       selector:
         object:
+    require_approval:
+      required: false
+      selector:
+        boolean:
 
 delete_chore:
   name: Delete a chore

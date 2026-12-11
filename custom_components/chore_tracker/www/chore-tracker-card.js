@@ -581,6 +581,8 @@ var TRANSLATIONS = {
     weekdays: "Weekdays",
     weekly: "Weekly",
     assign_to: "Assign To",
+    require_approval: "Requires admin approval",
+    approval_forced: "Approval is required for all chores (set in the card configuration).",
     add_members_first: "Add members first.",
     name: "Name",
     avatar: "Avatar (emoji or initials)",
@@ -626,8 +628,10 @@ var TRANSLATIONS = {
     pending_approval: "Pending Approval",
     no_pending: "Nothing waiting for approval. When a member marks a chore done, it will appear here.",
     waiting_approval: "Waiting for approval",
-    who_reset: "Tap a member to reset just their completion:",
-    reset_all: "Reset for all",
+    who_reset: "Select who to reset for this chore:",
+    reset_selected: "Reset selected ({n})",
+    reset_nothing: "No one has completed or requested this chore, so there is nothing to reset.",
+    close: "Close",
     totals: "Family Totals",
     rewards: "Rewards",
     redeem_points: "Redeem Points",
@@ -683,6 +687,8 @@ var TRANSLATIONS = {
     weekdays: "Entre semana",
     weekly: "Semanal",
     assign_to: "Asignar a",
+    require_approval: "Requiere aprobaci\xF3n del administrador",
+    approval_forced: "Todas las tareas requieren aprobaci\xF3n (configurado en la tarjeta).",
     add_members_first: "A\xF1ade miembros primero.",
     name: "Nombre",
     avatar: "Avatar (emoji o iniciales)",
@@ -728,8 +734,10 @@ var TRANSLATIONS = {
     pending_approval: "Pendientes de aprobaci\xF3n",
     no_pending: "Nada pendiente de aprobaci\xF3n. Cuando un miembro marque una tarea, aparecer\xE1 aqu\xED.",
     waiting_approval: "Esperando aprobaci\xF3n",
-    who_reset: "Toca un miembro para restablecer solo su estado:",
-    reset_all: "Restablecer para todos",
+    who_reset: "Selecciona a qui\xE9n restablecer en esta tarea:",
+    reset_selected: "Restablecer selecci\xF3n ({n})",
+    reset_nothing: "Nadie ha completado ni solicitado esta tarea, as\xED que no hay nada que restablecer.",
+    close: "Cerrar",
     totals: "Totales Familiares",
     rewards: "Recompensas",
     redeem_points: "Canjear puntos",
@@ -785,6 +793,8 @@ var TRANSLATIONS = {
     weekdays: "Wochentags",
     weekly: "W\xF6chentlich",
     assign_to: "Zuweisen an",
+    require_approval: "Erfordert Admin-Freigabe",
+    approval_forced: "F\xFCr alle Aufgaben ist eine Freigabe erforderlich (in der Kartenkonfiguration festgelegt).",
     add_members_first: "Zuerst Mitglieder hinzuf\xFCgen.",
     name: "Name",
     avatar: "Avatar (Emoji oder Initialen)",
@@ -830,8 +840,10 @@ var TRANSLATIONS = {
     pending_approval: "Ausstehende Freigaben",
     no_pending: "Nichts wartet auf Freigabe. Sobald ein Mitglied eine Aufgabe abhakt, erscheint sie hier.",
     waiting_approval: "Wartet auf Freigabe",
-    who_reset: "Tippe auf ein Mitglied, um nur dessen Status zur\xFCckzusetzen:",
-    reset_all: "F\xFCr alle zur\xFCcksetzen",
+    who_reset: "W\xE4hle aus, f\xFCr wen diese Aufgabe zur\xFCckgesetzt werden soll:",
+    reset_selected: "Auswahl zur\xFCcksetzen ({n})",
+    reset_nothing: "Niemand hat diese Aufgabe erledigt oder angefragt \u2013 es gibt nichts zur\xFCckzusetzen.",
+    close: "Schlie\xDFen",
     totals: "Familien-Gesamtstand",
     rewards: "Belohnungen",
     redeem_points: "Punkte einl\xF6sen",
@@ -887,6 +899,8 @@ var TRANSLATIONS = {
     weekdays: "Jours ouvr\xE9s",
     weekly: "Hebdomadaire",
     assign_to: "Assigner \xE0",
+    require_approval: "N\xE9cessite l\u2019approbation d\u2019un administrateur",
+    approval_forced: "L\u2019approbation est requise pour toutes les t\xE2ches (d\xE9fini dans la configuration de la carte).",
     add_members_first: "Ajoutez d\u2019abord des membres.",
     name: "Nom",
     avatar: "Avatar (emoji ou initiales)",
@@ -932,8 +946,10 @@ var TRANSLATIONS = {
     pending_approval: "En attente d\u2019approbation",
     no_pending: "Rien en attente d\u2019approbation. Quand un membre marque une t\xE2che, elle appara\xEEtra ici.",
     waiting_approval: "En attente d\u2019approbation",
-    who_reset: "Touchez un membre pour r\xE9initialiser uniquement son \xE9tat :",
-    reset_all: "R\xE9initialiser pour tous",
+    who_reset: "S\xE9lectionnez les membres \xE0 r\xE9initialiser pour cette t\xE2che :",
+    reset_selected: "R\xE9initialiser la s\xE9lection ({n})",
+    reset_nothing: "Personne n\u2019a termin\xE9 ni demand\xE9 cette t\xE2che, il n\u2019y a rien \xE0 r\xE9initialiser.",
+    close: "Fermer",
     totals: "Totaux de la famille",
     rewards: "R\xE9compenses",
     redeem_points: "\xC9changer des points",
@@ -989,6 +1005,8 @@ var TRANSLATIONS = {
     weekdays: "Doordeweeks",
     weekly: "Wekelijks",
     assign_to: "Toewijzen aan",
+    require_approval: "Vereist goedkeuring van beheerder",
+    approval_forced: "Goedkeuring is vereist voor alle taken (ingesteld in de kaartconfiguratie).",
     add_members_first: "Voeg eerst leden toe.",
     name: "Naam",
     avatar: "Avatar (emoji of initialen)",
@@ -1034,8 +1052,10 @@ var TRANSLATIONS = {
     pending_approval: "Wacht op goedkeuring",
     no_pending: "Niets wacht op goedkeuring. Zodra een lid een klusje afvinkt, verschijnt het hier.",
     waiting_approval: "Wacht op goedkeuring",
-    who_reset: "Tik op een lid om alleen diens status te resetten:",
-    reset_all: "Voor iedereen resetten",
+    who_reset: "Selecteer wie je voor deze taak wilt resetten:",
+    reset_selected: "Selectie resetten ({n})",
+    reset_nothing: "Niemand heeft deze taak voltooid of aangevraagd, er valt niets te resetten.",
+    close: "Sluiten",
     totals: "Gezinstotalen",
     rewards: "Beloningen",
     redeem_points: "Punten inwisselen",
@@ -1246,6 +1266,7 @@ var DEFAULT_REWARDS = [
   { label: "Big day out (movies, mini golf, zoo)", emoji: "\u{1F3A2}", cost: 200 }
 ];
 var STREAK_DAYS = 7;
+var WIDE_TAB_LIMIT = 4;
 var STREAK_BONUS_POINTS = 5;
 var DEFAULT_CONFIG = {
   title: "Chore Tracker",
@@ -1342,6 +1363,16 @@ var ChoreTrackerCard = class extends i4 {
   }
   get _requireApproval() {
     return !!(this._config?.require_approval || this._data?.settings?.require_approval);
+  }
+  // Simple mode turns the card into a plain checklist: no points, money,
+  // streaks, rewards or extra chores.
+  get _simple() {
+    return !!this._config?.simple_mode;
+  }
+  // The global setting forces approval on every chore; when it's off,
+  // each chore decides for itself.
+  _choreNeedsApproval(chore) {
+    return this._requireApproval || chore?.requireApproval === true;
   }
   get hass() {
     return this._hass;
@@ -1798,8 +1829,8 @@ var ChoreTrackerCard = class extends i4 {
       return {
         ...c4,
         completed: ms.completed || false,
-        // Only meaningful while approval mode is on — ignore stale flags
-        pending: this._requireApproval && ms.pending && !ms.completed || false
+        // Only meaningful while the chore requires approval — ignore stale flags
+        pending: this._choreNeedsApproval(c4) && ms.pending && !ms.completed || false
       };
     });
   }
@@ -1851,6 +1882,7 @@ var ChoreTrackerCard = class extends i4 {
   // day once all main chores are done, and pays the bonus every STREAK_DAYS
   // consecutive perfect days.
   _updateStreak(memberId) {
+    if (this._simple) return;
     const member = (this._data.members || []).find((m2) => m2.id === memberId);
     if (!member) return;
     const today = todayStr();
@@ -1891,9 +1923,9 @@ var ChoreTrackerCard = class extends i4 {
   // ─── RENDER ──────────────────────────────────────────────────────────────
   render() {
     if (!this._config || !this._data) return A;
-    if (!this._state.activeTab) {
+    if (!this._state.activeTab || this._simple && this._state.activeTab === "pool") {
       const first = (this._data.members || [])[0];
-      this._state.activeTab = first ? first.id : "pool";
+      this._state.activeTab = first ? first.id : this._simple ? null : "pool";
     }
     return b2`
       <ha-card>
@@ -1910,40 +1942,56 @@ var ChoreTrackerCard = class extends i4 {
     const members = this._data.members || [];
     const poolCount = this._getPoolChores().length;
     const activeTab = this._state.activeTab;
+    const wide = members.length + (this._simple ? 0 : 1) <= WIDE_TAB_LIMIT;
     return b2`
       <div class="header">
         <span class="header-title">${this._config.title || "Chore Tracker"}</span>
         <button class="icon-btn" title="Admin"
           @click=${() => this._setState({ view: "admin", editingChore: null, editingMember: null })}>⚙️</button>
       </div>
-      <div class="tab-bar">
+      <div class="tab-bar ${wide ? "wide" : ""}">
         ${members.map((m2) => {
       const chores = this._getMemberChores(m2.id);
       const done = chores.filter((c4) => c4.completed).length;
       const total = chores.length;
       const allDone = total > 0 && done === total;
+      const pct = total ? Math.round(done / total * 100) : 0;
+      const streak = !this._simple && wide ? this._streakInfo(m2).length : 0;
       return b2`
             <button class="member-tab ${activeTab === m2.id ? "active" : ""}"
               @click=${() => this._setState({ activeTab: m2.id, claimingChore: null, claimingMember: null })}>
               <span class="tab-avatar ${allDone ? "done" : ""}">${m2.avatar || m2.name[0].toUpperCase()}</span>
-              <span class="tab-name">${m2.name}</span>
-              ${total > 0 ? b2`<span class="tab-badge ${allDone ? "badge-done" : ""}">${done}/${total}</span>` : A}
+              ${wide ? b2`
+                <span class="tab-info">
+                  <span class="tab-name-row">
+                    <span class="tab-name">${m2.name}</span>
+                    ${streak > 0 ? b2`<span class="stat-chip streak-chip">🔥 ${streak}</span>` : A}
+                  </span>
+                  <span class="tab-progress-row">
+                    <span class="tab-progress ${allDone ? "done" : ""}"><span style="width:${pct}%"></span></span>
+                    <span class="tab-count">${done}/${total}</span>
+                  </span>
+                </span>
+              ` : b2`
+                <span class="tab-name">${m2.name}</span>
+                ${total > 0 ? b2`<span class="tab-badge ${allDone ? "badge-done" : ""}">${done}/${total}</span>` : A}
+              `}
             </button>
           `;
     })}
-        <button class="member-tab ${activeTab === "pool" ? "active" : ""}"
+        ${this._simple ? A : b2`<button class="member-tab ${activeTab === "pool" ? "active" : ""}"
           @click=${() => this._setState({ activeTab: "pool", claimingChore: null, claimingMember: null })}>
           <span class="tab-avatar pool-icon">📋</span>
-          <span class="tab-name">${this._t("available_chores")}</span>
+          ${wide ? b2`<span class="tab-info"><span class="tab-name">${this._t("available_chores")}</span></span>` : b2`<span class="tab-name">${this._t("available_chores")}</span>`}
           ${poolCount > 0 ? b2`<span class="tab-badge">${poolCount}</span>` : A}
-        </button>
+        </button>`}
       </div>
       <div class="tab-content">
         ${activeTab === "pool" ? this._renderPool() : this._renderMemberPanel(activeTab)}
       </div>
-      ${this._renderTotalsFooter()}
-      ${this._state.claimingChore ? this._renderClaimModal() : A}
-      ${this._state.walletMember ? this._renderWalletModal() : A}
+      ${this._simple ? A : this._renderTotalsFooter()}
+      ${this._state.claimingChore && !this._simple ? this._renderClaimModal() : A}
+      ${this._state.walletMember && !this._simple ? this._renderWalletModal() : A}
     `;
   }
   // Totals pinned to the bottom of the card. By default this shows ONLY the
@@ -2133,29 +2181,9 @@ var ChoreTrackerCard = class extends i4 {
     const m2 = (this._data.members || []).find((x2) => x2.id === memberId);
     if (!m2) return b2`<div class="empty">${this._t("member_not_found")}</div>`;
     const chores = this._getMemberChores(m2.id);
-    const done = chores.filter((c4) => c4.completed).length;
-    const total = chores.length;
-    const pct = total ? Math.round(done / total * 100) : 0;
-    const allDone = total > 0 && done === total;
+    const allDone = chores.length > 0 && chores.every((c4) => c4.completed);
     const poolAvailable = this._getPoolChores().length > 0;
     return b2`
-      <div class="member-summary">
-        <div class="summary-left">
-          <div class="summary-avatar">${m2.avatar || m2.name[0].toUpperCase()}</div>
-          <div>
-            <div class="summary-name">${m2.name}</div>
-            ${this._streakInfo(m2).length > 0 ? b2`
-              <div class="summary-stats">
-                <span class="stat-chip streak-chip">🔥 ${this._t("streak_days", { days: this._streakInfo(m2).length })}</span>
-              </div>
-            ` : A}
-          </div>
-        </div>
-        <div class="summary-progress">
-          <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
-          <div class="progress-label">${this._t("of_done", { done, total })}</div>
-        </div>
-      </div>
       <div class="chores-list">
         ${chores.length ? chores.map((c4) => b2`
           <div class="chore-item ${c4.completed ? "completed" : ""} ${c4.pending ? "pending" : ""}">
@@ -2169,13 +2197,13 @@ var ChoreTrackerCard = class extends i4 {
               ${c4.pending ? b2`<span class="chore-recur pending-label">⏳ ${this._t("waiting_approval")}</span>` : c4.recurrence && c4.recurrence !== "none" ? b2`<span class="chore-recur">${this._recurLabel(c4)}</span>` : A}
             </div>
             <div class="chore-rewards">
-              ${c4.points ? b2`<span class="reward-badge points">⭐${c4.points}</span>` : A}
-              ${c4.dollars ? b2`<span class="reward-badge dollars">💵$${num(c4.dollars).toFixed(2)}</span>` : A}
+              ${!this._simple && c4.points ? b2`<span class="reward-badge points">⭐${c4.points}</span>` : A}
+              ${!this._simple && c4.dollars ? b2`<span class="reward-badge dollars">💵$${num(c4.dollars).toFixed(2)}</span>` : A}
             </div>
           </div>
         `) : b2`<div class="empty">${this._getMemberChoresAll(m2.id).length ? this._t("nothing_due_today") : this._t("no_chores_assigned")}</div>`}
       </div>
-      ${allDone && poolAvailable ? b2`
+      ${allDone && poolAvailable && !this._simple ? b2`
         <div class="claim-banner" @click=${() => this._setState({ activeTab: "pool" })}>
           ${this._t("all_done_banner")}
         </div>
@@ -2280,16 +2308,16 @@ var ChoreTrackerCard = class extends i4 {
   }
   // ─── ADMIN ────────────────────────────────────────────────────────────────
   _renderAdmin() {
-    if (!this._state.adminUnlocked) return this._renderAdminLogin();
+    if (!this._state.adminUnlocked && this._adminPassword !== "") return this._renderAdminLogin();
     const tab = this._state.adminTab;
     return b2`
       <div class="header">
-        <button class="back-btn" @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>← ${this._t("back")}</button>
         <span class="header-title">${this._t("admin_console")}</span>
-        <button class="icon-btn" title="Lock" @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>🔒</button>
+        <button class="icon-btn" title=${this._adminPassword === "" ? this._t("close") : "Lock"}
+          @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>${this._adminPassword === "" ? "\u2715" : "\u{1F512}"}</button>
       </div>
       <div class="tab-bar admin-tabs">
-        ${["chores", "members", "pool", "rewards"].map((t3) => b2`
+        ${(this._simple ? ["chores", "members"] : ["chores", "members", "pool", "rewards"]).map((t3) => b2`
           <button class="member-tab ${tab === t3 ? "active" : ""}"
             @click=${() => this._setState({ adminTab: t3, editingChore: null, editingMember: null, resettingChore: null, editingReward: null })}>
             ${t3 === "chores" ? this._t("chores") : t3 === "members" ? this._t("members") : t3 === "pool" ? this._t("available_chores") : this._t("rewards")}
@@ -2311,54 +2339,61 @@ var ChoreTrackerCard = class extends i4 {
     const chore = (this._data.chores || []).find((c4) => c4.id === this._state.resettingChore);
     if (!chore) return A;
     const members = (chore.assignedTo || []).map((id) => (this._data.members || []).find((m2) => m2.id === id)).filter(Boolean);
-    const statusIcon = (memberId) => {
-      const st = (chore.memberStates || {})[memberId] || {};
-      if (st.completed) return "\u2714";
-      if (st.pending && this._requireApproval) return "\u23F3";
-      return "\u25A2";
+    const resettable = members.filter((m2) => {
+      const st = (chore.memberStates || {})[m2.id] || {};
+      return st.completed || st.pending && this._choreNeedsApproval(chore);
+    });
+    const close = () => this._setState({ resettingChore: null, resetSelected: [] });
+    const selected = (this._state.resetSelected || []).filter((id) => resettable.some((m2) => m2.id === id));
+    const toggle = (id) => {
+      const next = selected.includes(id) ? selected.filter((x2) => x2 !== id) : [...selected, id];
+      this._setState({ resetSelected: next });
     };
     return b2`
-      <div class="modal-overlay" @click=${() => this._setState({ resettingChore: null })}>
+      <div class="modal-overlay" @click=${close}>
         <div class="modal" @click=${(e4) => e4.stopPropagation()}>
           <div class="modal-title">🔄 ${this._t("reset_completion")}: ${chore.emoji || getChoreEmoji(chore.title)} ${chore.title}</div>
-          <div class="modal-subtitle">${this._t("who_reset")}</div>
+          <div class="modal-subtitle">${resettable.length ? this._t("who_reset") : this._t("reset_nothing")}</div>
           <div class="modal-members">
-            ${members.map((m2) => b2`
-              <button class="modal-member-btn" @click=${() => this._resetChoreFor(chore.id, m2.id)}>
+            ${resettable.map((m2) => b2`
+              <label class="modal-member-btn reset-row ${selected.includes(m2.id) ? "selected" : ""}">
+                <input type="checkbox" .checked=${selected.includes(m2.id)} @change=${() => toggle(m2.id)} />
                 <span class="modal-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
                 <span class="modal-member-name">${m2.name}</span>
-                <span class="modal-status">${statusIcon(m2.id)}</span>
-              </button>
+              </label>
             `)}
           </div>
           <div class="form-actions">
-            <button class="danger-btn" @click=${() => {
-      this._resetChore(chore.id);
-      this._setState({ resettingChore: null });
+            <button class="danger-btn" ?disabled=${!selected.length}
+              @click=${() => {
+      this._resetChoreForMembers(chore.id, selected);
+      close();
     }}>
-              ${this._t("reset_all")}
+              ${this._t("reset_selected", { n: selected.length })}
             </button>
-            <button class="secondary-btn" @click=${() => this._setState({ resettingChore: null })}>${this._t("cancel")}</button>
+            <button class="secondary-btn" @click=${close}>${this._t("close")}</button>
           </div>
         </div>
       </div>
     `;
   }
-  // Reset one member's completion of a chore (deducting earnings if it was
-  // completed). The modal stays open so several members can be reset in a row.
-  _resetChoreFor(choreId, memberId) {
+  // Reset the chosen members' completion of a chore (deducting earnings for
+  // any that were completed) and save once.
+  _resetChoreForMembers(choreId, memberIds) {
     const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
     if (!chore) return;
-    const st = (chore.memberStates || {})[memberId];
-    if (!st) return;
-    if (st.completed) {
-      const member = (this._data.members || []).find((m2) => m2.id === memberId);
-      if (member) {
-        member.points = Math.max(0, num(member.points) - num(chore.points));
-        member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
+    memberIds.forEach((memberId) => {
+      const st = (chore.memberStates || {})[memberId];
+      if (!st) return;
+      if (st.completed) {
+        const member = (this._data.members || []).find((m2) => m2.id === memberId);
+        if (member) {
+          member.points = Math.max(0, num(member.points) - num(chore.points));
+          member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
+        }
       }
-    }
-    delete chore.memberStates[memberId];
+      delete chore.memberStates[memberId];
+    });
     this._saveData();
     this.requestUpdate();
   }
@@ -2429,11 +2464,12 @@ var ChoreTrackerCard = class extends i4 {
           <input class="form-input" id="ec-title" .value=${chore.title || ""} placeholder=${this._t("chore_name")} />
           <label>${this._t("emoji_override")}</label>
           <input class="form-input" id="ec-emoji" .value=${chore.emoji || ""} placeholder="e.g. 🧹" />
-          <label>${this._t("points")}</label>
-          <input class="form-input" id="ec-points" type="number" min="0" .value=${String(chore.points || 0)} />
-          <label>${this._t("dollar_value")}</label>
-          <input class="form-input" id="ec-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
-          <label>${this._t("recurrence")}</label>
+          ${this._simple ? A : b2`
+            <label>${this._t("points")}</label>
+            <input class="form-input" id="ec-points" type="number" min="0" .value=${String(chore.points || 0)} />
+            <label>${this._t("dollar_value")}</label>
+            <input class="form-input" id="ec-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
+          `}          <label>${this._t("recurrence")}</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}
             @change=${(e4) => {
         this._editRecurrence = e4.target.value;
@@ -2454,6 +2490,12 @@ var ChoreTrackerCard = class extends i4 {
               `)}
             </div>
           ` : A}
+          <label class="assign-item">
+            <input type="checkbox" id="ec-approval" .checked=${this._choreNeedsApproval(chore)}
+              ?disabled=${this._requireApproval} />
+            ${this._t("require_approval")}
+          </label>
+          ${this._requireApproval ? b2`<span class="hint">${this._t("approval_forced")}</span>` : A}
           <label>${this._t("assign_to")}</label>
           <div class="assign-list">
             ${members.length ? members.map((m2) => b2`
@@ -2471,10 +2513,11 @@ var ChoreTrackerCard = class extends i4 {
         </div>
       `;
     }
-    const pending = this._requireApproval ? this._pendingApprovals() : [];
+    const pending = this._pendingApprovals();
+    const showPending = pending.length > 0 || chores.some((c4) => this._choreNeedsApproval(c4));
     return b2`
       <div class="admin-section">
-        ${this._requireApproval ? b2`
+        ${showPending ? b2`
           <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
           ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
           ${pending.map(({ chore, member }) => b2`
@@ -2482,7 +2525,7 @@ var ChoreTrackerCard = class extends i4 {
               <span class="chore-emoji">${chore.emoji || getChoreEmoji(chore.title)}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${chore.title}</div>
-                <div class="admin-item-meta">${member.avatar || ""} ${member.name} · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}</div>
+                <div class="admin-item-meta">${member.avatar || ""} ${member.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn approve" title=${this._t("approve")}
@@ -2502,7 +2545,7 @@ var ChoreTrackerCard = class extends i4 {
               <span class="chore-emoji">${c4.emoji || getChoreEmoji(c4.title)}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${c4.title}</div>
-                <div class="admin-item-meta">${assignedNames || this._t("unassigned")} · ⭐${c4.points || 0} · 💵$${num(c4.dollars).toFixed(2)}${recurLabel}</div>
+                <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${this._simple ? "" : ` \xB7 \u2B50${c4.points || 0} \xB7 \u{1F4B5}$${num(c4.dollars).toFixed(2)}`}${recurLabel}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn dark move-btn" ?disabled=${chores[0]?.id === c4.id}
@@ -2511,7 +2554,7 @@ var ChoreTrackerCard = class extends i4 {
                   @click=${() => this._moveItem(this._data.chores, c4.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
                 <button class="icon-btn dark" title=${this._t("reset_completion")}
-                  @click=${() => this._setState({ resettingChore: c4.id })}>🔄</button>
+                  @click=${() => this._setState({ resettingChore: c4.id, resetSelected: [] })}>🔄</button>
               </div>
             </div>
           `;
@@ -2551,13 +2594,15 @@ var ChoreTrackerCard = class extends i4 {
           <input class="form-input" id="em-name" .value=${member.name || ""} placeholder=${this._t("name")} />
           <label>${this._t("avatar")}</label>
           <input class="form-input" id="em-avatar" .value=${member.avatar || ""} placeholder="e.g. 👦 or JD" />
-          <label>⭐ ${this._t("points")}</label>
-          <input class="form-input" id="em-points" type="number" min="0" step="1"
-            .value=${String(Math.round(num(member.points)))} />
-          <label>💵 ${this._t("balance_money")}</label>
-          <input class="form-input" id="em-dollars" type="number" min="0" step="0.01"
-            .value=${num(member.dollars).toFixed(2)} />
-          ${!isNew ? b2`
+          ${this._simple ? A : b2`
+            <label>⭐ ${this._t("points")}</label>
+            <input class="form-input" id="em-points" type="number" min="0" step="1"
+              .value=${String(Math.round(num(member.points)))} />
+            <label>💵 ${this._t("balance_money")}</label>
+            <input class="form-input" id="em-dollars" type="number" min="0" step="0.01"
+              .value=${num(member.dollars).toFixed(2)} />
+          `}
+          ${!isNew && !this._simple ? b2`
             <label>🔥 ${this._t("streak_field")}</label>
             <input class="form-input" id="em-streak" type="number" min="0" step="1"
               .value=${String(this._streakInfo(member).length)} />
@@ -2581,11 +2626,11 @@ var ChoreTrackerCard = class extends i4 {
             <span class="tab-avatar small-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
             <div class="admin-item-info">
               <div class="admin-item-title">${m2.name}</div>
-              <div class="admin-item-meta">⭐ ${m2.points || 0} ${this._t("pts")} · 💵 $${num(m2.dollars).toFixed(2)}${this._streakInfo(m2).length ? ` \xB7 \u{1F525} ${this._streakInfo(m2).length}` : ""}</div>
+              <div class="admin-item-meta">${this._simple ? "" : `\u2B50 ${m2.points || 0} ${this._t("pts")} \xB7 \u{1F4B5} $${num(m2.dollars).toFixed(2)}${this._streakInfo(m2).length ? ` \xB7 \u{1F525} ${this._streakInfo(m2).length}` : ""}`}</div>
             </div>
             <div class="admin-item-actions">
               <button class="icon-btn dark" @click=${() => this._setState({ editingMember: m2.id })}>✏️</button>
-              ${this._dangerIconBtn(`reset-earn:${m2.id}`, "\u{1F4B0}", this._t("reset_earnings"), () => this._resetMemberEarnings(m2.id))}
+              ${this._simple ? A : this._dangerIconBtn(`reset-earn:${m2.id}`, "\u{1F4B0}", this._t("reset_earnings"), () => this._resetMemberEarnings(m2.id))}
             </div>
           </div>
         `)}
@@ -2761,9 +2806,13 @@ var ChoreTrackerCard = class extends i4 {
     member.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
   }
   // ─── DATA MUTATIONS ──────────────────────────────────────────────────────
+  // An empty password means the admin console is open to anyone.
+  get _adminPassword() {
+    return String(this._config?.admin_password ?? "1234");
+  }
   _adminLogin() {
     const input = this.shadowRoot.getElementById("admin-password");
-    if (input && input.value === String(this._config.admin_password || "1234")) {
+    if (input && input.value === this._adminPassword) {
       this._loginError = "";
       this._setState({ adminUnlocked: true });
     } else {
@@ -2778,7 +2827,7 @@ var ChoreTrackerCard = class extends i4 {
     if (!chore.memberStates[memberId]) chore.memberStates[memberId] = {};
     const state = chore.memberStates[memberId];
     const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (this._requireApproval) {
+    if (this._choreNeedsApproval(chore)) {
       if (state.completed) return;
       if (state.pending) {
         state.pending = false;
@@ -2833,7 +2882,7 @@ var ChoreTrackerCard = class extends i4 {
     const out = [];
     (this._data.chores || []).forEach((chore) => {
       Object.entries(chore.memberStates || {}).forEach(([memberId, st]) => {
-        if (st.pending && !st.completed) {
+        if (st.pending && !st.completed && this._choreNeedsApproval(chore)) {
           const member = (this._data.members || []).find((m2) => m2.id === memberId);
           if (member) out.push({ chore, member });
         }
@@ -2889,22 +2938,27 @@ var ChoreTrackerCard = class extends i4 {
     const title = this._getInput("ec-title")?.value?.trim();
     if (!title) return;
     const emoji = this._getInput("ec-emoji")?.value?.trim() || "";
-    const points = Math.max(0, Math.round(num(this._getInput("ec-points")?.value)));
-    const dollars = Math.max(0, round2(this._getInput("ec-dollars")?.value));
+    const existingChore = editing === "new" ? null : (this._data.chores || []).find((c4) => c4.id === editing);
+    const pointsInput = this._getInput("ec-points");
+    const dollarsInput = this._getInput("ec-dollars");
+    const points = pointsInput ? Math.max(0, Math.round(num(pointsInput.value))) : Math.round(num(existingChore?.points));
+    const dollars = dollarsInput ? Math.max(0, round2(dollarsInput.value)) : round2(existingChore?.dollars);
     const recurrence = this._getInput("ec-recurrence")?.value || "none";
     const recurrenceDays = [];
     for (let i5 = 0; i5 < 7; i5++) {
       if (this._getInput(`ec-day-${i5}`)?.checked) recurrenceDays.push(i5);
     }
+    const existing = editing === "new" ? null : (this._data.chores || []).find((c4) => c4.id === editing);
+    const requireApproval = this._requireApproval ? existing?.requireApproval === true : !!this._getInput("ec-approval")?.checked;
     const assignedTo = [];
     this.shadowRoot.querySelectorAll('[id^="assign-"]').forEach((cb) => {
       if (cb.checked) assignedTo.push(cb.id.replace("assign-", ""));
     });
     if (editing === "new") {
-      this._data.chores.push({ id: this._uid(), title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo, memberStates: {} });
+      this._data.chores.push({ id: this._uid(), title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo, requireApproval, memberStates: {} });
     } else {
       const chore = (this._data.chores || []).find((c4) => c4.id === editing);
-      if (chore) Object.assign(chore, { title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo });
+      if (chore) Object.assign(chore, { title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo, requireApproval });
     }
     this._saveData();
     this._cancelEdit();
@@ -2914,29 +2968,15 @@ var ChoreTrackerCard = class extends i4 {
     this._saveData();
     this._cancelEdit();
   }
-  _resetChore(id) {
-    const chore = (this._data.chores || []).find((c4) => c4.id === id);
-    if (!chore) return;
-    (chore.assignedTo || []).forEach((memberId) => {
-      const state = (chore.memberStates || {})[memberId] || {};
-      if (state.completed) {
-        const member = (this._data.members || []).find((m2) => m2.id === memberId);
-        if (member) {
-          member.points = Math.max(0, num(member.points) - num(chore.points));
-          member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
-        }
-      }
-    });
-    chore.memberStates = {};
-    this._saveData();
-    this.requestUpdate();
-  }
   _saveMember(editing) {
     const name = this._getInput("em-name")?.value?.trim();
     if (!name) return;
     const avatar = this._getInput("em-avatar")?.value?.trim() || "";
-    const points = Math.max(0, Math.round(num(this._getInput("em-points")?.value)));
-    const dollars = Math.max(0, round2(this._getInput("em-dollars")?.value));
+    const existingMember = editing === "new" ? null : (this._data.members || []).find((m2) => m2.id === editing);
+    const pointsInput = this._getInput("em-points");
+    const dollarsInput = this._getInput("em-dollars");
+    const points = pointsInput ? Math.max(0, Math.round(num(pointsInput.value))) : Math.round(num(existingMember?.points));
+    const dollars = dollarsInput ? Math.max(0, round2(dollarsInput.value)) : round2(existingMember?.dollars);
     if (editing === "new") {
       this._data.members.push({ id: this._uid(), name, avatar, points, dollars });
     } else {
@@ -3167,42 +3207,40 @@ var ChoreTrackerCard = class extends i4 {
     }
     .tab-badge.badge-done { background: #66bb6a; color: #fff; }
 
+    /* Wide tabs: few members, so each tab is a full-width progress card */
+    .tab-bar.wide { padding: 0; gap: 0; overflow: visible; }
+    .tab-bar.wide .member-tab {
+      flex: 1 1 0; min-width: 0; flex-direction: row; align-items: center;
+      padding: 10px 12px; gap: 10px; text-align: left;
+    }
+    .tab-bar.wide .tab-avatar { width: 40px; height: 40px; font-size: 1.3rem; }
+    .tab-info { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+    .tab-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .tab-bar.wide .tab-name {
+      font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tab-bar.wide .member-tab.active { background: rgba(255,255,255,0.1); }
+    .tab-progress-row { display: flex; align-items: center; gap: 8px; }
+    .tab-progress {
+      flex: 1; height: 7px; border-radius: 4px;
+      background: rgba(255,255,255,0.25); overflow: hidden;
+    }
+    .tab-progress > span {
+      display: block; height: 100%; border-radius: 4px;
+      background: linear-gradient(90deg, #4FC3F7, #0288D1); transition: width 0.4s ease;
+    }
+    .tab-progress.done > span { background: #66bb6a; }
+    .tab-count { font-size: 0.79rem; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+
     /* CONTENT */
     .tab-content { padding: 12px; }
 
     /* MEMBER PANEL */
-    .member-summary {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 12px;
-      background: linear-gradient(135deg, rgba(0,51,102,0.05), rgba(79,195,247,0.08));
-      border-radius: 10px; margin-bottom: 12px;
-      border: 1px solid rgba(79,195,247,0.2);
-    }
-    .summary-left { display: flex; align-items: center; gap: 12px; }
-    .summary-avatar {
-      width: 44px; height: 44px;
-      background: linear-gradient(135deg, #003366, #0288D1);
-      color: #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.43rem; font-weight: 700; flex-shrink: 0;
-    }
-    .summary-name { font-weight: 700; font-size: 1.04rem; margin-bottom: 4px; }
-    .summary-stats { display: flex; gap: 6px; flex-wrap: wrap; }
     .stat-chip {
       font-size: 0.83rem; padding: 2px 8px; border-radius: 10px;
       background: rgba(0,51,102,0.1); color: var(--primary-text-color, #333);
       font-weight: 600;
     }
-    .summary-progress { flex: 1; max-width: 140px; text-align: right; }
-    .progress-bar-wrap {
-      height: 7px; background: var(--divider-color, #e0e0e0);
-      border-radius: 4px; overflow: hidden; margin-bottom: 4px;
-    }
-    .progress-bar {
-      height: 100%; background: linear-gradient(90deg, #4FC3F7, #0288D1);
-      border-radius: 4px; transition: width 0.4s ease;
-    }
-    .progress-label { font-size: 0.79rem; color: var(--secondary-text-color, #888); }
 
     /* CHORE LIST */
     .chores-list { display: flex; flex-direction: column; gap: 7px; }
@@ -3279,7 +3317,7 @@ var ChoreTrackerCard = class extends i4 {
       z-index: 10; border-radius: inherit;
     }
     .modal {
-      background: var(--ha-card-background, #fff);
+      background: var(--ha-card-background, var(--card-background-color, #fff));
       border-radius: 14px; padding: 20px; width: 90%; max-width: 320px;
       display: flex; flex-direction: column; gap: 12px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.25);
@@ -3296,7 +3334,9 @@ var ChoreTrackerCard = class extends i4 {
     }
     .modal-member-btn:hover { border-color: #0288D1; background: rgba(2,136,209,0.06); }
     .modal-member-name { flex: 1; text-align: left; }
-    .modal-status { font-size: 1.16rem; }
+    .reset-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: #c62828; flex-shrink: 0; margin: 0; }
+    .reset-row.selected { border-color: #c62828; background: rgba(198,40,40,0.12); }
+    .danger-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
     .modal-avatar {
       width: 36px; height: 36px;
       background: linear-gradient(135deg, #003366, #0288D1);
@@ -3536,17 +3576,25 @@ var ChoreTrackerCardEditor = class extends i4 {
             @input=${() => this._valueChanged()} />
         </label>
         <label>Admin password
-          <input id="cfg-password" .value=${this._config.admin_password || ""} placeholder="1234"
+          <input id="cfg-password" .value=${this._config.admin_password ?? ""} placeholder="No password"
             @input=${() => this._valueChanged()} />
-          <span class="hint">Gate for the parent console. Not a security boundary — anyone who can edit the dashboard can see it.</span>
+          <span class="hint">Gate for the parent console. Leave blank to skip the password prompt. Not a security boundary — anyone who can edit the dashboard can see it.</span>
         </label>
         <label class="check-row">
           <span class="check-line">
             <input type="checkbox" id="cfg-approval" .checked=${!!this._config.require_approval}
               @change=${() => this._valueChanged()} />
-            Require admin approval
+            Require admin approval for all chores
           </span>
-          <span class="hint">Members mark chores done, but points are only awarded after an admin approves them in the admin console.</span>
+          <span class="hint">When on, every chore needs admin approval before points are awarded. When off, you choose per chore in the admin console.</span>
+        </label>
+        <label class="check-row">
+          <span class="check-line">
+            <input type="checkbox" id="cfg-simple" .checked=${!!this._config.simple_mode}
+              @change=${() => this._valueChanged()} />
+            Simple checklist mode
+          </span>
+          <span class="hint">Hides points, money, streaks, rewards and extra chores so the card works as a plain chore list. Existing balances are kept if you turn it back off.</span>
         </label>
         <label class="check-row">
           <span class="check-line">
@@ -3568,13 +3616,16 @@ var ChoreTrackerCardEditor = class extends i4 {
     const get = (id) => this.shadowRoot.getElementById(id)?.value?.trim() || "";
     const config = { ...this._config };
     config.title = get("cfg-title") || "Chore Tracker";
-    config.admin_password = get("cfg-password") || "1234";
+    config.admin_password = this.shadowRoot.getElementById("cfg-password")?.value ?? "1234";
     const urlPath = get("cfg-urlpath");
     if (urlPath) config.lovelace_url_path = urlPath;
     else delete config.lovelace_url_path;
     const approval = this.shadowRoot.getElementById("cfg-approval")?.checked;
     if (approval) config.require_approval = true;
     else delete config.require_approval;
+    const simple = this.shadowRoot.getElementById("cfg-simple")?.checked;
+    if (simple) config.simple_mode = true;
+    else delete config.simple_mode;
     const scoreboard = this.shadowRoot.getElementById("cfg-scoreboard")?.checked;
     if (scoreboard) config.show_family_totals = true;
     else delete config.show_family_totals;
