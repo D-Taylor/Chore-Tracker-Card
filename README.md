@@ -219,7 +219,9 @@ action:
 
 ## Emoji matching
 
-Chores are automatically matched to emoji based on keywords in the title (e.g., "vacuum" → 🧹, "dishes" → 🍽️, "laundry" → 👕). You can manually override the emoji for any chore in the admin console.
+Chores are automatically matched to emoji based on keywords in the title (e.g., "vacuum" → 🧹, "dishes" → 🍽️, "laundry" → 👕); unmatched chores use 📋. The match is saved with the chore and updated when its title changes. Existing chores are matched when loaded and the matches are persisted on the next save. In the admin console, use **Pick emoji** or type an emoji to override the automatic choice; clear the field to restore it. The picker is also available for rewards.
+
+The searchable picker uses the bundled [Emoji Mart](https://github.com/missive/emoji-mart) Unicode emoji catalog and works without an internet connection. Picker labels follow the card's language; emoji search terms are in English.
 
 ## Theme support
 

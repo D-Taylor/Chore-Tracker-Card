@@ -50,35 +50,37 @@ var c2 = a.trustedTypes;
 var l = c2 ? c2.emptyScript : "";
 var p = a.reactiveElementPolyfillSupport;
 var d = (t3, s4) => t3;
-var u = { toAttribute(t3, s4) {
-  switch (s4) {
-    case Boolean:
-      t3 = t3 ? l : null;
-      break;
-    case Object:
-    case Array:
-      t3 = null == t3 ? t3 : JSON.stringify(t3);
+var u = {
+  toAttribute(t3, s4) {
+    switch (s4) {
+      case Boolean:
+        t3 = t3 ? l : null;
+        break;
+      case Object:
+      case Array:
+        t3 = null == t3 ? t3 : JSON.stringify(t3);
+    }
+    return t3;
+  }, fromAttribute(t3, s4) {
+    let i5 = t3;
+    switch (s4) {
+      case Boolean:
+        i5 = null !== t3;
+        break;
+      case Number:
+        i5 = null === t3 ? null : Number(t3);
+        break;
+      case Object:
+      case Array:
+        try {
+          i5 = JSON.parse(t3);
+        } catch (t4) {
+          i5 = null;
+        }
+    }
+    return i5;
   }
-  return t3;
-}, fromAttribute(t3, s4) {
-  let i5 = t3;
-  switch (s4) {
-    case Boolean:
-      i5 = null !== t3;
-      break;
-    case Number:
-      i5 = null === t3 ? null : Number(t3);
-      break;
-    case Object:
-    case Array:
-      try {
-        i5 = JSON.parse(t3);
-      } catch (t4) {
-        i5 = null;
-      }
-  }
-  return i5;
-} };
+};
 var f = (t3, s4) => !i2(t3, s4);
 var b = { attribute: true, type: String, converter: u, reflect: false, useDefault: false, hasChanged: f };
 Symbol.metadata ??= Symbol("metadata"), a.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
@@ -96,15 +98,19 @@ var y = class extends HTMLElement {
     }
   }
   static getPropertyDescriptor(t3, s4, i5) {
-    const { get: e4, set: r4 } = h(this.prototype, t3) ?? { get() {
-      return this[s4];
-    }, set(t4) {
-      this[s4] = t4;
-    } };
-    return { get: e4, set(s5) {
-      const h3 = e4?.call(this);
-      r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
-    }, configurable: true, enumerable: true };
+    const { get: e4, set: r4 } = h(this.prototype, t3) ?? {
+      get() {
+        return this[s4];
+      }, set(t4) {
+        this[s4] = t4;
+      }
+    };
+    return {
+      get: e4, set(s5) {
+        const h3 = e4?.call(this);
+        r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
+      }, configurable: true, enumerable: true
+    };
   }
   static getPropertyOptions(t3) {
     return this.elementProperties.get(t3) ?? b;
@@ -306,7 +312,7 @@ var N = (t3, i5) => {
   for (let i6 = 0; i6 < s4; i6++) {
     const s5 = t3[i6];
     let a3, u3, d3 = -1, f3 = 0;
-    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3); ) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
+    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3);) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
     const x2 = c4 === p2 && t3[i6 + 1].startsWith("/>") ? " " : "";
     l3 += c4 === v ? s5 + r3 : d3 >= 0 ? (e4.push(a3), s5.slice(0, d3) + h2 + s5.slice(d3) + o3 + x2) : s5 + o3 + (-2 === d3 ? i6 : x2);
   }
@@ -322,7 +328,7 @@ var S2 = class _S {
       const t4 = this.el.content.firstChild;
       t4.replaceWith(...t4.childNodes);
     }
-    for (; null !== (r4 = P.nextNode()) && d3.length < u3; ) {
+    for (; null !== (r4 = P.nextNode()) && d3.length < u3;) {
       if (1 === r4.nodeType) {
         if (r4.hasAttributes()) for (const t4 of r4.getAttributeNames()) if (t4.endsWith(h2)) {
           const i6 = v2[a3++], s4 = r4.getAttribute(t4).split(o3), e5 = /([.?@])?(.*)/.exec(i6);
@@ -339,7 +345,7 @@ var S2 = class _S {
       } else if (8 === r4.nodeType) if (r4.data === n3) d3.push({ type: 2, index: l3 });
       else {
         let t4 = -1;
-        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1)); ) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
+        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1));) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
       }
       l3++;
     }
@@ -369,7 +375,7 @@ var R = class {
     const { el: { content: i5 }, parts: s4 } = this._$AD, e4 = (t3?.creationScope ?? l2).importNode(i5, true);
     P.currentNode = e4;
     let h3 = P.nextNode(), o5 = 0, n4 = 0, r4 = s4[0];
-    for (; void 0 !== r4; ) {
+    for (; void 0 !== r4;) {
       if (o5 === r4.index) {
         let i6;
         2 === r4.type ? i6 = new k(h3, h3.nextSibling, this, t3) : 1 === r4.type ? i6 = new r4.ctor(h3, r4.name, r4.strings, this, t3) : 6 === r4.type && (i6 = new Z(h3, this, t3)), this._$AV.push(i6), r4 = s4[++n4];
@@ -433,7 +439,7 @@ var k = class _k {
     e4 < i5.length && (this._$AR(s4 && s4._$AB.nextSibling, e4), i5.length = e4);
   }
   _$AR(t3 = this._$AA.nextSibling, s4) {
-    for (this._$AP?.(false, true, s4); t3 !== this._$AB; ) {
+    for (this._$AP?.(false, true, s4); t3 !== this._$AB;) {
       const s5 = i3(t3).nextSibling;
       i3(t3).remove(), t3 = s5;
     }
@@ -2185,9 +2191,9 @@ var ChoreTrackerCard = class extends i4 {
           </div>
           <div class="form-actions">
             <button class="danger-btn" @click=${() => {
-      this._resetChore(chore.id);
-      this._setState({ resettingChore: null });
-    }}>
+        this._resetChore(chore.id);
+        this._setState({ resettingChore: null });
+      }}>
               ${this._t("reset_all")}
             </button>
             <button class="secondary-btn" @click=${() => this._setState({ resettingChore: null })}>${this._t("cancel")}</button>
@@ -2225,8 +2231,8 @@ var ChoreTrackerCard = class extends i4 {
         <div class="login-title">${this._t("enter_admin_password")}</div>
         <input class="admin-input" id="admin-password" type="password" placeholder=${this._t("password")}
           @keydown=${(e4) => {
-      if (e4.key === "Enter") this._adminLogin();
-    }} />
+        if (e4.key === "Enter") this._adminLogin();
+      }} />
         <div class="login-error">${this._loginError}</div>
         <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t("unlock")}</button>
       </div>
@@ -2288,9 +2294,9 @@ var ChoreTrackerCard = class extends i4 {
           <label>${this._t("recurrence")}</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}
             @change=${(e4) => {
-        this._editRecurrence = e4.target.value;
-        this.requestUpdate();
-      }}>
+          this._editRecurrence = e4.target.value;
+          this.requestUpdate();
+        }}>
             <option value="none">${this._t("recur_none")}</option>
             <option value="daily">🔁 ${this._t("recur_daily")}</option>
             <option value="weekdays">🔁 ${this._t("recur_weekdays")}</option>
