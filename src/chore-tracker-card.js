@@ -341,8 +341,8 @@ class ChoreTrackerCard extends LitElement {
       const d = JSON.parse(JSON.stringify(this._config.data));
       this._data = {
         members: d.members || [],
-        chores:  d.chores  || [],
-        pool:    d.pool    || [],
+        chores: d.chores || [],
+        pool: d.pool || [],
         rewards: d.rewards || [],
         history: d.history || [],
       };
@@ -362,7 +362,7 @@ class ChoreTrackerCard extends LitElement {
         this._saveData(); // push to lovelace config so all devices see it
         return;
       }
-    } catch (_) {}
+    } catch (_) { }
     this._data = { members: [], chores: [], pool: [], rewards: [], history: [] };
     this._seedRewards();
   }
@@ -422,9 +422,22 @@ class ChoreTrackerCard extends LitElement {
     }
   }
 
+  _applyDeepLink() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('chore_admin') !== '1') return;
+    url.searchParams.delete('chore_admin'); // so a refresh doesn't re-trigger
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    this._setState({ view: 'admin', adminTab: 'chores', editingChore: null, editingMember: null });
+  }
+
   // Don't strand a deferred save if the tab is backgrounded or closed.
   connectedCallback() {
     super.connectedCallback();
+
+    this._onLocation ||= () => this._applyDeepLink();
+    window.addEventListener('location-changed', this._onLocation);
+    this._applyDeepLink();
+
     if (!this._flushOnHide) {
       this._flushOnHide = () => {
         if (this._intSaveTimer) this._flushIntegrationSave();
@@ -623,6 +636,8 @@ class ChoreTrackerCard extends LitElement {
   // edit mode, etc.) before the timer fires.
   disconnectedCallback() {
     super.disconnectedCallback();
+
+    if (this._onLocation) window.removeEventListener('location-changed', this._onLocation);
     if (this._flushOnHide) window.removeEventListener('pagehide', this._flushOnHide);
     if (this._onVisibility) document.removeEventListener('visibilitychange', this._onVisibility);
     if (this._saveTimer) {
@@ -729,7 +744,7 @@ class ChoreTrackerCard extends LitElement {
         } else if (chore.recurrence === 'weekdays' && isWeekday()) {
           shouldReset = true;
         } else if (chore.recurrence === 'weekly' &&
-                   (chore.recurrenceDays || []).includes(new Date().getDay())) {
+          (chore.recurrenceDays || []).includes(new Date().getDay())) {
           shouldReset = true;
         }
 
@@ -912,13 +927,13 @@ class ChoreTrackerCard extends LitElement {
       </div>
       <div class="tab-bar ${wide ? 'wide' : ''}">
         ${members.map(m => {
-          const chores = this._getMemberChores(m.id);
-          const done = chores.filter(c => c.completed).length;
-          const total = chores.length;
-          const allDone = total > 0 && done === total;
-          const pct = total ? Math.round((done / total) * 100) : 0;
-          const streak = !this._simple && wide ? this._streakInfo(m).length : 0;
-          return html`
+      const chores = this._getMemberChores(m.id);
+      const done = chores.filter(c => c.completed).length;
+      const total = chores.length;
+      const allDone = total > 0 && done === total;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const streak = !this._simple && wide ? this._streakInfo(m).length : 0;
+      return html`
             <button class="member-tab ${activeTab === m.id ? 'active' : ''}"
               @click=${() => this._setState({ activeTab: m.id, claimingChore: null, claimingMember: null })}>
               <span class="tab-avatar ${allDone ? 'done' : ''}">${m.avatar || m.name[0].toUpperCase()}</span>
@@ -939,12 +954,12 @@ class ChoreTrackerCard extends LitElement {
               `}
             </button>
           `;
-        })}
+    })}
         ${this._simple ? nothing : html`<button class="member-tab ${activeTab === 'pool' ? 'active' : ''}"
           @click=${() => this._setState({ activeTab: 'pool', claimingChore: null, claimingMember: null })}>
           <span class="tab-avatar pool-icon">📋</span>
           ${wide ? html`<span class="tab-info"><span class="tab-name">${this._t('available_chores')}</span></span>`
-            : html`<span class="tab-name">${this._t('available_chores')}</span>`}
+          : html`<span class="tab-name">${this._t('available_chores')}</span>`}
           ${poolCount > 0 ? html`<span class="tab-badge">${poolCount}</span>` : nothing}
         </button>`}
       </div>
@@ -1009,8 +1024,8 @@ class ChoreTrackerCard extends LitElement {
             <div class="modal-subtitle">${this._t('balance_points', { name: m.name, points })}</div>
             <div class="rewards-list">
               ${rewards.length ? rewards.map(r => {
-                const afford = points >= num(r.cost);
-                return html`
+        const afford = points >= num(r.cost);
+        return html`
                   <button class="reward-row ${afford ? '' : 'locked'}" ?disabled=${!afford}
                     @click=${() => this._redeemReward(m.id, r.id)}>
                     <span class="reward-emoji">${r.emoji || '🎁'}</span>
@@ -1018,7 +1033,7 @@ class ChoreTrackerCard extends LitElement {
                     <span class="reward-cost">⭐ ${num(r.cost)}</span>
                   </button>
                 `;
-              }) : html`<div class="empty">${this._t('no_rewards')}</div>`}
+      }) : html`<div class="empty">${this._t('no_rewards')}</div>`}
             </div>
             <button class="secondary-btn" @click=${() => this._setState({ walletView: 'menu' })}>${this._t('back')}</button>
           </div>
@@ -1055,8 +1070,8 @@ class ChoreTrackerCard extends LitElement {
           </div>
           <div class="streak-line">
             ${streak.length > 0
-              ? html`🔥 ${this._t('streak_days', { days: streak.length })} · ${this._t('streak_to_go', { n: streak.toGo, points: STREAK_BONUS_POINTS })}`
-              : html`🔥 ${this._t('streak_none', { days: STREAK_DAYS, points: STREAK_BONUS_POINTS })}`}
+        ? html`🔥 ${this._t('streak_days', { days: streak.length })} · ${this._t('streak_to_go', { n: streak.toGo, points: STREAK_BONUS_POINTS })}`
+        : html`🔥 ${this._t('streak_none', { days: STREAK_DAYS, points: STREAK_BONUS_POINTS })}`}
           </div>
           <div class="modal-members">
             <button class="modal-member-btn" @click=${() => this._setState({ walletView: 'rewards' })}>
@@ -1170,17 +1185,16 @@ class ChoreTrackerCard extends LitElement {
             <div class="chore-body">
               <span class="chore-title">${c.title}</span>
               ${c.pending ? html`<span class="chore-recur pending-label">⏳ ${this._t('waiting_approval')}</span>`
-                : c.recurrence && c.recurrence !== 'none' ? html`<span class="chore-recur">${this._recurLabel(c)}</span>` : nothing}
+        : c.recurrence && c.recurrence !== 'none' ? html`<span class="chore-recur">${this._recurLabel(c)}</span>` : nothing}
             </div>
             <div class="chore-rewards">
               ${!this._simple && c.points ? html`<span class="reward-badge points">⭐${c.points}</span>` : nothing}
               ${!this._simple && c.dollars ? html`<span class="reward-badge dollars">💵$${num(c.dollars).toFixed(2)}</span>` : nothing}
             </div>
           </div>
-        `) : html`<div class="empty">${
-          this._getMemberChoresAll(m.id).length
-            ? this._t('nothing_due_today')
-            : this._t('no_chores_assigned')
+        `) : html`<div class="empty">${this._getMemberChoresAll(m.id).length
+        ? this._t('nothing_due_today')
+        : this._t('no_chores_assigned')
         }</div>`}
       </div>
       ${allDone && poolAvailable && !this._simple ? html`
@@ -1200,8 +1214,8 @@ class ChoreTrackerCard extends LitElement {
       <div class="pool-header">
         <div class="pool-info">
           ${eligibles.length > 0
-            ? html`<span class="pool-eligible">✅ ${this._t('can_claim', { names: eligibles.map(m => m.name).join(', ') })}</span>`
-            : html`<span class="pool-none">${this._t('complete_all_to_claim')}</span>`}
+        ? html`<span class="pool-eligible">✅ ${this._t('can_claim', { names: eligibles.map(m => m.name).join(', ') })}</span>`
+        : html`<span class="pool-none">${this._t('complete_all_to_claim')}</span>`}
         </div>
       </div>
       <div class="chores-list">
@@ -1228,8 +1242,8 @@ class ChoreTrackerCard extends LitElement {
         <div class="section-label">${this._t('already_claimed')}</div>
         <div class="chores-list claimed-list">
           ${claimed.map(c => {
-            const claimer = (this._data.members || []).find(m => m.id === c.claimedBy);
-            return html`
+          const claimer = (this._data.members || []).find(m => m.id === c.claimedBy);
+          return html`
               <div class="chore-item claimed">
                 <span class="chore-emoji">${c.emoji || getChoreEmoji(c.title)}</span>
                 <div class="chore-body">
@@ -1238,7 +1252,7 @@ class ChoreTrackerCard extends LitElement {
                 </div>
               </div>
             `;
-          })}
+        })}
         </div>
       ` : nothing}
     `;
@@ -1312,9 +1326,9 @@ class ChoreTrackerCard extends LitElement {
           <button class="member-tab ${tab === t ? 'active' : ''}"
             @click=${() => this._setState({ adminTab: t, editingChore: null, editingMember: null, resettingChore: null, editingReward: null })}>
             ${t === 'chores' ? this._t('chores')
-              : t === 'members' ? this._t('members')
-              : t === 'pool' ? this._t('available_chores')
-              : this._t('rewards')}
+        : t === 'members' ? this._t('members')
+          : t === 'pool' ? this._t('available_chores')
+            : this._t('rewards')}
           </button>
         `)}
       </div>
@@ -1540,10 +1554,10 @@ class ChoreTrackerCard extends LitElement {
         ` : nothing}
         <button class="primary-btn full-btn" @click=${() => this._startEditChore('new')}>+ ${this._t('add_chore')}</button>
         ${chores.map(c => {
-          const assignedNames = (c.assignedTo || [])
-            .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
-          const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
-          return html`
+      const assignedNames = (c.assignedTo || [])
+        .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+      const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
+      return html`
             <div class="admin-item">
               <span class="chore-emoji">${c.emoji || getChoreEmoji(c.title)}</span>
               <div class="admin-item-info">
@@ -1561,7 +1575,7 @@ class ChoreTrackerCard extends LitElement {
               </div>
             </div>
           `;
-        })}
+    })}
         ${chores.length === 0 ? html`<div class="empty">${this._t('no_chores_yet')}</div>` : nothing}
       </div>
     `;
@@ -1635,8 +1649,7 @@ class ChoreTrackerCard extends LitElement {
             <span class="tab-avatar small-avatar">${m.avatar || m.name[0].toUpperCase()}</span>
             <div class="admin-item-info">
               <div class="admin-item-title">${m.name}</div>
-              <div class="admin-item-meta">${this._simple ? '' : `⭐ ${m.points || 0} ${this._t('pts')} · 💵 $${num(m.dollars).toFixed(2)}${
-                this._streakInfo(m).length ? ` · 🔥 ${this._streakInfo(m).length}` : ''}`}</div>
+              <div class="admin-item-meta">${this._simple ? '' : `⭐ ${m.points || 0} ${this._t('pts')} · 💵 $${num(m.dollars).toFixed(2)}${this._streakInfo(m).length ? ` · 🔥 ${this._streakInfo(m).length}` : ''}`}</div>
             </div>
             <div class="admin-item-actions">
               <button class="icon-btn dark" @click=${() => this._setState({ editingMember: m.id })}>✏️</button>
@@ -1683,8 +1696,8 @@ class ChoreTrackerCard extends LitElement {
       <div class="admin-section">
         <button class="primary-btn full-btn" @click=${() => this._setState({ editingChore: 'new-pool' })}>+ ${this._t('add_available_chore')}</button>
         ${pool.map(c => {
-          const claimer = c.claimedBy ? members.find(m => m.id === c.claimedBy) : null;
-          return html`
+      const claimer = c.claimedBy ? members.find(m => m.id === c.claimedBy) : null;
+      return html`
             <div class="admin-item">
               <span class="chore-emoji">${c.emoji || getChoreEmoji(c.title)}</span>
               <div class="admin-item-info">
@@ -1702,7 +1715,7 @@ class ChoreTrackerCard extends LitElement {
               </div>
             </div>
           `;
-        })}
+    })}
         ${pool.length === 0 ? html`<div class="empty">${this._t('no_pool_yet')}</div>` : nothing}
       </div>
     `;
@@ -1757,8 +1770,8 @@ class ChoreTrackerCard extends LitElement {
 
         <div class="section-label">${this._t('redemption_history')}</div>
         ${history.length ? history.map(h => {
-          const member = (this._data.members || []).find(m => m.id === h.memberId);
-          return html`
+      const member = (this._data.members || []).find(m => m.id === h.memberId);
+      return html`
             <div class="admin-item">
               <span class="chore-emoji">${h.emoji || (h.type === 'cash' ? '💵' : '🎁')}</span>
               <div class="admin-item-info">
@@ -1768,7 +1781,7 @@ class ChoreTrackerCard extends LitElement {
               <span class="reward-cost">${this._historyAmount(h)}</span>
             </div>
           `;
-        }) : html`<div class="empty-inline pending-empty">${this._t('no_history')}</div>`}
+    }) : html`<div class="empty-inline pending-empty">${this._t('no_history')}</div>`}
       </div>
     `;
   }

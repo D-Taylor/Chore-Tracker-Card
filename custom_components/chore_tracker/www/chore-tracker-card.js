@@ -1517,9 +1517,19 @@ var ChoreTrackerCard = class extends i4 {
       this._intSaving = false;
     }
   }
+  _applyDeepLink() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("chore_admin") !== "1") return;
+    url.searchParams.delete("chore_admin");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    this._setState({ view: "admin", adminTab: "chores", editingChore: null, editingMember: null });
+  }
   // Don't strand a deferred save if the tab is backgrounded or closed.
   connectedCallback() {
     super.connectedCallback();
+    this._onLocation ||= () => this._applyDeepLink();
+    window.addEventListener("location-changed", this._onLocation);
+    this._applyDeepLink();
     if (!this._flushOnHide) {
       this._flushOnHide = () => {
         if (this._intSaveTimer) this._flushIntegrationSave();
@@ -1702,6 +1712,7 @@ var ChoreTrackerCard = class extends i4 {
   // edit mode, etc.) before the timer fires.
   disconnectedCallback() {
     super.disconnectedCallback();
+    if (this._onLocation) window.removeEventListener("location-changed", this._onLocation);
     if (this._flushOnHide) window.removeEventListener("pagehide", this._flushOnHide);
     if (this._onVisibility) document.removeEventListener("visibilitychange", this._onVisibility);
     if (this._saveTimer) {
@@ -2717,7 +2728,7 @@ var ChoreTrackerCard = class extends i4 {
         </div>
       `;
     }
-    const history = [...this._data.history || []].slice(-15).reverse();
+    const history2 = [...this._data.history || []].slice(-15).reverse();
     return b2`
       <div class="admin-section">
         <button class="primary-btn full-btn" @click=${() => this._setState({ editingReward: "new" })}>+ ${this._t("add_reward")}</button>
@@ -2740,7 +2751,7 @@ var ChoreTrackerCard = class extends i4 {
         ${rewards.length === 0 ? b2`<div class="empty">${this._t("no_rewards")}</div>` : A}
 
         <div class="section-label">${this._t("redemption_history")}</div>
-        ${history.length ? history.map((h3) => {
+        ${history2.length ? history2.map((h3) => {
       const member = (this._data.members || []).find((m2) => m2.id === h3.memberId);
       return b2`
             <div class="admin-item">
