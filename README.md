@@ -109,6 +109,7 @@ Click the ⚙️ gear icon and enter the admin password to:
 
 - Add / edit / delete family members
 - Add / edit / delete chores with point and dollar values
+- Reorder assigned chores by dragging the handle in **Chores**, or use the up and down buttons
 - Assign chores to one or multiple members
 - Set recurrence (one-time, daily, weekdays)
 - Manage the Available Chores pool

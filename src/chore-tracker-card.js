@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.2';
+const CARD_VERSION = '2.2.3';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -618,6 +618,7 @@ class ChoreTrackerCard extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
 
+    this._endChoreDrag(false);
     if (this._onLocation) window.removeEventListener('location-changed', this._onLocation);
     if (this._flushOnHide) window.removeEventListener('pagehide', this._flushOnHide);
     if (this._onVisibility) document.removeEventListener('visibilitychange', this._onVisibility);
@@ -1569,21 +1570,30 @@ class ChoreTrackerCard extends LitElement {
           `)}
         ` : nothing}
         <button class="primary-btn full-btn" @click=${() => this._startEditChore('new')}>+ ${this._t('add_chore')}</button>
+        <div class="chore-order-list">
         ${chores.map(c => {
       const assignedNames = (c.assignedTo || [])
         .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
       const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
       return html`
-            <div class="admin-item">
+            <div class="admin-item chore-order-item" data-chore-id=${c.id}>
+              <span class="chore-drag-handle" aria-hidden="true" title=${this._t('drag_chore')}
+                @pointerdown=${e => this._startChoreDrag(e, c.id)}
+                @pointermove=${this._moveChoreDrag}
+                @pointerup=${e => this._endChoreDrag(true, e)}
+                @pointercancel=${e => this._endChoreDrag(false, e)}
+                @lostpointercapture=${e => this._endChoreDrag(false, e)}>⋮⋮</span>
               <span class="chore-emoji">${c.emoji || c.autoEmoji}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${c.title}</div>
                 <div class="admin-item-meta">${assignedNames || this._t('unassigned')}${this._simple ? '' : ` · ⭐${c.points || 0} · 💵$${num(c.dollars).toFixed(2)}`}${recurLabel}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" ?disabled=${chores[0]?.id === c.id}
+                <button class="icon-btn dark move-btn" title=${this._t('move_chore_up')} aria-label=${this._t('move_chore_up')}
+                  ?disabled=${chores[0]?.id === c.id}
                   @click=${() => this._moveItem(this._data.chores, c.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" ?disabled=${chores[chores.length - 1]?.id === c.id}
+                <button class="icon-btn dark move-btn" title=${this._t('move_chore_down')} aria-label=${this._t('move_chore_down')}
+                  ?disabled=${chores[chores.length - 1]?.id === c.id}
                   @click=${() => this._moveItem(this._data.chores, c.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._startEditChore(c.id)}>✏️</button>
                 <button class="icon-btn dark" title=${this._t('reset_completion')}
@@ -1592,9 +1602,99 @@ class ChoreTrackerCard extends LitElement {
             </div>
           `;
     })}
+        </div>
         ${chores.length === 0 ? html`<div class="empty">${this._t('no_chores_yet')}</div>` : nothing}
       </div>
     `;
+  }
+
+  _startChoreDrag(e, id) {
+    if (!e.isPrimary || e.button !== 0 || this._choreDrag) return;
+    const handle = e.currentTarget;
+    const list = handle.closest('.chore-order-list');
+    this._choreDrag = {
+      id, pointerId: e.pointerId, handle, list,
+      scroller: findScrollContainer(this), startX: e.clientX, startY: e.clientY,
+      x: e.clientX, y: e.clientY, active: false, target: null, frame: null,
+    };
+    handle.setPointerCapture(e.pointerId);
+  }
+
+  _moveChoreDrag(e) {
+    const drag = this._choreDrag;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    if (!drag.active && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= 5) {
+      drag.active = true;
+      drag.handle.closest('.chore-order-item').classList.add('dragging');
+      this._updateChoreDrag();
+    }
+  }
+
+  _updateChoreDrag() {
+    const drag = this._choreDrag;
+    if (!drag?.active) return;
+    this._updateChoreDropTarget(drag);
+
+    const scroller = drag.scroller;
+    const viewport = scroller === document.scrollingElement || scroller === document.documentElement;
+    const rect = viewport ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+    const top = Math.max(0, rect.top);
+    const bottom = Math.min(window.innerHeight, rect.bottom);
+    if (drag.target && drag.y >= top && drag.y <= bottom) {
+      if (drag.y < top + 48) scroller.scrollTop -= 12;
+      else if (drag.y > bottom - 48) scroller.scrollTop += 12;
+    }
+    drag.frame = requestAnimationFrame(() => this._updateChoreDrag());
+  }
+
+  _updateChoreDropTarget(drag) {
+    const rows = [...drag.list.querySelectorAll('.chore-order-item')];
+    rows.forEach(row => row.classList.remove('drop-before', 'drop-after'));
+    drag.target = null;
+    const bounds = drag.list.getBoundingClientRect();
+    if (drag.x >= bounds.left && drag.x <= bounds.right &&
+      drag.y >= bounds.top - 24 && drag.y <= bounds.bottom + 24) {
+      const candidates = rows.filter(row => row.dataset.choreId !== String(drag.id));
+      const next = candidates.find(row => {
+        const rect = row.getBoundingClientRect();
+        return drag.y < rect.top + rect.height / 2;
+      });
+      const row = next || candidates[candidates.length - 1];
+      if (row) {
+        row.classList.add(next ? 'drop-before' : 'drop-after');
+        drag.target = { id: row.dataset.choreId, before: !!next };
+      }
+    }
+
+  }
+
+  _endChoreDrag(commit, e) {
+    const drag = this._choreDrag;
+    if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+    if (commit && e && drag.active) {
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      this._updateChoreDropTarget(drag);
+    }
+    this._choreDrag = null;
+    if (drag.frame !== null) cancelAnimationFrame(drag.frame);
+    drag.list.querySelectorAll('.chore-order-item').forEach(row =>
+      row.classList.remove('dragging', 'drop-before', 'drop-after'));
+    if (drag.handle.hasPointerCapture(drag.pointerId)) drag.handle.releasePointerCapture(drag.pointerId);
+    if (!commit || !drag.active || !drag.target) return;
+
+    const chores = this._data.chores || [];
+    const from = chores.findIndex(chore => String(chore.id) === String(drag.id));
+    const target = chores.findIndex(chore => String(chore.id) === drag.target.id);
+    if (from < 0 || target < 0) return;
+    let to = target + (drag.target.before ? 0 : 1);
+    if (from < to) to--;
+    if (from === to) return;
+    chores.splice(to, 0, chores.splice(from, 1)[0]);
+    this._saveData();
+    this.requestUpdate();
   }
 
   // Move a chore up/down within its list — member panels render in array
@@ -2492,6 +2592,21 @@ class ChoreTrackerCard extends LitElement {
     .admin-input:focus { border-color: #0288D1; outline: none; }
     .login-error { color: #c62828; font-size: 0.9rem; min-height: 16px; }
     .admin-section { display: flex; flex-direction: column; gap: 8px; }
+    .chore-order-list { display: flex; flex-direction: column; gap: 8px; }
+    .chore-order-item { position: relative; }
+    .chore-order-item.dragging { opacity: 0.45; }
+    .chore-order-item.drop-before::before, .chore-order-item.drop-after::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 3px;
+      border-radius: 2px; background: var(--primary-color, #0288D1);
+    }
+    .chore-order-item.drop-before::before { top: -6px; }
+    .chore-order-item.drop-after::after { bottom: -6px; }
+    .chore-drag-handle {
+      cursor: grab; touch-action: none; user-select: none;
+      color: var(--secondary-text-color, #777); font-size: 1.2rem;
+      letter-spacing: -5px; padding: 8px 8px 8px 0;
+    }
+    .chore-drag-handle:active { cursor: grabbing; }
     .admin-item {
       display: flex; align-items: center; gap: 10px;
       background: var(--secondary-background-color, #f9f9f9);

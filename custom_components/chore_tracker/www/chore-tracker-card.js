@@ -3332,6 +3332,9 @@ var TRANSLATIONS = {
     chores: "Chores",
     members: "Members",
     add_chore: "Add Chore",
+    drag_chore: "Drag to reorder chore",
+    move_chore_up: "Move chore up",
+    move_chore_down: "Move chore down",
     edit_chore: "Edit Chore",
     add_member: "Add Member",
     edit_member: "Edit Member",
@@ -3439,6 +3442,9 @@ var TRANSLATIONS = {
     chores: "Tareas",
     members: "Miembros",
     add_chore: "A\xF1adir Tarea",
+    drag_chore: "Arrastra para reordenar la tarea",
+    move_chore_up: "Mover tarea hacia arriba",
+    move_chore_down: "Mover tarea hacia abajo",
     edit_chore: "Editar Tarea",
     add_member: "A\xF1adir Miembro",
     edit_member: "Editar Miembro",
@@ -3546,6 +3552,9 @@ var TRANSLATIONS = {
     chores: "Aufgaben",
     members: "Mitglieder",
     add_chore: "Aufgabe hinzuf\xFCgen",
+    drag_chore: "Aufgabe zum Sortieren ziehen",
+    move_chore_up: "Aufgabe nach oben verschieben",
+    move_chore_down: "Aufgabe nach unten verschieben",
     edit_chore: "Aufgabe bearbeiten",
     add_member: "Mitglied hinzuf\xFCgen",
     edit_member: "Mitglied bearbeiten",
@@ -3653,6 +3662,9 @@ var TRANSLATIONS = {
     chores: "T\xE2ches",
     members: "Membres",
     add_chore: "Ajouter une t\xE2che",
+    drag_chore: "Faire glisser pour r\xE9organiser la t\xE2che",
+    move_chore_up: "D\xE9placer la t\xE2che vers le haut",
+    move_chore_down: "D\xE9placer la t\xE2che vers le bas",
     edit_chore: "Modifier la t\xE2che",
     add_member: "Ajouter un membre",
     edit_member: "Modifier le membre",
@@ -3760,6 +3772,9 @@ var TRANSLATIONS = {
     chores: "Klusjes",
     members: "Leden",
     add_chore: "Klusje toevoegen",
+    drag_chore: "Sleep om het klusje te verplaatsen",
+    move_chore_up: "Klusje omhoog verplaatsen",
+    move_chore_down: "Klusje omlaag verplaatsen",
     edit_chore: "Klusje bewerken",
     add_member: "Lid toevoegen",
     edit_member: "Lid bewerken",
@@ -4396,6 +4411,7 @@ var ChoreTrackerCard = class extends i4 {
   // edit mode, etc.) before the timer fires.
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._endChoreDrag(false);
     if (this._onLocation) window.removeEventListener("location-changed", this._onLocation);
     if (this._flushOnHide) window.removeEventListener("pagehide", this._flushOnHide);
     if (this._onVisibility) document.removeEventListener("visibilitychange", this._onVisibility);
@@ -5265,20 +5281,29 @@ var ChoreTrackerCard = class extends i4 {
           `)}
         ` : A}
         <button class="primary-btn full-btn" @click=${() => this._startEditChore("new")}>+ ${this._t("add_chore")}</button>
+        <div class="chore-order-list">
         ${chores.map((c4) => {
       const assignedNames = (c4.assignedTo || []).map((id) => members.find((m2) => m2.id === id)?.name).filter(Boolean).join(", ");
       const recurLabel = c4.recurrence && c4.recurrence !== "none" ? ` \xB7 ${this._recurLabel(c4)}` : "";
       return b2`
-            <div class="admin-item">
+            <div class="admin-item chore-order-item" data-chore-id=${c4.id}>
+              <span class="chore-drag-handle" aria-hidden="true" title=${this._t("drag_chore")}
+                @pointerdown=${(e4) => this._startChoreDrag(e4, c4.id)}
+                @pointermove=${this._moveChoreDrag}
+                @pointerup=${(e4) => this._endChoreDrag(true, e4)}
+                @pointercancel=${(e4) => this._endChoreDrag(false, e4)}
+                @lostpointercapture=${(e4) => this._endChoreDrag(false, e4)}>⋮⋮</span>
               <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${c4.title}</div>
                 <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${this._simple ? "" : ` \xB7 \u2B50${c4.points || 0} \xB7 \u{1F4B5}$${num(c4.dollars).toFixed(2)}`}${recurLabel}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" ?disabled=${chores[0]?.id === c4.id}
+                <button class="icon-btn dark move-btn" title=${this._t("move_chore_up")} aria-label=${this._t("move_chore_up")}
+                  ?disabled=${chores[0]?.id === c4.id}
                   @click=${() => this._moveItem(this._data.chores, c4.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" ?disabled=${chores[chores.length - 1]?.id === c4.id}
+                <button class="icon-btn dark move-btn" title=${this._t("move_chore_down")} aria-label=${this._t("move_chore_down")}
+                  ?disabled=${chores[chores.length - 1]?.id === c4.id}
                   @click=${() => this._moveItem(this._data.chores, c4.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
                 <button class="icon-btn dark" title=${this._t("reset_completion")}
@@ -5287,9 +5312,98 @@ var ChoreTrackerCard = class extends i4 {
             </div>
           `;
     })}
+        </div>
         ${chores.length === 0 ? b2`<div class="empty">${this._t("no_chores_yet")}</div>` : A}
       </div>
     `;
+  }
+  _startChoreDrag(e4, id) {
+    if (!e4.isPrimary || e4.button !== 0 || this._choreDrag) return;
+    const handle = e4.currentTarget;
+    const list = handle.closest(".chore-order-list");
+    this._choreDrag = {
+      id,
+      pointerId: e4.pointerId,
+      handle,
+      list,
+      scroller: findScrollContainer(this),
+      startX: e4.clientX,
+      startY: e4.clientY,
+      x: e4.clientX,
+      y: e4.clientY,
+      active: false,
+      target: null,
+      frame: null
+    };
+    handle.setPointerCapture(e4.pointerId);
+  }
+  _moveChoreDrag(e4) {
+    const drag = this._choreDrag;
+    if (!drag || e4.pointerId !== drag.pointerId) return;
+    drag.x = e4.clientX;
+    drag.y = e4.clientY;
+    if (!drag.active && Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= 5) {
+      drag.active = true;
+      drag.handle.closest(".chore-order-item").classList.add("dragging");
+      this._updateChoreDrag();
+    }
+  }
+  _updateChoreDrag() {
+    const drag = this._choreDrag;
+    if (!drag?.active) return;
+    this._updateChoreDropTarget(drag);
+    const scroller = drag.scroller;
+    const viewport = scroller === document.scrollingElement || scroller === document.documentElement;
+    const rect = viewport ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+    const top = Math.max(0, rect.top);
+    const bottom = Math.min(window.innerHeight, rect.bottom);
+    if (drag.target && drag.y >= top && drag.y <= bottom) {
+      if (drag.y < top + 48) scroller.scrollTop -= 12;
+      else if (drag.y > bottom - 48) scroller.scrollTop += 12;
+    }
+    drag.frame = requestAnimationFrame(() => this._updateChoreDrag());
+  }
+  _updateChoreDropTarget(drag) {
+    const rows = [...drag.list.querySelectorAll(".chore-order-item")];
+    rows.forEach((row) => row.classList.remove("drop-before", "drop-after"));
+    drag.target = null;
+    const bounds = drag.list.getBoundingClientRect();
+    if (drag.x >= bounds.left && drag.x <= bounds.right && drag.y >= bounds.top - 24 && drag.y <= bounds.bottom + 24) {
+      const candidates = rows.filter((row2) => row2.dataset.choreId !== String(drag.id));
+      const next = candidates.find((row2) => {
+        const rect = row2.getBoundingClientRect();
+        return drag.y < rect.top + rect.height / 2;
+      });
+      const row = next || candidates[candidates.length - 1];
+      if (row) {
+        row.classList.add(next ? "drop-before" : "drop-after");
+        drag.target = { id: row.dataset.choreId, before: !!next };
+      }
+    }
+  }
+  _endChoreDrag(commit, e4) {
+    const drag = this._choreDrag;
+    if (!drag || e4 && e4.pointerId !== drag.pointerId) return;
+    if (commit && e4 && drag.active) {
+      drag.x = e4.clientX;
+      drag.y = e4.clientY;
+      this._updateChoreDropTarget(drag);
+    }
+    this._choreDrag = null;
+    if (drag.frame !== null) cancelAnimationFrame(drag.frame);
+    drag.list.querySelectorAll(".chore-order-item").forEach((row) => row.classList.remove("dragging", "drop-before", "drop-after"));
+    if (drag.handle.hasPointerCapture(drag.pointerId)) drag.handle.releasePointerCapture(drag.pointerId);
+    if (!commit || !drag.active || !drag.target) return;
+    const chores = this._data.chores || [];
+    const from = chores.findIndex((chore) => String(chore.id) === String(drag.id));
+    const target = chores.findIndex((chore) => String(chore.id) === drag.target.id);
+    if (from < 0 || target < 0) return;
+    let to = target + (drag.target.before ? 0 : 1);
+    if (from < to) to--;
+    if (from === to) return;
+    chores.splice(to, 0, chores.splice(from, 1)[0]);
+    this._saveData();
+    this.requestUpdate();
   }
   // Move a chore up/down within its list — member panels render in array
   // order, so this reorders the chore everywhere.
@@ -6110,6 +6224,21 @@ var ChoreTrackerCard = class extends i4 {
     .admin-input:focus { border-color: #0288D1; outline: none; }
     .login-error { color: #c62828; font-size: 0.9rem; min-height: 16px; }
     .admin-section { display: flex; flex-direction: column; gap: 8px; }
+    .chore-order-list { display: flex; flex-direction: column; gap: 8px; }
+    .chore-order-item { position: relative; }
+    .chore-order-item.dragging { opacity: 0.45; }
+    .chore-order-item.drop-before::before, .chore-order-item.drop-after::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 3px;
+      border-radius: 2px; background: var(--primary-color, #0288D1);
+    }
+    .chore-order-item.drop-before::before { top: -6px; }
+    .chore-order-item.drop-after::after { bottom: -6px; }
+    .chore-drag-handle {
+      cursor: grab; touch-action: none; user-select: none;
+      color: var(--secondary-text-color, #777); font-size: 1.2rem;
+      letter-spacing: -5px; padding: 8px 8px 8px 0;
+    }
+    .chore-drag-handle:active { cursor: grabbing; }
     .admin-item {
       display: flex; align-items: center; gap: 10px;
       background: var(--secondary-background-color, #f9f9f9);
