@@ -1166,8 +1166,6 @@ class ChoreTrackerCard extends LitElement {
             <span class="chore-emoji">${c.emoji || c.autoEmoji}</span>
             <div class="chore-body">
               <span class="chore-title">${c.title}</span>
-              ${c.pending ? html`<span class="chore-recur pending-label">⏳ ${this._t('waiting_approval')}</span>`
-        : c.recurrence && c.recurrence !== 'none' ? html`<span class="chore-recur">${this._recurLabel(c)}</span>` : nothing}
             </div>
             <div class="chore-rewards">
               ${!this._simple && c.points ? html`<span class="reward-badge points">⭐${c.points}</span>` : nothing}
