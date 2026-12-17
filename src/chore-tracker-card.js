@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.8';
+const CARD_VERSION = '2.2.9';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -1587,12 +1587,6 @@ class ChoreTrackerCard extends LitElement {
                 <div class="admin-item-meta">${assignedNames || this._t('unassigned')}${this._simple ? '' : ` · ⭐${c.points || 0} · 💵$${num(c.dollars).toFixed(2)}`}${recurLabel}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" title=${this._t('move_chore_up')} aria-label=${this._t('move_chore_up')}
-                  ?disabled=${chores[0]?.id === c.id}
-                  @click=${() => this._moveItem(this._data.chores, c.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" title=${this._t('move_chore_down')} aria-label=${this._t('move_chore_down')}
-                  ?disabled=${chores[chores.length - 1]?.id === c.id}
-                  @click=${() => this._moveItem(this._data.chores, c.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._startEditChore(c.id)}>✏️</button>
                 <button class="icon-btn dark" title=${this._t('reset_completion')}
                   @click=${() => this._setState({ resettingChore: c.id, resetSelected: [] })}>🔄</button>
