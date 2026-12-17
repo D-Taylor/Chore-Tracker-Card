@@ -3894,7 +3894,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.2.9";
+var CARD_VERSION = "2.2.10";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -5304,12 +5304,6 @@ var ChoreTrackerCard = class extends i4 {
                 <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${this._simple ? "" : ` \xB7 \u2B50${c4.points || 0} \xB7 \u{1F4B5}$${num(c4.dollars).toFixed(2)}`}${recurLabel}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" title=${this._t("move_chore_up")} aria-label=${this._t("move_chore_up")}
-                  ?disabled=${chores[0]?.id === c4.id}
-                  @click=${() => this._moveItem(this._data.chores, c4.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" title=${this._t("move_chore_down")} aria-label=${this._t("move_chore_down")}
-                  ?disabled=${chores[chores.length - 1]?.id === c4.id}
-                  @click=${() => this._moveItem(this._data.chores, c4.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
                 <button class="icon-btn dark" title=${this._t("reset_completion")}
                   @click=${() => this._setState({ resettingChore: c4.id, resetSelected: [] })}>🔄</button>
@@ -5526,10 +5520,6 @@ var ChoreTrackerCard = class extends i4 {
                 <div class="admin-item-meta">${claimer ? this._t("claimed_by", { name: claimer.name }) : this._doneThisWeek(c4) ? `\u2705 ${this._t("done_this_week")}` : this._t("available")}${c4.weekly ? ` \xB7 \u{1F4C5} ${this._t("once_a_week")}` : ""} · ⭐${c4.points || 0} · 💵$${num(c4.dollars).toFixed(2)}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" ?disabled=${pool[0]?.id === c4.id}
-                  @click=${() => this._moveItem(this._data.pool, c4.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" ?disabled=${pool[pool.length - 1]?.id === c4.id}
-                  @click=${() => this._moveItem(this._data.pool, c4.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._setState({ editingChore: c4.id })}>✏️</button>
                 ${c4.claimedBy ? b2`<button class="icon-btn dark" title=${this._t("unclaim")} @click=${() => this._unclaimPoolChore(c4.id)}>↩️</button>` : A}
                 ${this._dangerIconBtn(`del-pool:${c4.id}`, "\u{1F5D1}\uFE0F", this._t("delete"), () => this._deletePoolChore(c4.id))}
@@ -5576,10 +5566,6 @@ var ChoreTrackerCard = class extends i4 {
               <div class="admin-item-meta">⭐ ${num(r4.cost)} ${this._t("pts")}</div>
             </div>
             <div class="admin-item-actions">
-              <button class="icon-btn dark move-btn" ?disabled=${rewards[0]?.id === r4.id}
-                @click=${() => this._moveItem(this._data.rewards, r4.id, -1)}>▲</button>
-              <button class="icon-btn dark move-btn" ?disabled=${rewards[rewards.length - 1]?.id === r4.id}
-                @click=${() => this._moveItem(this._data.rewards, r4.id, 1)}>▼</button>
               <button class="icon-btn dark" @click=${() => this._setState({ editingReward: r4.id })}>✏️</button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 {
   "name": "chore-tracker-card",
-  "version": "2.2.9",
+  "version": "2.2.10",
   "description": "Home Assistant custom card for tracking family chores with points and allowance rewards",
   "license": "MIT",
   "type": "module",

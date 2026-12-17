@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.9';
+const CARD_VERSION = '2.2.10';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -1813,10 +1813,6 @@ class ChoreTrackerCard extends LitElement {
                 <div class="admin-item-meta">${claimer ? this._t('claimed_by', { name: claimer.name }) : this._doneThisWeek(c) ? `✅ ${this._t('done_this_week')}` : this._t('available')}${c.weekly ? ` · 📅 ${this._t('once_a_week')}` : ''} · ⭐${c.points || 0} · 💵$${num(c.dollars).toFixed(2)}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn dark move-btn" ?disabled=${pool[0]?.id === c.id}
-                  @click=${() => this._moveItem(this._data.pool, c.id, -1)}>▲</button>
-                <button class="icon-btn dark move-btn" ?disabled=${pool[pool.length - 1]?.id === c.id}
-                  @click=${() => this._moveItem(this._data.pool, c.id, 1)}>▼</button>
                 <button class="icon-btn dark" @click=${() => this._setState({ editingChore: c.id })}>✏️</button>
                 ${c.claimedBy ? html`<button class="icon-btn dark" title=${this._t('unclaim')} @click=${() => this._unclaimPoolChore(c.id)}>↩️</button>` : nothing}
                 ${this._dangerIconBtn(`del-pool:${c.id}`, '🗑️', this._t('delete'), () => this._deletePoolChore(c.id))}
@@ -1866,10 +1862,6 @@ class ChoreTrackerCard extends LitElement {
               <div class="admin-item-meta">⭐ ${num(r.cost)} ${this._t('pts')}</div>
             </div>
             <div class="admin-item-actions">
-              <button class="icon-btn dark move-btn" ?disabled=${rewards[0]?.id === r.id}
-                @click=${() => this._moveItem(this._data.rewards, r.id, -1)}>▲</button>
-              <button class="icon-btn dark move-btn" ?disabled=${rewards[rewards.length - 1]?.id === r.id}
-                @click=${() => this._moveItem(this._data.rewards, r.id, 1)}>▼</button>
               <button class="icon-btn dark" @click=${() => this._setState({ editingReward: r.id })}>✏️</button>
             </div>
           </div>
