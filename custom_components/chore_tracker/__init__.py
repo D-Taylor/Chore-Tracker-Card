@@ -32,7 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     store = ChoreTrackerStore(hass)
     await store.async_load()
 
-    services = ChoreTrackerServices(hass, store)
+    services = ChoreTrackerServices(hass, store, entry.entry_id)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "store": store,
         "services": services,

@@ -2109,8 +2109,11 @@ class ChoreTrackerCard extends LitElement {
   }
 
   _fireHAEvent(eventType, data) {
-    if (!this._hass?.callApi) return;
-    this._hass.callApi('POST', `events/${eventType}`, data)
+    if (!this._hass) return;
+    const request = this._integrationEntity()
+      ? this._hass.callService('chore_tracker', 'fire_card_event', { event_type: eventType, event_data: data })
+      : this._hass.callApi('POST', `events/${eventType}`, data);
+    request
       .catch(e => console.warn(`ChoreTracker: could not fire ${eventType} event —`, e.message || e));
   }
 

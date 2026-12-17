@@ -3888,7 +3888,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.2.2";
+var CARD_VERSION = "2.2.3";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -5770,8 +5770,9 @@ var ChoreTrackerCard = class extends i4 {
     this.requestUpdate();
   }
   _fireHAEvent(eventType, data) {
-    if (!this._hass?.callApi) return;
-    this._hass.callApi("POST", `events/${eventType}`, data).catch((e4) => console.warn(`ChoreTracker: could not fire ${eventType} event \u2014`, e4.message || e4));
+    if (!this._hass) return;
+    const request = this._integrationEntity() ? this._hass.callService("chore_tracker", "fire_card_event", { event_type: eventType, event_data: data }) : this._hass.callApi("POST", `events/${eventType}`, data);
+    request.catch((e4) => console.warn(`ChoreTracker: could not fire ${eventType} event \u2014`, e4.message || e4));
   }
   _getInput(id) {
     return this.shadowRoot.getElementById(id);

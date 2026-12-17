@@ -105,6 +105,11 @@ If the card is installed without the integration it falls back to 1.x behaviour:
 
 ## Admin Console
 
+The card's admin password is a convenience lock, not a security boundary: it
+is stored in the dashboard configuration and checked in the browser. The
+integration's data-saving and management actions do not enforce this password.
+Do not rely on it to protect balances, approvals, or other sensitive changes.
+
 Click the ⚙️ gear icon and enter the admin password to:
 
 - Add / edit / delete family members
@@ -192,6 +197,14 @@ Streaks understand the schedule too: a day where nothing was scheduled keeps a s
 ## Automation events
 
 Chore Tracker fires events on the Home Assistant bus that you can use as automation triggers (they fire for changes made from the card, services, or automations alike):
+
+With the integration, card events work for non-admin users who can control the
+Chore Tracker data sensor. Without the integration, the card fires events
+directly through Home Assistant's admin-only API.
+
+The integration's event action can also be called directly, so an event is not
+proof that a chore was completed. Use it for notifications, not as the sole
+authorization for sensitive actions.
 
 | Event | When | Data |
 | --- | --- | --- |

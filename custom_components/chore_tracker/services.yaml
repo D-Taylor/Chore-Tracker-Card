@@ -1,6 +1,19 @@
 # Service definitions for the Chore Tracker integration.
 # Field names match what the card sends.
 
+fire_card_event:
+  name: Fire a card event
+  description: Relay a Chore Tracker event from the card.
+  fields:
+    event_type:
+      required: true
+      selector:
+        text:
+    event_data:
+      required: true
+      selector:
+        object:
+
 toggle_chore:
   name: Toggle a chore
   description: Toggle a chore.
