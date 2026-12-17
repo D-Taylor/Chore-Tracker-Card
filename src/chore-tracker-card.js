@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.6';
+const CARD_VERSION = '2.2.7';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
