@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.4';
+const CARD_VERSION = '2.2.5';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -2080,12 +2080,18 @@ class ChoreTrackerCard extends LitElement {
     member.points = num(member.points) + num(chore.points);
     member.dollars = round2(num(member.dollars) + num(chore.dollars));
 
+    this._fireHAEvent("chore_tracker_chore_approved", {
+      member: member.name,
+      chore: chore.title
+    });
+
     this._fireHAEvent('chore_tracker_chore_completed', {
       member: member.name,
       chore: chore.title,
       points: num(chore.points),
       dollars: num(chore.dollars),
     });
+
     if (this._allChoresDone(memberId)) {
       this._fireHAEvent('chore_tracker_all_done', {
         member: member.name,
@@ -2104,6 +2110,12 @@ class ChoreTrackerCard extends LitElement {
     const state = (chore.memberStates || {})[memberId];
     if (!state || !state.pending) return;
     state.pending = false;
+
+    this._fireHAEvent("chore_tracker_chore_rejected", {
+      member: member.name,
+      chore: chore.title
+    });
+
     this._saveData();
     this.requestUpdate();
   }

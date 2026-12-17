@@ -50,37 +50,35 @@ var c2 = a.trustedTypes;
 var l = c2 ? c2.emptyScript : "";
 var p = a.reactiveElementPolyfillSupport;
 var d = (t3, s4) => t3;
-var u = {
-  toAttribute(t3, s4) {
-    switch (s4) {
-      case Boolean:
-        t3 = t3 ? l : null;
-        break;
-      case Object:
-      case Array:
-        t3 = null == t3 ? t3 : JSON.stringify(t3);
-    }
-    return t3;
-  }, fromAttribute(t3, s4) {
-    let i5 = t3;
-    switch (s4) {
-      case Boolean:
-        i5 = null !== t3;
-        break;
-      case Number:
-        i5 = null === t3 ? null : Number(t3);
-        break;
-      case Object:
-      case Array:
-        try {
-          i5 = JSON.parse(t3);
-        } catch (t4) {
-          i5 = null;
-        }
-    }
-    return i5;
+var u = { toAttribute(t3, s4) {
+  switch (s4) {
+    case Boolean:
+      t3 = t3 ? l : null;
+      break;
+    case Object:
+    case Array:
+      t3 = null == t3 ? t3 : JSON.stringify(t3);
   }
-};
+  return t3;
+}, fromAttribute(t3, s4) {
+  let i5 = t3;
+  switch (s4) {
+    case Boolean:
+      i5 = null !== t3;
+      break;
+    case Number:
+      i5 = null === t3 ? null : Number(t3);
+      break;
+    case Object:
+    case Array:
+      try {
+        i5 = JSON.parse(t3);
+      } catch (t4) {
+        i5 = null;
+      }
+  }
+  return i5;
+} };
 var f = (t3, s4) => !i2(t3, s4);
 var b = { attribute: true, type: String, converter: u, reflect: false, useDefault: false, hasChanged: f };
 Symbol.metadata ??= Symbol("metadata"), a.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
@@ -98,19 +96,15 @@ var y = class extends HTMLElement {
     }
   }
   static getPropertyDescriptor(t3, s4, i5) {
-    const { get: e4, set: r4 } = h(this.prototype, t3) ?? {
-      get() {
-        return this[s4];
-      }, set(t4) {
-        this[s4] = t4;
-      }
-    };
-    return {
-      get: e4, set(s5) {
-        const h3 = e4?.call(this);
-        r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
-      }, configurable: true, enumerable: true
-    };
+    const { get: e4, set: r4 } = h(this.prototype, t3) ?? { get() {
+      return this[s4];
+    }, set(t4) {
+      this[s4] = t4;
+    } };
+    return { get: e4, set(s5) {
+      const h3 = e4?.call(this);
+      r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
+    }, configurable: true, enumerable: true };
   }
   static getPropertyOptions(t3) {
     return this.elementProperties.get(t3) ?? b;
@@ -312,7 +306,7 @@ var N = (t3, i5) => {
   for (let i6 = 0; i6 < s4; i6++) {
     const s5 = t3[i6];
     let a3, u3, d3 = -1, f3 = 0;
-    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3);) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
+    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3); ) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
     const x2 = c4 === p2 && t3[i6 + 1].startsWith("/>") ? " " : "";
     l3 += c4 === v ? s5 + r3 : d3 >= 0 ? (e4.push(a3), s5.slice(0, d3) + h2 + s5.slice(d3) + o3 + x2) : s5 + o3 + (-2 === d3 ? i6 : x2);
   }
@@ -328,7 +322,7 @@ var S2 = class _S {
       const t4 = this.el.content.firstChild;
       t4.replaceWith(...t4.childNodes);
     }
-    for (; null !== (r4 = P.nextNode()) && d3.length < u3;) {
+    for (; null !== (r4 = P.nextNode()) && d3.length < u3; ) {
       if (1 === r4.nodeType) {
         if (r4.hasAttributes()) for (const t4 of r4.getAttributeNames()) if (t4.endsWith(h2)) {
           const i6 = v2[a3++], s4 = r4.getAttribute(t4).split(o3), e5 = /([.?@])?(.*)/.exec(i6);
@@ -345,7 +339,7 @@ var S2 = class _S {
       } else if (8 === r4.nodeType) if (r4.data === n3) d3.push({ type: 2, index: l3 });
       else {
         let t4 = -1;
-        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1));) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
+        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1)); ) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
       }
       l3++;
     }
@@ -375,7 +369,7 @@ var R = class {
     const { el: { content: i5 }, parts: s4 } = this._$AD, e4 = (t3?.creationScope ?? l2).importNode(i5, true);
     P.currentNode = e4;
     let h3 = P.nextNode(), o5 = 0, n4 = 0, r4 = s4[0];
-    for (; void 0 !== r4;) {
+    for (; void 0 !== r4; ) {
       if (o5 === r4.index) {
         let i6;
         2 === r4.type ? i6 = new k(h3, h3.nextSibling, this, t3) : 1 === r4.type ? i6 = new r4.ctor(h3, r4.name, r4.strings, this, t3) : 6 === r4.type && (i6 = new Z(h3, this, t3)), this._$AV.push(i6), r4 = s4[++n4];
@@ -439,7 +433,7 @@ var k = class _k {
     e4 < i5.length && (this._$AR(s4 && s4._$AB.nextSibling, e4), i5.length = e4);
   }
   _$AR(t3 = this._$AA.nextSibling, s4) {
-    for (this._$AP?.(false, true, s4); t3 !== this._$AB;) {
+    for (this._$AP?.(false, true, s4); t3 !== this._$AB; ) {
       const s5 = i3(t3).nextSibling;
       i3(t3).remove(), t3 = s5;
     }
@@ -644,9 +638,9 @@ function $fb96b826c0c5f37a$var$m(n8) {
   (!n8.__d && (n8.__d = true) && $fb96b826c0c5f37a$var$t.push(n8) && !$fb96b826c0c5f37a$var$g.__r++ || $fb96b826c0c5f37a$var$o !== $fb96b826c0c5f37a$export$41c562ebe57d11e2.debounceRendering) && (($fb96b826c0c5f37a$var$o = $fb96b826c0c5f37a$export$41c562ebe57d11e2.debounceRendering) || $fb96b826c0c5f37a$var$r)($fb96b826c0c5f37a$var$g);
 }
 function $fb96b826c0c5f37a$var$g() {
-  for (var n9; $fb96b826c0c5f37a$var$g.__r = $fb96b826c0c5f37a$var$t.length;) n9 = $fb96b826c0c5f37a$var$t.sort(function (n10, l7) {
+  for (var n9; $fb96b826c0c5f37a$var$g.__r = $fb96b826c0c5f37a$var$t.length; ) n9 = $fb96b826c0c5f37a$var$t.sort(function(n10, l7) {
     return n10.__v.__b - l7.__v.__b;
-  }), $fb96b826c0c5f37a$var$t = [], n9.some(function (n11) {
+  }), $fb96b826c0c5f37a$var$t = [], n9.some(function(n11) {
     var l8, u5, i32, t3, r32, o32;
     n11.__d && (r32 = (t3 = (l8 = n11).__v).__e, (o32 = l8.__P) && (u5 = [], (i32 = $fb96b826c0c5f37a$var$a({}, t3)).__v = t3.__v + 1, $fb96b826c0c5f37a$var$j(o32, t3, i32, l8.__n, void 0 !== o32.ownerSVGElement, null != t3.__h ? [
       r32
@@ -668,7 +662,7 @@ function $fb96b826c0c5f37a$var$w(n12, l9, u6, i42, t4, r4, o42, f3, s1, a1) {
     }
     $fb96b826c0c5f37a$var$j(n12, _1, p1 = p1 || $fb96b826c0c5f37a$var$e, t4, r4, o42, f3, s1, a1), b1 = _1.__e, (v1 = _1.ref) && p1.ref != v1 && (g1 || (g1 = []), p1.ref && g1.push(p1.ref, null, _1), g1.push(v1, _1.__c || b1, _1)), null != b1 ? (null == m1 && (m1 = b1), "function" == typeof _1.type && _1.__k === p1.__k ? _1.__d = s1 = $fb96b826c0c5f37a$var$x(_1, s1, n12) : s1 = $fb96b826c0c5f37a$var$P(n12, _1, p1, w1, b1, s1), "function" == typeof u6.type && (u6.__d = s1)) : s1 && p1.__e == s1 && s1.parentNode != n12 && (s1 = $fb96b826c0c5f37a$var$k(p1));
   }
-  for (u6.__e = m1, h1 = A1; h1--;) null != w1[h1] && ("function" == typeof u6.type && null != w1[h1].__e && w1[h1].__e == u6.__d && (u6.__d = $fb96b826c0c5f37a$var$k(i42, h1 + 1)), $fb96b826c0c5f37a$var$N(w1[h1], w1[h1]));
+  for (u6.__e = m1, h1 = A1; h1--; ) null != w1[h1] && ("function" == typeof u6.type && null != w1[h1].__e && w1[h1].__e == u6.__d && (u6.__d = $fb96b826c0c5f37a$var$k(i42, h1 + 1)), $fb96b826c0c5f37a$var$N(w1[h1], w1[h1]));
   if (g1) for (h1 = 0; h1 < g1.length; h1++) $fb96b826c0c5f37a$var$M(g1[h1], g1[++h1], g1[++h1]);
 }
 function $fb96b826c0c5f37a$var$x(n13, l10, u7) {
@@ -676,7 +670,7 @@ function $fb96b826c0c5f37a$var$x(n13, l10, u7) {
   return l10;
 }
 function $fb96b826c0c5f37a$export$47e4c5b300681277(n14, l11) {
-  return l11 = l11 || [], null == n14 || "boolean" == typeof n14 || (Array.isArray(n14) ? n14.some(function (n15) {
+  return l11 = l11 || [], null == n14 || "boolean" == typeof n14 || (Array.isArray(n14) ? n14.some(function(n15) {
     $fb96b826c0c5f37a$export$47e4c5b300681277(n15, l11);
   }) : l11.push(n14)), l11;
 }
@@ -734,12 +728,12 @@ function $fb96b826c0c5f37a$var$j(n22, u12, i9, t9, r9, o6, f5, e22, c1) {
       if (m2 = u12.props, g2 = (s22 = P1.contextType) && t9[s22.__c], x1 = s22 ? g2 ? g2.props.value : s22.__ : t9, i9.__c ? b22 = (h22 = u12.__c = i9.__c).__ = h22.__E : ("prototype" in P1 && P1.prototype.render ? u12.__c = h22 = new P1(m2, x1) : (u12.__c = h22 = new $fb96b826c0c5f37a$export$16fa2f45be04daa8(m2, x1), h22.constructor = P1, h22.render = $fb96b826c0c5f37a$var$O), g2 && g2.sub(h22), h22.props = m2, h22.state || (h22.state = {}), h22.context = x1, h22.__n = t9, v2 = h22.__d = true, h22.__h = []), null == h22.__s && (h22.__s = h22.state), null != P1.getDerivedStateFromProps && (h22.__s == h22.state && (h22.__s = $fb96b826c0c5f37a$var$a({}, h22.__s)), $fb96b826c0c5f37a$var$a(h22.__s, P1.getDerivedStateFromProps(m2, h22.__s))), y1 = h22.props, p22 = h22.state, v2) null == P1.getDerivedStateFromProps && null != h22.componentWillMount && h22.componentWillMount(), null != h22.componentDidMount && h22.__h.push(h22.componentDidMount);
       else {
         if (null == P1.getDerivedStateFromProps && m2 !== y1 && null != h22.componentWillReceiveProps && h22.componentWillReceiveProps(m2, x1), !h22.__e && null != h22.shouldComponentUpdate && false === h22.shouldComponentUpdate(m2, h22.__s, x1) || u12.__v === i9.__v) {
-          h22.props = m2, h22.state = h22.__s, u12.__v !== i9.__v && (h22.__d = false), h22.__v = u12, u12.__e = i9.__e, u12.__k = i9.__k, u12.__k.forEach(function (n23) {
+          h22.props = m2, h22.state = h22.__s, u12.__v !== i9.__v && (h22.__d = false), h22.__v = u12, u12.__e = i9.__e, u12.__k = i9.__k, u12.__k.forEach(function(n23) {
             n23 && (n23.__ = u12);
           }), h22.__h.length && f5.push(h22);
           break n;
         }
-        null != h22.componentWillUpdate && h22.componentWillUpdate(m2, h22.__s, x1), null != h22.componentDidUpdate && h22.__h.push(function () {
+        null != h22.componentWillUpdate && h22.componentWillUpdate(m2, h22.__s, x1), null != h22.componentDidUpdate && h22.__h.push(function() {
           h22.componentDidUpdate(y1, p22, k1);
         });
       }
@@ -753,9 +747,9 @@ function $fb96b826c0c5f37a$var$j(n22, u12, i9, t9, r9, o6, f5, e22, c1) {
   }
 }
 function $fb96b826c0c5f37a$var$z(n25, u13) {
-  $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c && $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c(u13, n25), n25.some(function (u14) {
+  $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c && $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c(u13, n25), n25.some(function(u14) {
     try {
-      n25 = u14.__h, u14.__h = [], n25.some(function (n26) {
+      n25 = u14.__h, u14.__h = [], n25.some(function(n26) {
         n26.call(u14);
       });
     } catch (n27) {
@@ -784,7 +778,7 @@ function $fb96b826c0c5f37a$var$L(l16, u15, i10, t10, r10, o7, f6, c22) {
     if ($fb96b826c0c5f37a$var$C(l16, p3, y22, r10, c22), v3) u15.__k = [];
     else if (_2 = u15.props.children, $fb96b826c0c5f37a$var$w(l16, Array.isArray(_2) ? _2 : [
       _2
-    ], u15, i10, t10, r10 && "foreignObject" !== d1, o7, f6, o7 ? o7[0] : i10.__k && $fb96b826c0c5f37a$var$k(i10, 0), c22), null != o7) for (_2 = o7.length; _2--;) null != o7[_2] && $fb96b826c0c5f37a$var$h(o7[_2]);
+    ], u15, i10, t10, r10 && "foreignObject" !== d1, o7, f6, o7 ? o7[0] : i10.__k && $fb96b826c0c5f37a$var$k(i10, 0), c22), null != o7) for (_2 = o7.length; _2--; ) null != o7[_2] && $fb96b826c0c5f37a$var$h(o7[_2]);
     c22 || ("value" in p3 && void 0 !== (_2 = p3.value) && (_2 !== y22.value || _2 !== l16.value || "progress" === d1 && !_2) && $fb96b826c0c5f37a$var$H(l16, "value", _2, y22.value, false), "checked" in p3 && void 0 !== (_2 = p3.checked) && _2 !== l16.checked && $fb96b826c0c5f37a$var$H(l16, "checked", _2, y22.checked, false));
   }
   return l16;
@@ -821,20 +815,20 @@ function $fb96b826c0c5f37a$export$b3890eb0ae9dca99(u19, i13, t12) {
   ] : o8 ? null : i13.firstChild ? $fb96b826c0c5f37a$var$n.call(i13.childNodes) : null, f7, !r12 && t12 ? t12 : o8 ? o8.__e : i13.firstChild, r12), $fb96b826c0c5f37a$var$z(f7, u19);
 }
 $fb96b826c0c5f37a$var$n = $fb96b826c0c5f37a$var$c.slice, $fb96b826c0c5f37a$export$41c562ebe57d11e2 = {
-  __e: function (n39, l22) {
-    for (var u23, i16, t14; l22 = l22.__;) if ((u23 = l22.__c) && !u23.__) try {
+  __e: function(n39, l22) {
+    for (var u23, i16, t14; l22 = l22.__; ) if ((u23 = l22.__c) && !u23.__) try {
       if ((i16 = u23.constructor) && null != i16.getDerivedStateFromError && (u23.setState(i16.getDerivedStateFromError(n39)), t14 = u23.__d), null != u23.componentDidCatch && (u23.componentDidCatch(n39), t14 = u23.__d), t14) return u23.__E = u23;
     } catch (l23) {
       n39 = l23;
     }
     throw n39;
   }
-}, $fb96b826c0c5f37a$var$u = 0, $fb96b826c0c5f37a$export$a8257692ac88316c = function (n40) {
+}, $fb96b826c0c5f37a$var$u = 0, $fb96b826c0c5f37a$export$a8257692ac88316c = function(n40) {
   return null != n40 && void 0 === n40.constructor;
-}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.setState = function (n41, l24) {
+}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.setState = function(n41, l24) {
   var u24;
   u24 = null != this.__s && this.__s !== this.state ? this.__s : this.__s = $fb96b826c0c5f37a$var$a({}, this.state), "function" == typeof n41 && (n41 = n41($fb96b826c0c5f37a$var$a({}, u24), this.props)), n41 && $fb96b826c0c5f37a$var$a(u24, n41), null != n41 && this.__v && (l24 && this.__h.push(l24), $fb96b826c0c5f37a$var$m(this));
-}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.forceUpdate = function (n42) {
+}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.forceUpdate = function(n42) {
   this.__v && (this.__e = true, n42 && this.__h.push(n42), $fb96b826c0c5f37a$var$m(this));
 }, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.render = $fb96b826c0c5f37a$export$ffb0004e005737fa, $fb96b826c0c5f37a$var$t = [], $fb96b826c0c5f37a$var$r = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, $fb96b826c0c5f37a$var$g.__r = 0, $fb96b826c0c5f37a$var$f = 0;
 var $bd9dd35321b03dd4$var$o = 0;
@@ -969,7 +963,7 @@ var $c84d045dcc34faf5$var$isEmojiSupported = (() => {
     const a3 = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
     const count = a3.length;
     let i5 = 0;
-    for (; i5 < count && !a3[i5 + 3]; i5 += 4);
+    for (; i5 < count && !a3[i5 + 3]; i5 += 4) ;
     if (i5 >= count) return false;
     const x2 = CANVAS_WIDTH + i5 / 4 % CANVAS_WIDTH;
     const y3 = Math.floor(i5 / 4 / CANVAS_WIDTH);
@@ -1557,11 +1551,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M13 4h-2l-.001 7H9v2h2v2h2v-2h4v-2h-4z"
-      }),
+          d: "M13 4h-2l-.001 7H9v2h2v2h2v-2h4v-2h-4z"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
-      })
+          d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1578,11 +1572,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M15.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 15.5 8M8.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 8.5 8"
-      }),
+          d: "M15.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 15.5 8M8.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 8.5 8"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M18.933 0h-.027c-.97 0-2.138.787-3.018 1.497-1.274-.374-2.612-.51-3.887-.51-1.285 0-2.616.133-3.874.517C7.245.79 6.069 0 5.093 0h-.027C3.352 0 .07 2.67.002 7.026c-.039 2.479.276 4.238 1.04 5.013.254.258.882.677 1.295.882.191 3.177.922 5.238 2.536 6.38.897.637 2.187.949 3.2 1.102C8.04 20.6 8 20.795 8 21c0 1.773 2.35 3 4 3 1.648 0 4-1.227 4-3 0-.201-.038-.393-.072-.586 2.573-.385 5.435-1.877 5.925-7.587.396-.22.887-.568 1.104-.788.763-.774 1.079-2.534 1.04-5.013C23.929 2.67 20.646 0 18.933 0M3.223 9.135c-.237.281-.837 1.155-.884 1.238-.15-.41-.368-1.349-.337-3.291.051-3.281 2.478-4.972 3.091-5.031.256.015.731.27 1.265.646-1.11 1.171-2.275 2.915-2.352 5.125-.133.546-.398.858-.783 1.313M12 22c-.901 0-1.954-.693-2-1 0-.654.475-1.236 1-1.602V20a1 1 0 1 0 2 0v-.602c.524.365 1 .947 1 1.602-.046.307-1.099 1-2 1m3-3.48v.02a4.752 4.752 0 0 0-1.262-1.02c1.092-.516 2.239-1.334 2.239-2.217 0-1.842-1.781-2.195-3.977-2.195-2.196 0-3.978.354-3.978 2.195 0 .883 1.148 1.701 2.238 2.217A4.8 4.8 0 0 0 9 18.539v-.025c-1-.076-2.182-.281-2.973-.842-1.301-.92-1.838-3.045-1.853-6.478l.023-.041c.496-.826 1.49-1.45 1.804-3.102 0-2.047 1.357-3.631 2.362-4.522C9.37 3.178 10.555 3 11.948 3c1.447 0 2.685.192 3.733.57 1 .9 2.316 2.465 2.316 4.48.313 1.651 1.307 2.275 1.803 3.102.035.058.068.117.102.178-.059 5.967-1.949 7.01-4.902 7.19m6.628-8.202c-.037-.065-.074-.13-.113-.195a7.587 7.587 0 0 0-.739-.987c-.385-.455-.648-.768-.782-1.313-.076-2.209-1.241-3.954-2.353-5.124.531-.376 1.004-.63 1.261-.647.636.071 3.044 1.764 3.096 5.031.027 1.81-.347 3.218-.37 3.235"
-      })
+          d: "M18.933 0h-.027c-.97 0-2.138.787-3.018 1.497-1.274-.374-2.612-.51-3.887-.51-1.285 0-2.616.133-3.874.517C7.245.79 6.069 0 5.093 0h-.027C3.352 0 .07 2.67.002 7.026c-.039 2.479.276 4.238 1.04 5.013.254.258.882.677 1.295.882.191 3.177.922 5.238 2.536 6.38.897.637 2.187.949 3.2 1.102C8.04 20.6 8 20.795 8 21c0 1.773 2.35 3 4 3 1.648 0 4-1.227 4-3 0-.201-.038-.393-.072-.586 2.573-.385 5.435-1.877 5.925-7.587.396-.22.887-.568 1.104-.788.763-.774 1.079-2.534 1.04-5.013C23.929 2.67 20.646 0 18.933 0M3.223 9.135c-.237.281-.837 1.155-.884 1.238-.15-.41-.368-1.349-.337-3.291.051-3.281 2.478-4.972 3.091-5.031.256.015.731.27 1.265.646-1.11 1.171-2.275 2.915-2.352 5.125-.133.546-.398.858-.783 1.313M12 22c-.901 0-1.954-.693-2-1 0-.654.475-1.236 1-1.602V20a1 1 0 1 0 2 0v-.602c.524.365 1 .947 1 1.602-.046.307-1.099 1-2 1m3-3.48v.02a4.752 4.752 0 0 0-1.262-1.02c1.092-.516 2.239-1.334 2.239-2.217 0-1.842-1.781-2.195-3.977-2.195-2.196 0-3.978.354-3.978 2.195 0 .883 1.148 1.701 2.238 2.217A4.8 4.8 0 0 0 9 18.539v-.025c-1-.076-2.182-.281-2.973-.842-1.301-.92-1.838-3.045-1.853-6.478l.023-.041c.496-.826 1.49-1.45 1.804-3.102 0-2.047 1.357-3.631 2.362-4.522C9.37 3.178 10.555 3 11.948 3c1.447 0 2.685.192 3.733.57 1 .9 2.316 2.465 2.316 4.48.313 1.651 1.307 2.275 1.803 3.102.035.058.068.117.102.178-.059 5.967-1.949 7.01-4.902 7.19m6.628-8.202c-.037-.065-.074-.13-.113-.195a7.587 7.587 0 0 0-.739-.987c-.385-.455-.648-.768-.782-1.313-.076-2.209-1.241-3.954-2.353-5.124.531-.376 1.004-.63 1.261-.647.636.071 3.044 1.764 3.096 5.031.027 1.81-.347 3.218-.37 3.235"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1599,11 +1593,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0a9 9 0 0 0-5 16.482V21s2.035 3 5 3 5-3 5-3v-4.518A9 9 0 0 0 12 0zm0 2c3.86 0 7 3.141 7 7s-3.14 7-7 7-7-3.141-7-7 3.14-7 7-7zM9 17.477c.94.332 1.946.523 3 .523s2.06-.19 3-.523v.834c-.91.436-1.925.689-3 .689a6.924 6.924 0 0 1-3-.69v-.833zm.236 3.07A8.854 8.854 0 0 0 12 21c.965 0 1.888-.167 2.758-.451C14.155 21.173 13.153 22 12 22c-1.102 0-2.117-.789-2.764-1.453z"
-      }),
+          d: "M12 0a9 9 0 0 0-5 16.482V21s2.035 3 5 3 5-3 5-3v-4.518A9 9 0 0 0 12 0zm0 2c3.86 0 7 3.141 7 7s-3.14 7-7 7-7-3.141-7-7 3.14-7 7-7zM9 17.477c.94.332 1.946.523 3 .523s2.06-.19 3-.523v.834c-.91.436-1.925.689-3 .689a6.924 6.924 0 0 1-3-.69v-.833zm.236 3.07A8.854 8.854 0 0 0 12 21c.965 0 1.888-.167 2.758-.451C14.155 21.173 13.153 22 12 22c-1.102 0-2.117-.789-2.764-1.453z"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M14.745 12.449h-.004c-.852-.024-1.188-.858-1.577-1.824-.421-1.061-.703-1.561-1.182-1.566h-.009c-.481 0-.783.497-1.235 1.537-.436.982-.801 1.811-1.636 1.791l-.276-.043c-.565-.171-.853-.691-1.284-1.794-.125-.313-.202-.632-.27-.913-.051-.213-.127-.53-.195-.634C7.067 9.004 7.039 9 6.99 9A1 1 0 0 1 7 7h.01c1.662.017 2.015 1.373 2.198 2.134.486-.981 1.304-2.058 2.797-2.075 1.531.018 2.28 1.153 2.731 2.141l.002-.008C14.944 8.424 15.327 7 16.979 7h.032A1 1 0 1 1 17 9h-.011c-.149.076-.256.474-.319.709a6.484 6.484 0 0 1-.311.951c-.429.973-.79 1.789-1.614 1.789"
-      })
+          d: "M14.745 12.449h-.004c-.852-.024-1.188-.858-1.577-1.824-.421-1.061-.703-1.561-1.182-1.566h-.009c-.481 0-.783.497-1.235 1.537-.436.982-.801 1.811-1.636 1.791l-.276-.043c-.565-.171-.853-.691-1.284-1.794-.125-.313-.202-.632-.27-.913-.051-.213-.127-.53-.195-.634C7.067 9.004 7.039 9 6.99 9A1 1 0 0 1 7 7h.01c1.662.017 2.015 1.373 2.198 2.134.486-.981 1.304-2.058 2.797-2.075 1.531.018 2.28 1.153 2.731 2.141l.002-.008C14.944 8.424 15.327 7 16.979 7h.032A1 1 0 1 1 17 9h-.011c-.149.076-.256.474-.319.709a6.484 6.484 0 0 1-.311.951c-.429.973-.79 1.789-1.614 1.789"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1620,11 +1614,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
-      }),
+          d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M8 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 8 7M16 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 16 7M15.232 15c-.693 1.195-1.87 2-3.349 2-1.477 0-2.655-.805-3.347-2H15m3-2H6a6 6 0 1 0 12 0"
-      })
+          d: "M8 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 8 7M16 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 16 7M15.232 15c-.693 1.195-1.87 2-3.349 2-1.477 0-2.655-.805-3.347-2H15m3-2H6a6 6 0 1 0 12 0"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1641,11 +1635,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M6.5 12C5.122 12 4 13.121 4 14.5S5.122 17 6.5 17 9 15.879 9 14.5 7.878 12 6.5 12m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5M17.5 12c-1.378 0-2.5 1.121-2.5 2.5s1.122 2.5 2.5 2.5 2.5-1.121 2.5-2.5-1.122-2.5-2.5-2.5m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5"
-      }),
+          d: "M6.5 12C5.122 12 4 13.121 4 14.5S5.122 17 6.5 17 9 15.879 9 14.5 7.878 12 6.5 12m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5M17.5 12c-1.378 0-2.5 1.121-2.5 2.5s1.122 2.5 2.5 2.5 2.5-1.121 2.5-2.5-1.122-2.5-2.5-2.5m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M22.482 9.494l-1.039-.346L21.4 9h.6c.552 0 1-.439 1-.992 0-.006-.003-.008-.003-.008H23c0-1-.889-2-1.984-2h-.642l-.731-1.717C19.262 3.012 18.091 2 16.764 2H7.236C5.909 2 4.738 3.012 4.357 4.283L3.626 6h-.642C1.889 6 1 7 1 8h.003S1 8.002 1 8.008C1 8.561 1.448 9 2 9h.6l-.043.148-1.039.346a2.001 2.001 0 0 0-1.359 2.097l.751 7.508a1 1 0 0 0 .994.901H3v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h6v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h1.096a.999.999 0 0 0 .994-.901l.751-7.508a2.001 2.001 0 0 0-1.359-2.097M6.273 4.857C6.402 4.43 6.788 4 7.236 4h9.527c.448 0 .834.43.963.857L19.313 9H4.688l1.585-4.143zM7 21H5v-1h2v1zm12 0h-2v-1h2v1zm2.189-3H2.811l-.662-6.607L3 11h18l.852.393L21.189 18z"
-      })
+          d: "M22.482 9.494l-1.039-.346L21.4 9h.6c.552 0 1-.439 1-.992 0-.006-.003-.008-.003-.008H23c0-1-.889-2-1.984-2h-.642l-.731-1.717C19.262 3.012 18.091 2 16.764 2H7.236C5.909 2 4.738 3.012 4.357 4.283L3.626 6h-.642C1.889 6 1 7 1 8h.003S1 8.002 1 8.008C1 8.561 1.448 9 2 9h.6l-.043.148-1.039.346a2.001 2.001 0 0 0-1.359 2.097l.751 7.508a1 1 0 0 0 .994.901H3v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h6v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h1.096a.999.999 0 0 0 .994-.901l.751-7.508a2.001 2.001 0 0 0-1.359-2.097M6.273 4.857C6.402 4.43 6.788 4 7.236 4h9.527c.448 0 .834.43.963.857L19.313 9H4.688l1.585-4.143zM7 21H5v-1h2v1zm12 0h-2v-1h2v1zm2.189-3H2.811l-.662-6.607L3 11h18l.852.393L21.189 18z"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1815,7 +1809,7 @@ var $331b4160623139bf$export$2e2bcd8739ae039 = class extends (0, $6f57cc9cd54c5a
     };
     await (0, $7adb23b0109cc36a$export$2cd8252107eb640b)();
     if (this.disconnected) return;
-    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */(0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
+    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
       ...props
     }), this);
   }
@@ -1836,45 +1830,45 @@ var $1a9a8ef576b7773d$var$a = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c
 var $1a9a8ef576b7773d$var$v = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount;
 function $1a9a8ef576b7773d$var$x() {
   var t6;
-  for ($1a9a8ef576b7773d$var$i.sort(function (n11, t7) {
+  for ($1a9a8ef576b7773d$var$i.sort(function(n11, t7) {
     return n11.__v.__b - t7.__v.__b;
-  }); t6 = $1a9a8ef576b7773d$var$i.pop();) if (t6.__P) try {
+  }); t6 = $1a9a8ef576b7773d$var$i.pop(); ) if (t6.__P) try {
     t6.__H.__h.forEach($1a9a8ef576b7773d$var$g), t6.__H.__h.forEach($1a9a8ef576b7773d$var$j), t6.__H.__h = [];
   } catch (u4) {
     t6.__H.__h = [], (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e(u4, t6.__v);
   }
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function (n12) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function(n12) {
   $1a9a8ef576b7773d$var$u = null, $1a9a8ef576b7773d$var$c && $1a9a8ef576b7773d$var$c(n12);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function (n13) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function(n13) {
   $1a9a8ef576b7773d$var$f && $1a9a8ef576b7773d$var$f(n13), $1a9a8ef576b7773d$var$t = 0;
   var r8 = ($1a9a8ef576b7773d$var$u = n13.__c).__H;
   r8 && (r8.__h.forEach($1a9a8ef576b7773d$var$g), r8.__h.forEach($1a9a8ef576b7773d$var$j), r8.__h = []);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).diffed = function (t8) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).diffed = function(t8) {
   $1a9a8ef576b7773d$var$e && $1a9a8ef576b7773d$var$e(t8);
   var o6 = t8.__c;
-  o6 && o6.__H && o6.__H.__h.length && (1 !== $1a9a8ef576b7773d$var$i.push(o6) && $1a9a8ef576b7773d$var$r === (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame || (($1a9a8ef576b7773d$var$r = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame) || function (n14) {
-    var t9, u5 = function () {
+  o6 && o6.__H && o6.__H.__h.length && (1 !== $1a9a8ef576b7773d$var$i.push(o6) && $1a9a8ef576b7773d$var$r === (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame || (($1a9a8ef576b7773d$var$r = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame) || function(n14) {
+    var t9, u5 = function() {
       clearTimeout(r9), $1a9a8ef576b7773d$var$b && cancelAnimationFrame(t9), setTimeout(n14);
     }, r9 = setTimeout(u5, 100);
     $1a9a8ef576b7773d$var$b && (t9 = requestAnimationFrame(u5));
   })($1a9a8ef576b7773d$var$x)), $1a9a8ef576b7773d$var$u = null;
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c = function (t10, u6) {
-  u6.some(function (t11) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c = function(t10, u6) {
+  u6.some(function(t11) {
     try {
-      t11.__h.forEach($1a9a8ef576b7773d$var$g), t11.__h = t11.__h.filter(function (n15) {
+      t11.__h.forEach($1a9a8ef576b7773d$var$g), t11.__h = t11.__h.filter(function(n15) {
         return !n15.__ || $1a9a8ef576b7773d$var$j(n15);
       });
     } catch (r10) {
-      u6.some(function (n16) {
+      u6.some(function(n16) {
         n16.__h && (n16.__h = []);
       }), u6 = [], (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e(r10, t11.__v);
     }
   }), $1a9a8ef576b7773d$var$a && $1a9a8ef576b7773d$var$a(t10, u6);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function (t12) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function(t12) {
   $1a9a8ef576b7773d$var$v && $1a9a8ef576b7773d$var$v(t12);
   var u7, r11 = t12.__c;
-  r11 && r11.__H && (r11.__H.__.forEach(function (n17) {
+  r11 && r11.__H && (r11.__H.__.forEach(function(n17) {
     try {
       $1a9a8ef576b7773d$var$g(n17);
     } catch (n18) {
@@ -1903,18 +1897,18 @@ function $dc040a17866866fa$var$C(n22, t22) {
 function $dc040a17866866fa$export$221d75b3f55bb0bd(n32) {
   this.props = n32;
 }
-($dc040a17866866fa$export$221d75b3f55bb0bd.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).isPureReactComponent = true, $dc040a17866866fa$export$221d75b3f55bb0bd.prototype.shouldComponentUpdate = function (n6, t5) {
+($dc040a17866866fa$export$221d75b3f55bb0bd.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).isPureReactComponent = true, $dc040a17866866fa$export$221d75b3f55bb0bd.prototype.shouldComponentUpdate = function(n6, t5) {
   return $dc040a17866866fa$var$C(this.props, n6) || $dc040a17866866fa$var$C(this.state, t5);
 };
 var $dc040a17866866fa$var$w = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function (n7) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function(n7) {
   n7.type && n7.type.__f && n7.ref && (n7.props.ref = n7.ref, n7.ref = null), $dc040a17866866fa$var$w && $dc040a17866866fa$var$w(n7);
 };
 var $dc040a17866866fa$var$R = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.forward_ref") || 3911;
 var $dc040a17866866fa$var$A = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e = function (n12, t10, e6) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e = function(n12, t10, e6) {
   if (n12.then) {
-    for (var r5, u1 = t10; u1 = u1.__;) if ((r5 = u1.__c) && r5.__c) return null == t10.__e && (t10.__e = e6.__e, t10.__k = e6.__k), r5.__c(n12, t10);
+    for (var r5, u1 = t10; u1 = u1.__; ) if ((r5 = u1.__c) && r5.__c) return null == t10.__e && (t10.__e = e6.__e, t10.__k = e6.__k), r5.__c(n12, t10);
   }
   $dc040a17866866fa$var$A(n12, t10, e6);
 };
@@ -1929,22 +1923,22 @@ function $dc040a17866866fa$var$U(n13) {
 function $dc040a17866866fa$export$998bcd577473dd93() {
   this.u = null, this.o = null;
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function (n17) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function(n17) {
   var t13 = n17.__c;
   t13 && t13.__R && t13.__R(), t13 && true === n17.__h && (n17.type = null), $dc040a17866866fa$var$O && $dc040a17866866fa$var$O(n17);
-}, ($dc040a17866866fa$export$74bf444e3cd11ea5.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__c = function (n18, t14) {
+}, ($dc040a17866866fa$export$74bf444e3cd11ea5.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__c = function(n18, t14) {
   var e8 = t14.__c, r7 = this;
   null == r7.t && (r7.t = []), r7.t.push(e8);
-  var u4 = $dc040a17866866fa$var$U(r7.__v), o1 = false, i1 = function () {
+  var u4 = $dc040a17866866fa$var$U(r7.__v), o1 = false, i1 = function() {
     o1 || (o1 = true, e8.__R = null, u4 ? u4(l1) : l1());
   };
   e8.__R = i1;
-  var l1 = function () {
+  var l1 = function() {
     if (!--r7.__u) {
       if (r7.state.__e) {
         var n19 = r7.state.__e;
         r7.__v.__k[0] = function n22(t17, e9, r8) {
-          return t17 && (t17.__v = null, t17.__k = t17.__k && t17.__k.map(function (t18) {
+          return t17 && (t17.__v = null, t17.__k = t17.__k && t17.__k.map(function(t18) {
             return n22(t18, e9, r8);
           }), t17.__c && t17.__c.__P === e9 && (t17.__e && r8.insertBefore(t17.__e, t17.__d), t17.__c.__e = true, t17.__c.__P = r8)), t17;
         }(n19, n19.__c.__P, n19.__c.__O);
@@ -1952,22 +1946,22 @@ function $dc040a17866866fa$export$998bcd577473dd93() {
       var t15;
       for (r7.setState({
         __e: r7.__b = null
-      }); t15 = r7.t.pop();) t15.forceUpdate();
+      }); t15 = r7.t.pop(); ) t15.forceUpdate();
     }
   }, c1 = true === t14.__h;
   r7.__u++ || c1 || r7.setState({
     __e: r7.__b = r7.__v.__k[0]
   }), n18.then(i1, i1);
-}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.componentWillUnmount = function () {
+}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.componentWillUnmount = function() {
   this.t = [];
-}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.render = function (n23, t19) {
+}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.render = function(n23, t19) {
   if (this.__b) {
     if (this.__v.__k) {
       var e10 = document.createElement("div"), r9 = this.__v.__k[0].__c;
       this.__v.__k[0] = function n24(t20, e13, r12) {
-        return t20 && (t20.__c && t20.__c.__H && (t20.__c.__H.__.forEach(function (n25) {
+        return t20 && (t20.__c && t20.__c.__H && (t20.__c.__H.__.forEach(function(n25) {
           "function" == typeof n25.__c && n25.__c();
-        }), t20.__c.__H = null), null != (t20 = $dc040a17866866fa$var$S({}, t20)).__c && (t20.__c.__P === r12 && (t20.__c.__P = e13), t20.__c = null), t20.__k = t20.__k && t20.__k.map(function (t21) {
+        }), t20.__c.__H = null), null != (t20 = $dc040a17866866fa$var$S({}, t20)).__c && (t20.__c.__P === r12 && (t20.__c.__P = e13), t20.__c = null), t20.__k = t20.__k && t20.__k.map(function(t21) {
           return n24(t21, e13, r12);
         })), t20;
       }(this.__b, e10, r9.__O = r9.__P);
@@ -1980,54 +1974,54 @@ function $dc040a17866866fa$export$998bcd577473dd93() {
     u5
   ];
 };
-var $dc040a17866866fa$var$T = function (n26, t22, e14) {
-  if (++e14[1] === e14[0] && n26.o.delete(t22), n26.props.revealOrder && ("t" !== n26.props.revealOrder[0] || !n26.o.size)) for (e14 = n26.u; e14;) {
-    for (; e14.length > 3;) e14.pop()();
+var $dc040a17866866fa$var$T = function(n26, t22, e14) {
+  if (++e14[1] === e14[0] && n26.o.delete(t22), n26.props.revealOrder && ("t" !== n26.props.revealOrder[0] || !n26.o.size)) for (e14 = n26.u; e14; ) {
+    for (; e14.length > 3; ) e14.pop()();
     if (e14[1] < e14[0]) break;
     n26.u = e14 = e14[2];
   }
 };
-($dc040a17866866fa$export$998bcd577473dd93.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__e = function (n33) {
+($dc040a17866866fa$export$998bcd577473dd93.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__e = function(n33) {
   var t25 = this, e16 = $dc040a17866866fa$var$U(t25.__v), r13 = t25.o.get(n33);
-  return r13[0]++, function (u6) {
-    var o22 = function () {
+  return r13[0]++, function(u6) {
+    var o22 = function() {
       t25.props.revealOrder ? (r13.push(u6), $dc040a17866866fa$var$T(t25, n33, r13)) : u6();
     };
     e16 ? e16(o22) : o22();
   };
-}, $dc040a17866866fa$export$998bcd577473dd93.prototype.render = function (n34) {
+}, $dc040a17866866fa$export$998bcd577473dd93.prototype.render = function(n34) {
   this.u = null, this.o = /* @__PURE__ */ new Map();
   var t26 = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(n34.children);
   n34.revealOrder && "b" === n34.revealOrder[0] && t26.reverse();
-  for (var e17 = t26.length; e17--;) this.o.set(t26[e17], this.u = [
+  for (var e17 = t26.length; e17--; ) this.o.set(t26[e17], this.u = [
     1,
     0,
     this.u
   ]);
   return n34.children;
-}, $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidUpdate = $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidMount = function () {
+}, $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidUpdate = $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidMount = function() {
   var n35 = this;
-  this.o.forEach(function (t27, e18) {
+  this.o.forEach(function(t27, e18) {
     $dc040a17866866fa$var$T(n35, e18, t27);
   });
 };
 var $dc040a17866866fa$var$j = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.element") || 60103;
 var $dc040a17866866fa$var$P = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|marker(?!H|W|U)|overline|paint|stop|strikethrough|stroke|text(?!L)|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/;
 var $dc040a17866866fa$var$V = "undefined" != typeof document;
-var $dc040a17866866fa$var$z = function (n36) {
+var $dc040a17866866fa$var$z = function(n36) {
   return ("undefined" != typeof Symbol && "symbol" == typeof Symbol() ? /fil|che|rad/i : /fil|che|ra/i).test(n36);
 };
 (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8).prototype.isReactComponent = {}, [
   "componentWillMount",
   "componentWillReceiveProps",
   "componentWillUpdate"
-].forEach(function (n39) {
+].forEach(function(n39) {
   Object.defineProperty((0, $fb96b826c0c5f37a$export$16fa2f45be04daa8).prototype, n39, {
     configurable: true,
-    get: function () {
+    get: function() {
       return this["UNSAFE_" + n39];
     },
-    set: function (t30) {
+    set: function(t30) {
       Object.defineProperty(this, n39, {
         configurable: true,
         writable: true,
@@ -2045,18 +2039,18 @@ function $dc040a17866866fa$var$Y() {
 function $dc040a17866866fa$var$q() {
   return this.defaultPrevented;
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).event = function (n40) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).event = function(n40) {
   return $dc040a17866866fa$var$H && (n40 = $dc040a17866866fa$var$H(n40)), n40.persist = $dc040a17866866fa$var$Z, n40.isPropagationStopped = $dc040a17866866fa$var$Y, n40.isDefaultPrevented = $dc040a17866866fa$var$q, n40.nativeEvent = n40;
 };
 var $dc040a17866866fa$var$G;
 var $dc040a17866866fa$var$J = {
   configurable: true,
-  get: function () {
+  get: function() {
     return this.class;
   }
 };
 var $dc040a17866866fa$var$K = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode = function (n41) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode = function(n41) {
   var t31 = n41.type, e21 = n41.props, r14 = e21;
   if ("string" == typeof t31) {
     var u7 = -1 === t31.indexOf("-");
@@ -2064,16 +2058,16 @@ var $dc040a17866866fa$var$K = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vno
       var i22 = e21[o32];
       $dc040a17866866fa$var$V && "children" === o32 && "noscript" === t31 || "value" === o32 && "defaultValue" in e21 && null == i22 || ("defaultValue" === o32 && "value" in e21 && null == e21.value ? o32 = "value" : "download" === o32 && true === i22 ? i22 = "" : /ondoubleclick/i.test(o32) ? o32 = "ondblclick" : /^onchange(textarea|input)/i.test(o32 + t31) && !$dc040a17866866fa$var$z(e21.type) ? o32 = "oninput" : /^onfocus$/i.test(o32) ? o32 = "onfocusin" : /^onblur$/i.test(o32) ? o32 = "onfocusout" : /^on(Ani|Tra|Tou|BeforeInp)/.test(o32) ? o32 = o32.toLowerCase() : u7 && $dc040a17866866fa$var$P.test(o32) ? o32 = o32.replace(/[A-Z0-9]/, "-$&").toLowerCase() : null === i22 && (i22 = void 0), r14[o32] = i22);
     }
-    "select" == t31 && r14.multiple && Array.isArray(r14.value) && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function (n42) {
+    "select" == t31 && r14.multiple && Array.isArray(r14.value) && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function(n42) {
       n42.props.selected = -1 != r14.value.indexOf(n42.props.value);
-    })), "select" == t31 && null != r14.defaultValue && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function (n43) {
+    })), "select" == t31 && null != r14.defaultValue && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function(n43) {
       n43.props.selected = r14.multiple ? -1 != r14.defaultValue.indexOf(n43.props.value) : r14.defaultValue == n43.props.value;
     })), n41.props = r14, e21.class != e21.className && ($dc040a17866866fa$var$J.enumerable = "className" in e21, null != e21.className && (r14.class = e21.className), Object.defineProperty(r14, "className", $dc040a17866866fa$var$J));
   }
   n41.$$typeof = $dc040a17866866fa$var$j, $dc040a17866866fa$var$K && $dc040a17866866fa$var$K(n41);
 };
 var $dc040a17866866fa$var$Q = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function (n44) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function(n44) {
   $dc040a17866866fa$var$Q && $dc040a17866866fa$var$Q(n44), $dc040a17866866fa$var$G = n44.__c;
 };
 var $ec8c39fdad15601a$var$THEME_ICONS = {
@@ -2559,45 +2553,45 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
       "data-position": this.props.previewPosition,
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "flex flex-middle flex-grow",
-        children: [
+          class: "flex flex-middle flex-grow",
+          children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: "flex flex-auto flex-middle flex-center",
-          style: {
-            height: this.props.emojiButtonSize,
-            fontSize: this.props.emojiButtonSize
-          },
-          children: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
-            emoji,
-            id: noSearchResults ? this.props.noResultsEmoji || "cry" : this.props.previewEmoji || (this.props.previewPosition == "top" ? "point_down" : "point_up"),
-            set: this.props.set,
-            size: this.props.emojiButtonSize,
-            skin: this.state.tempSkin || this.state.skin,
-            spritesheet: true,
-            getSpritesheetURL: this.props.getSpritesheetURL
-          })
-        }),
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: `margin-${this.dir[0]}`,
-          children: emoji || noSearchResults ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: `padding-${this.dir[2]} align-${this.dir[0]}`,
-            children: [
-                  /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-              class: "preview-title ellipsis",
-              children: emoji ? emoji.name : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_1
+              class: "flex flex-auto flex-middle flex-center",
+              style: {
+                height: this.props.emojiButtonSize,
+                fontSize: this.props.emojiButtonSize
+              },
+              children: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
+                emoji,
+                id: noSearchResults ? this.props.noResultsEmoji || "cry" : this.props.previewEmoji || (this.props.previewPosition == "top" ? "point_down" : "point_up"),
+                set: this.props.set,
+                size: this.props.emojiButtonSize,
+                skin: this.state.tempSkin || this.state.skin,
+                spritesheet: true,
+                getSpritesheetURL: this.props.getSpritesheetURL
+              })
             }),
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: `margin-${this.dir[0]}`,
+              children: emoji || noSearchResults ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                class: `padding-${this.dir[2]} align-${this.dir[0]}`,
+                children: [
                   /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-              class: "preview-subtitle ellipsis color-c",
-              children: emoji ? emoji.skins[0].shortcodes : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_2
+                    class: "preview-title ellipsis",
+                    children: emoji ? emoji.name : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_1
+                  }),
+                  /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                    class: "preview-subtitle ellipsis color-c",
+                    children: emoji ? emoji.skins[0].shortcodes : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_2
+                  })
+                ]
+              }) : /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                class: "preview-placeholder color-c",
+                children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).pick
+              })
             })
-            ]
-          }) : /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "preview-placeholder color-c",
-            children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).pick
-          })
-        })
-        ]
-      }),
+          ]
+        }),
         !emoji && this.props.skinTonePosition == "preview" && this.renderSkinToneButton()
       ]
     });
@@ -2637,21 +2631,21 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
         },
         children: [
           /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          "aria-hidden": "true",
-          class: "background",
-          style: {
-            borderRadius: this.props.emojiButtonRadius,
-            backgroundColor: this.props.emojiButtonColors ? this.props.emojiButtonColors[(posinset - 1) % this.props.emojiButtonColors.length] : void 0
-          }
-        }),
+            "aria-hidden": "true",
+            class: "background",
+            style: {
+              borderRadius: this.props.emojiButtonRadius,
+              backgroundColor: this.props.emojiButtonColors ? this.props.emojiButtonColors[(posinset - 1) % this.props.emojiButtonColors.length] : void 0
+            }
+          }),
           /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
-          emoji,
-          set: this.props.set,
-          size: this.props.emojiSize,
-          skin,
-          spritesheet: true,
-          getSpritesheetURL: this.props.getSpritesheetURL
-        })
+            emoji,
+            set: this.props.set,
+            size: this.props.emojiSize,
+            skin,
+            spritesheet: true,
+            getSpritesheetURL: this.props.getSpritesheetURL
+          })
         ]
       })
     }, key);
@@ -2661,41 +2655,41 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
     return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "spacer"
-      }),
-        /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "flex flex-middle",
-        children: [
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: "search relative flex-grow",
-          children: [
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
-            type: "search",
-            ref: this.refs.searchInput,
-            placeholder: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search,
-            onClick: this.handleSearchClick,
-            onInput: this.handleSearchInput,
-            onKeyDown: this.handleSearchKeyDown,
-            autoComplete: "off"
-          }),
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-            class: "icon loupe flex",
-            children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.loupe
-          }),
-            this.state.searchResults && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
-              title: "Clear",
-              "aria-label": "Clear",
-              type: "button",
-              class: "icon delete flex",
-              onClick: this.clearSearch,
-              onMouseDown: this.preventDefault,
-              children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.delete
-            })
-          ]
+          class: "spacer"
         }),
-          renderSkinTone && this.renderSkinToneButton()
-        ]
-      })
+        /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+          class: "flex flex-middle",
+          children: [
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: "search relative flex-grow",
+              children: [
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
+                  type: "search",
+                  ref: this.refs.searchInput,
+                  placeholder: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search,
+                  onClick: this.handleSearchClick,
+                  onInput: this.handleSearchInput,
+                  onKeyDown: this.handleSearchKeyDown,
+                  autoComplete: "off"
+                }),
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
+                  class: "icon loupe flex",
+                  children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.loupe
+                }),
+                this.state.searchResults && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
+                  title: "Clear",
+                  "aria-label": "Clear",
+                  type: "button",
+                  class: "icon delete flex",
+                  onClick: this.clearSearch,
+                  onMouseDown: this.preventDefault,
+                  children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.delete
+                })
+              ]
+            }),
+            renderSkinTone && this.renderSkinToneButton()
+          ]
+        })
       ]
     });
   }
@@ -2707,32 +2701,32 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
       ref: this.refs.search,
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: `sticky padding-small align-${this.dir[0]}`,
-        children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories.search
-      }),
+          class: `sticky padding-small align-${this.dir[0]}`,
+          children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories.search
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        children: !searchResults.length ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: `padding-small align-${this.dir[0]}`,
-          children: this.props.onAddCustomEmoji && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("a", {
-            onClick: this.props.onAddCustomEmoji,
-            children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).add_custom
-          })
-        }) : searchResults.map((row, i5) => {
-          return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "flex",
-            children: row.map((emoji, ii) => {
-              return this.renderEmojiButton(emoji, {
-                pos: [
-                  i5,
-                  ii
-                ],
-                posinset: i5 * this.props.perLine + ii + 1,
-                grid: searchResults
-              });
+          children: !searchResults.length ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+            class: `padding-small align-${this.dir[0]}`,
+            children: this.props.onAddCustomEmoji && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("a", {
+              onClick: this.props.onAddCustomEmoji,
+              children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).add_custom
             })
-          });
+          }) : searchResults.map((row, i5) => {
+            return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: "flex",
+              children: row.map((emoji, ii) => {
+                return this.renderEmojiButton(emoji, {
+                  pos: [
+                    i5,
+                    ii
+                  ],
+                  posinset: i5 * this.props.perLine + ii + 1,
+                  grid: searchResults
+                });
+              })
+            });
+          })
         })
-      })
       ]
     });
   }
@@ -2754,50 +2748,50 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
           ref: root,
           children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: `sticky padding-small align-${this.dir[0]}`,
-            children: category.name || (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories[category.id]
-          }),
+              class: `sticky padding-small align-${this.dir[0]}`,
+              children: category.name || (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories[category.id]
+            }),
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "relative",
-            style: {
-              height: rows.length * this.props.emojiButtonSize
-            },
-            children: rows.map((row, i5) => {
-              const targetRow = row.index - row.index % $89bd6bb200cc8fef$var$Performance.rowsPerRender;
-              const visible = this.state.visibleRows[targetRow];
-              const ref = "current" in row ? row : void 0;
-              if (!visible && !ref) return null;
-              const start = i5 * perLine;
-              const end = start + perLine;
-              const emojiIds = category.emojis.slice(start, end);
-              if (emojiIds.length < perLine) emojiIds.push(...new Array(perLine - emojiIds.length));
-              return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-                "data-index": row.index,
-                ref,
-                class: "flex row",
-                style: {
-                  top: i5 * this.props.emojiButtonSize
-                },
-                children: visible && emojiIds.map((emojiId, ii) => {
-                  if (!emojiId) return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-                    style: {
-                      width: this.props.emojiButtonSize,
-                      height: this.props.emojiButtonSize
-                    }
-                  });
-                  const emoji = (0, $c4d155af13ad4d4b$export$2e2bcd8739ae039).get(emojiId);
-                  return this.renderEmojiButton(emoji, {
-                    pos: [
-                      row.index,
-                      ii
-                    ],
-                    posinset: row.posinset + ii,
-                    grid: this.grid
-                  });
-                })
-              }, row.index);
+              class: "relative",
+              style: {
+                height: rows.length * this.props.emojiButtonSize
+              },
+              children: rows.map((row, i5) => {
+                const targetRow = row.index - row.index % $89bd6bb200cc8fef$var$Performance.rowsPerRender;
+                const visible = this.state.visibleRows[targetRow];
+                const ref = "current" in row ? row : void 0;
+                if (!visible && !ref) return null;
+                const start = i5 * perLine;
+                const end = start + perLine;
+                const emojiIds = category.emojis.slice(start, end);
+                if (emojiIds.length < perLine) emojiIds.push(...new Array(perLine - emojiIds.length));
+                return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                  "data-index": row.index,
+                  ref,
+                  class: "flex row",
+                  style: {
+                    top: i5 * this.props.emojiButtonSize
+                  },
+                  children: visible && emojiIds.map((emojiId, ii) => {
+                    if (!emojiId) return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                      style: {
+                        width: this.props.emojiButtonSize,
+                        height: this.props.emojiButtonSize
+                      }
+                    });
+                    const emoji = (0, $c4d155af13ad4d4b$export$2e2bcd8739ae039).get(emojiId);
+                    return this.renderEmojiButton(emoji, {
+                      pos: [
+                        row.index,
+                        ii
+                      ],
+                      posinset: row.posinset + ii,
+                      grid: this.grid
+                    });
+                  })
+                }, row.index);
+              })
             })
-          })
           ]
         });
       })
@@ -2867,37 +2861,37 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
         return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
           children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
-            type: "radio",
-            name: "skin-tone",
-            value: skin,
-            "aria-label": (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin],
-            ref: checked ? this.refs.skinToneRadio : null,
-            defaultChecked: checked,
-            onChange: () => this.handleSkinMouseOver(skin),
-            onKeyDown: (e4) => {
-              if (e4.code == "Enter" || e4.code == "Space" || e4.code == "Tab") {
-                e4.preventDefault();
-                this.handleSkinClick(skin);
+              type: "radio",
+              name: "skin-tone",
+              value: skin,
+              "aria-label": (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin],
+              ref: checked ? this.refs.skinToneRadio : null,
+              defaultChecked: checked,
+              onChange: () => this.handleSkinMouseOver(skin),
+              onKeyDown: (e4) => {
+                if (e4.code == "Enter" || e4.code == "Space" || e4.code == "Tab") {
+                  e4.preventDefault();
+                  this.handleSkinClick(skin);
+                }
               }
-            }
-          }),
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
-            "aria-hidden": "true",
-            tabindex: "-1",
-            onClick: () => this.handleSkinClick(skin),
-            onMouseEnter: () => this.handleSkinMouseOver(skin),
-            onMouseLeave: () => this.handleSkinMouseOver(),
-            class: "option flex flex-grow flex-middle",
-            children: [
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-              class: `skin-tone skin-tone-${skin}`
             }),
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
+              "aria-hidden": "true",
+              tabindex: "-1",
+              onClick: () => this.handleSkinClick(skin),
+              onMouseEnter: () => this.handleSkinMouseOver(skin),
+              onMouseLeave: () => this.handleSkinMouseOver(),
+              class: "option flex flex-grow flex-middle",
+              children: [
                 /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-              class: "margin-small-lr",
-              children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin]
+                  class: `skin-tone skin-tone-${skin}`
+                }),
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
+                  class: "margin-small-lr",
+                  children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin]
+                })
+              ]
             })
-            ]
-          })
           ]
         });
       })
@@ -3126,7 +3120,7 @@ var $efa000751917694d$export$2e2bcd8739ae039 = class extends (0, $26f27c338a96b1
     };
     await (0, $7adb23b0109cc36a$export$2cd8252107eb640b)(props);
     if (this.disconnected) return;
-    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */(0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $89bd6bb200cc8fef$export$2e2bcd8739ae039), {
+    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $89bd6bb200cc8fef$export$2e2bcd8739ae039), {
       ...props
     }), this.shadowRoot);
   }
@@ -3894,7 +3888,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.2.4";
+var CARD_VERSION = "2.2.5";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -4569,9 +4563,9 @@ var ChoreTrackerCard = class extends i4 {
   // Walk back from today counting consecutive good days. A day where nothing
   // was scheduled keeps the chain alive (nothing was asked, nothing failed),
   // and today never breaks a streak because the day isn't over yet.
-  _streakRun(member) {
-    const perfect = new Set(member.perfectDays || []);
-    const main = this._getMemberChoresAll(member.id).filter((c4) => !c4._poolRef);
+  _streakRun(member2) {
+    const perfect = new Set(member2.perfectDays || []);
+    const main = this._getMemberChoresAll(member2.id).filter((c4) => !c4._poolRef);
     if (!main.length) return { length: 0, start: null };
     let length = 0;
     let start = null;
@@ -4591,8 +4585,8 @@ var ChoreTrackerCard = class extends i4 {
     }
     return { length, start };
   }
-  _streakInfo(member) {
-    const run = this._streakRun(member);
+  _streakInfo(member2) {
+    const run = this._streakRun(member2);
     return { length: run.length, toGo: STREAK_DAYS - run.length % STREAK_DAYS };
   }
   // Called whenever a member's completions change. Records today as a perfect
@@ -4600,18 +4594,18 @@ var ChoreTrackerCard = class extends i4 {
   // consecutive perfect days.
   _updateStreak(memberId) {
     if (this._simple) return;
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member) return;
+    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!member2) return;
     const today = todayStr();
-    if (!Array.isArray(member.perfectDays)) member.perfectDays = [];
+    if (!Array.isArray(member2.perfectDays)) member2.perfectDays = [];
     if (this._allMainChoresDone(memberId)) {
-      if (!member.perfectDays.includes(today)) member.perfectDays.push(today);
+      if (!member2.perfectDays.includes(today)) member2.perfectDays.push(today);
     } else {
-      member.perfectDays = member.perfectDays.filter((d3) => d3 !== today);
+      member2.perfectDays = member2.perfectDays.filter((d3) => d3 !== today);
     }
-    member.perfectDays = [...new Set(member.perfectDays)].sort().slice(-120);
-    const run = this._streakRun(member);
-    const streak = member.streak || { start: null, awarded: 0 };
+    member2.perfectDays = [...new Set(member2.perfectDays)].sort().slice(-120);
+    const run = this._streakRun(member2);
+    const streak = member2.streak || { start: null, awarded: 0 };
     if (streak.start !== run.start) {
       streak.start = run.start;
       streak.awarded = 0;
@@ -4619,17 +4613,17 @@ var ChoreTrackerCard = class extends i4 {
     const due = Math.floor(run.length / STREAK_DAYS);
     if (due > streak.awarded) {
       const bonus = (due - streak.awarded) * STREAK_BONUS_POINTS;
-      member.points = num(member.points) + bonus;
+      member2.points = num(member2.points) + bonus;
       streak.awarded = due;
       this._fireHAEvent("chore_tracker_streak_bonus", {
-        member: member.name,
+        member: member2.name,
         days: run.length,
         points: bonus
       });
     } else if (due < streak.awarded) {
       streak.awarded = due;
     }
-    member.streak = streak;
+    member2.streak = streak;
   }
   _getPoolChores() {
     return (this._data.pool || []).filter((c4) => !c4.claimedBy && !this._doneThisWeek(c4));
@@ -4855,12 +4849,12 @@ var ChoreTrackerCard = class extends i4 {
     }
   }
   _redeemReward(memberId, rewardId) {
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
+    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
     const reward = (this._data.rewards || []).find((r4) => r4.id === rewardId);
-    if (!member || !reward) return;
+    if (!member2 || !reward) return;
     const cost = num(reward.cost);
-    if (num(member.points) < cost) return;
-    member.points = num(member.points) - cost;
+    if (num(member2.points) < cost) return;
+    member2.points = num(member2.points) - cost;
     this._logHistory({
       memberId,
       type: "reward",
@@ -4869,20 +4863,20 @@ var ChoreTrackerCard = class extends i4 {
       points: cost
     });
     this._fireHAEvent("chore_tracker_reward_redeemed", {
-      member: member.name,
+      member: member2.name,
       reward: reward.label,
       points: cost,
-      points_remaining: num(member.points)
+      points_remaining: num(member2.points)
     });
     this._saveData();
     this._setState({ walletView: "menu" });
   }
   _cashOut(memberId) {
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member) return;
-    const amount = round2(member.dollars);
+    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!member2) return;
+    const amount = round2(member2.dollars);
     if (amount <= 0) return;
-    member.dollars = 0;
+    member2.dollars = 0;
     this._logHistory({
       memberId,
       type: "cash",
@@ -4890,7 +4884,7 @@ var ChoreTrackerCard = class extends i4 {
       emoji: "\u{1F4B5}",
       dollars: amount
     });
-    this._fireHAEvent("chore_tracker_cash_out", { member: member.name, amount });
+    this._fireHAEvent("chore_tracker_cash_out", { member: member2.name, amount });
     this._saveData();
     this._setState({ walletView: "menu" });
   }
@@ -5083,9 +5077,9 @@ var ChoreTrackerCard = class extends i4 {
           <div class="form-actions">
             <button class="danger-btn" ?disabled=${!selected.length}
               @click=${() => {
-        this._resetChoreForMembers(chore.id, selected);
-        close();
-      }}>
+      this._resetChoreForMembers(chore.id, selected);
+      close();
+    }}>
               ${this._t("reset_selected", { n: selected.length })}
             </button>
             <button class="secondary-btn" @click=${close}>${this._t("close")}</button>
@@ -5103,10 +5097,10 @@ var ChoreTrackerCard = class extends i4 {
       const st = (chore.memberStates || {})[memberId];
       if (!st) return;
       if (st.completed) {
-        const member = (this._data.members || []).find((m2) => m2.id === memberId);
-        if (member) {
-          member.points = Math.max(0, num(member.points) - num(chore.points));
-          member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
+        const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+        if (member2) {
+          member2.points = Math.max(0, num(member2.points) - num(chore.points));
+          member2.dollars = Math.max(0, round2(num(member2.dollars) - num(chore.dollars)));
         }
       }
       delete chore.memberStates[memberId];
@@ -5125,8 +5119,8 @@ var ChoreTrackerCard = class extends i4 {
         <div class="login-title">${this._t("enter_admin_password")}</div>
         <input class="admin-input" id="admin-password" type="password" placeholder=${this._t("password")}
           @keydown=${(e4) => {
-        if (e4.key === "Enter") this._adminLogin();
-      }} />
+      if (e4.key === "Enter") this._adminLogin();
+    }} />
         <div class="login-error">${this._loginError}</div>
         <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t("unlock")}</button>
       </div>
@@ -5222,9 +5216,9 @@ var ChoreTrackerCard = class extends i4 {
           `}          <label>${this._t("recurrence")}</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}
             @change=${(e4) => {
-          this._editRecurrence = e4.target.value;
-          this.requestUpdate();
-        }}>
+        this._editRecurrence = e4.target.value;
+        this.requestUpdate();
+      }}>
             <option value="none">${this._t("recur_none")}</option>
             <option value="daily">🔁 ${this._t("recur_daily")}</option>
             <option value="weekdays">🔁 ${this._t("recur_weekdays")}</option>
@@ -5270,18 +5264,18 @@ var ChoreTrackerCard = class extends i4 {
         ${showPending ? b2`
           <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
           ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
-          ${pending.map(({ chore, member }) => b2`
+          ${pending.map(({ chore, member: member2 }) => b2`
             <div class="admin-item pending-item">
               <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${chore.title}</div>
-                <div class="admin-item-meta">${member.avatar || ""} ${member.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
+                <div class="admin-item-meta">${member2.avatar || ""} ${member2.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn approve" title=${this._t("approve")}
-                  @click=${() => this._approveChore(chore.id, member.id)}>✔</button>
+                  @click=${() => this._approveChore(chore.id, member2.id)}>✔</button>
                 <button class="icon-btn reject" title=${this._t("reject")}
-                  @click=${() => this._rejectChore(chore.id, member.id)}>✖</button>
+                  @click=${() => this._rejectChore(chore.id, member2.id)}>✖</button>
               </div>
             </div>
           `)}
@@ -5434,26 +5428,26 @@ var ChoreTrackerCard = class extends i4 {
     const editing = this._state.editingMember;
     if (editing !== null) {
       const isNew = editing === "new";
-      const member = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
+      const member2 = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
       return b2`
         <div class="edit-form">
           <div class="form-title">${isNew ? this._t("add_member") : this._t("edit_member")}</div>
           <label>${this._t("name")}</label>
-          <input class="form-input" id="em-name" .value=${member.name || ""} placeholder=${this._t("name")} />
+          <input class="form-input" id="em-name" .value=${member2.name || ""} placeholder=${this._t("name")} />
           <label>${this._t("avatar")}</label>
-          <input class="form-input" id="em-avatar" .value=${member.avatar || ""} placeholder="e.g. 👦 or JD" />
+          <input class="form-input" id="em-avatar" .value=${member2.avatar || ""} placeholder="e.g. 👦 or JD" />
           ${this._simple ? A : b2`
             <label>⭐ ${this._t("points")}</label>
             <input class="form-input" id="em-points" type="number" min="0" step="1"
-              .value=${String(Math.round(num(member.points)))} />
+              .value=${String(Math.round(num(member2.points)))} />
             <label>💵 ${this._t("balance_money")}</label>
             <input class="form-input" id="em-dollars" type="number" min="0" step="0.01"
-              .value=${num(member.dollars).toFixed(2)} />
+              .value=${num(member2.dollars).toFixed(2)} />
           `}
           ${!isNew && !this._simple ? b2`
             <label>🔥 ${this._t("streak_field")}</label>
             <input class="form-input" id="em-streak" type="number" min="0" step="1"
-              .value=${String(this._streakInfo(member).length)} />
+              .value=${String(this._streakInfo(member2).length)} />
             <span class="empty-inline">${this._t("adjust_hint")}</span>
             <span class="empty-inline">${this._t("streak_hint")}</span>
             ${this._dangerBtn(`reset-earn:${editing}`, this._t("reset_earnings"), () => this._resetMemberEarnings(editing))}
@@ -5589,13 +5583,13 @@ var ChoreTrackerCard = class extends i4 {
 
         <div class="section-label">${this._t("redemption_history")}</div>
         ${history2.length ? history2.map((h3) => {
-      const member = (this._data.members || []).find((m2) => m2.id === h3.memberId);
+      const member2 = (this._data.members || []).find((m2) => m2.id === h3.memberId);
       return b2`
             <div class="admin-item">
               <span class="chore-emoji">${h3.emoji || (h3.type === "cash" ? "\u{1F4B5}" : "\u{1F381}")}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${h3.label}</div>
-                <div class="admin-item-meta">${member ? member.name : this._t("unknown")} · ${h3.date}</div>
+                <div class="admin-item-meta">${member2 ? member2.name : this._t("unknown")} · ${h3.date}</div>
               </div>
               <span class="reward-cost">${this._historyAmount(h3)}</span>
             </div>
@@ -5632,9 +5626,9 @@ var ChoreTrackerCard = class extends i4 {
   // Deliberately does NOT pay any streak bonus: an admin typing a number
   // shouldn't silently mint points. Grant the missed bonus with the points
   // field alongside it if that's what you want.
-  _setMemberStreak(member, target) {
-    const days = new Set(member.perfectDays || []);
-    const scheduled = (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(member.id) && !c4._poolRef && !((c4.memberStates || {})[member.id] || {}).archived);
+  _setMemberStreak(member2, target) {
+    const days = new Set(member2.perfectDays || []);
+    const scheduled = (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(member2.id) && !c4._poolRef && !((c4.memberStates || {})[member2.id] || {}).archived);
     const keys = [];
     const today = /* @__PURE__ */ new Date();
     for (let offset = 0; offset < 180 && keys.length < target + 12; offset++) {
@@ -5643,15 +5637,15 @@ var ChoreTrackerCard = class extends i4 {
       if (scheduled.some((c4) => isChoreDueOn(c4, day.getDay()))) keys.push(dateKey(day));
     }
     keys.slice(0, target).forEach((key) => days.add(key));
-    member.perfectDays = [...days].sort().slice(-120);
+    member2.perfectDays = [...days].sort().slice(-120);
     for (let i5 = target; i5 < keys.length; i5++) {
-      if (this._streakRun(member).length <= target) break;
-      const remaining = new Set(member.perfectDays);
+      if (this._streakRun(member2).length <= target) break;
+      const remaining = new Set(member2.perfectDays);
       remaining.delete(keys[i5]);
-      member.perfectDays = [...remaining].sort();
+      member2.perfectDays = [...remaining].sort();
     }
-    const run = this._streakRun(member);
-    member.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
+    const run = this._streakRun(member2);
+    member2.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
   }
   // ─── DATA MUTATIONS ──────────────────────────────────────────────────────
   // An empty password means the admin console is open to anyone.
@@ -5674,7 +5668,7 @@ var ChoreTrackerCard = class extends i4 {
     if (!chore.memberStates) chore.memberStates = {};
     if (!chore.memberStates[memberId]) chore.memberStates[memberId] = {};
     const state = chore.memberStates[memberId];
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
+    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
     if (this._choreNeedsApproval(chore)) {
       if (state.completed) return;
       if (state.pending) {
@@ -5682,7 +5676,7 @@ var ChoreTrackerCard = class extends i4 {
       } else {
         state.pending = true;
         this._fireHAEvent("chore_tracker_chore_pending", {
-          member: member ? member.name : "",
+          member: member2 ? member2.name : "",
           chore: chore.title
         });
       }
@@ -5695,29 +5689,29 @@ var ChoreTrackerCard = class extends i4 {
     state.pending = false;
     if (state.completed) state.completedDate = todayStr();
     else delete state.completedDate;
-    if (member) {
+    if (member2) {
       const pts = num(chore.points);
       const dlr = num(chore.dollars);
       if (!wasCompleted) {
-        member.points = num(member.points) + pts;
-        member.dollars = round2(num(member.dollars) + dlr);
+        member2.points = num(member2.points) + pts;
+        member2.dollars = round2(num(member2.dollars) + dlr);
       } else {
-        member.points = Math.max(0, num(member.points) - pts);
-        member.dollars = Math.max(0, round2(num(member.dollars) - dlr));
+        member2.points = Math.max(0, num(member2.points) - pts);
+        member2.dollars = Math.max(0, round2(num(member2.dollars) - dlr));
       }
     }
-    if (member && !wasCompleted) {
+    if (member2 && !wasCompleted) {
       this._fireHAEvent("chore_tracker_chore_completed", {
-        member: member.name,
+        member: member2.name,
         chore: chore.title,
         points: num(chore.points),
         dollars: num(chore.dollars)
       });
       if (this._allChoresDone(memberId)) {
         this._fireHAEvent("chore_tracker_all_done", {
-          member: member.name,
-          total_points: num(member.points),
-          total_dollars: num(member.dollars)
+          member: member2.name,
+          total_points: num(member2.points),
+          total_dollars: num(member2.dollars)
         });
       }
     }
@@ -5731,8 +5725,8 @@ var ChoreTrackerCard = class extends i4 {
     (this._data.chores || []).forEach((chore) => {
       Object.entries(chore.memberStates || {}).forEach(([memberId, st]) => {
         if (st.pending && !st.completed && this._choreNeedsApproval(chore)) {
-          const member = (this._data.members || []).find((m2) => m2.id === memberId);
-          if (member) out.push({ chore, member });
+          const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+          if (member2) out.push({ chore, member: member2 });
         }
       });
     });
@@ -5740,26 +5734,30 @@ var ChoreTrackerCard = class extends i4 {
   }
   _approveChore(choreId, memberId) {
     const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!chore || !member) return;
+    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!chore || !member2) return;
     const state = (chore.memberStates || {})[memberId];
     if (!state || !state.pending || state.completed) return;
     state.pending = false;
     state.completed = true;
     state.completedDate = todayStr();
-    member.points = num(member.points) + num(chore.points);
-    member.dollars = round2(num(member.dollars) + num(chore.dollars));
+    member2.points = num(member2.points) + num(chore.points);
+    member2.dollars = round2(num(member2.dollars) + num(chore.dollars));
+    this._fireHAEvent("chore_tracker_chore_approved", {
+      member: member2.name,
+      chore: chore.title
+    });
     this._fireHAEvent("chore_tracker_chore_completed", {
-      member: member.name,
+      member: member2.name,
       chore: chore.title,
       points: num(chore.points),
       dollars: num(chore.dollars)
     });
     if (this._allChoresDone(memberId)) {
       this._fireHAEvent("chore_tracker_all_done", {
-        member: member.name,
-        total_points: num(member.points),
-        total_dollars: num(member.dollars)
+        member: member2.name,
+        total_points: num(member2.points),
+        total_dollars: num(member2.dollars)
       });
     }
     this._updateStreak(memberId);
@@ -5772,6 +5770,10 @@ var ChoreTrackerCard = class extends i4 {
     const state = (chore.memberStates || {})[memberId];
     if (!state || !state.pending) return;
     state.pending = false;
+    this._fireHAEvent("chore_tracker_chore_rejected", {
+      member: member.name,
+      chore: chore.title
+    });
     this._saveData();
     this.requestUpdate();
   }

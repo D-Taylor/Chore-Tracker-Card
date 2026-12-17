@@ -26,6 +26,7 @@ from .const import (
     EVENT_BALANCE_ADJUSTED,
     EVENT_CASH_OUT,
     EVENT_CHORE_COMPLETED,
+    EVENT_CHORE_APPROVED,
     EVENT_CHORE_PENDING,
     EVENT_CHORE_REJECTED,
     EVENT_REWARD_REDEEMED,
@@ -45,6 +46,8 @@ CHORE_MEMBER = vol.Schema(
 CARD_EVENTS = {
     EVENT_CHORE_PENDING: ("member", "chore"),
     EVENT_CHORE_COMPLETED: ("member", "chore", "points", "dollars"),
+    EVENT_CHORE_APPROVED: ("member", "chore"),
+    EVENT_CHORE_REJECTED: ("member", "chore"),
     EVENT_ALL_DONE: ("member", "total_points", "total_dollars"),
     EVENT_STREAK_BONUS: ("member", "days", "points"),
     EVENT_REWARD_REDEEMED: ("member", "reward", "points", "points_remaining"),

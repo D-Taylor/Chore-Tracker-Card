@@ -11,6 +11,7 @@ SIGNAL_DATA_UPDATED = f"{DOMAIN}_data_updated"
 # Bus events, kept aligned with the ones the original card fired so the same
 # style of automation keeps working (with the new prefix).
 EVENT_CHORE_COMPLETED = f"{DOMAIN}_chore_completed"
+EVENT_CHORE_APPROVED = f"{DOMAIN}_chore_approved"
 EVENT_CHORE_PENDING = f"{DOMAIN}_chore_pending"
 EVENT_CHORE_REJECTED = f"{DOMAIN}_chore_rejected"
 EVENT_ALL_DONE = f"{DOMAIN}_all_done"
