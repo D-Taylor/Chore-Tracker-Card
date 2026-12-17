@@ -2111,8 +2111,9 @@ class ChoreTrackerCard extends LitElement {
     if (!state || !state.pending) return;
     state.pending = false;
 
+    const member = (this._data.members || []).find(m => m.id === memberId);
     this._fireHAEvent("chore_tracker_chore_rejected", {
-      member: member.name,
+      member: member?.name,
       chore: chore.title
     });
 

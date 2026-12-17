@@ -4563,9 +4563,9 @@ var ChoreTrackerCard = class extends i4 {
   // Walk back from today counting consecutive good days. A day where nothing
   // was scheduled keeps the chain alive (nothing was asked, nothing failed),
   // and today never breaks a streak because the day isn't over yet.
-  _streakRun(member2) {
-    const perfect = new Set(member2.perfectDays || []);
-    const main = this._getMemberChoresAll(member2.id).filter((c4) => !c4._poolRef);
+  _streakRun(member) {
+    const perfect = new Set(member.perfectDays || []);
+    const main = this._getMemberChoresAll(member.id).filter((c4) => !c4._poolRef);
     if (!main.length) return { length: 0, start: null };
     let length = 0;
     let start = null;
@@ -4585,8 +4585,8 @@ var ChoreTrackerCard = class extends i4 {
     }
     return { length, start };
   }
-  _streakInfo(member2) {
-    const run = this._streakRun(member2);
+  _streakInfo(member) {
+    const run = this._streakRun(member);
     return { length: run.length, toGo: STREAK_DAYS - run.length % STREAK_DAYS };
   }
   // Called whenever a member's completions change. Records today as a perfect
@@ -4594,18 +4594,18 @@ var ChoreTrackerCard = class extends i4 {
   // consecutive perfect days.
   _updateStreak(memberId) {
     if (this._simple) return;
-    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member2) return;
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!member) return;
     const today = todayStr();
-    if (!Array.isArray(member2.perfectDays)) member2.perfectDays = [];
+    if (!Array.isArray(member.perfectDays)) member.perfectDays = [];
     if (this._allMainChoresDone(memberId)) {
-      if (!member2.perfectDays.includes(today)) member2.perfectDays.push(today);
+      if (!member.perfectDays.includes(today)) member.perfectDays.push(today);
     } else {
-      member2.perfectDays = member2.perfectDays.filter((d3) => d3 !== today);
+      member.perfectDays = member.perfectDays.filter((d3) => d3 !== today);
     }
-    member2.perfectDays = [...new Set(member2.perfectDays)].sort().slice(-120);
-    const run = this._streakRun(member2);
-    const streak = member2.streak || { start: null, awarded: 0 };
+    member.perfectDays = [...new Set(member.perfectDays)].sort().slice(-120);
+    const run = this._streakRun(member);
+    const streak = member.streak || { start: null, awarded: 0 };
     if (streak.start !== run.start) {
       streak.start = run.start;
       streak.awarded = 0;
@@ -4613,17 +4613,17 @@ var ChoreTrackerCard = class extends i4 {
     const due = Math.floor(run.length / STREAK_DAYS);
     if (due > streak.awarded) {
       const bonus = (due - streak.awarded) * STREAK_BONUS_POINTS;
-      member2.points = num(member2.points) + bonus;
+      member.points = num(member.points) + bonus;
       streak.awarded = due;
       this._fireHAEvent("chore_tracker_streak_bonus", {
-        member: member2.name,
+        member: member.name,
         days: run.length,
         points: bonus
       });
     } else if (due < streak.awarded) {
       streak.awarded = due;
     }
-    member2.streak = streak;
+    member.streak = streak;
   }
   _getPoolChores() {
     return (this._data.pool || []).filter((c4) => !c4.claimedBy && !this._doneThisWeek(c4));
@@ -4849,12 +4849,12 @@ var ChoreTrackerCard = class extends i4 {
     }
   }
   _redeemReward(memberId, rewardId) {
-    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
     const reward = (this._data.rewards || []).find((r4) => r4.id === rewardId);
-    if (!member2 || !reward) return;
+    if (!member || !reward) return;
     const cost = num(reward.cost);
-    if (num(member2.points) < cost) return;
-    member2.points = num(member2.points) - cost;
+    if (num(member.points) < cost) return;
+    member.points = num(member.points) - cost;
     this._logHistory({
       memberId,
       type: "reward",
@@ -4863,20 +4863,20 @@ var ChoreTrackerCard = class extends i4 {
       points: cost
     });
     this._fireHAEvent("chore_tracker_reward_redeemed", {
-      member: member2.name,
+      member: member.name,
       reward: reward.label,
       points: cost,
-      points_remaining: num(member2.points)
+      points_remaining: num(member.points)
     });
     this._saveData();
     this._setState({ walletView: "menu" });
   }
   _cashOut(memberId) {
-    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member2) return;
-    const amount = round2(member2.dollars);
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!member) return;
+    const amount = round2(member.dollars);
     if (amount <= 0) return;
-    member2.dollars = 0;
+    member.dollars = 0;
     this._logHistory({
       memberId,
       type: "cash",
@@ -4884,7 +4884,7 @@ var ChoreTrackerCard = class extends i4 {
       emoji: "\u{1F4B5}",
       dollars: amount
     });
-    this._fireHAEvent("chore_tracker_cash_out", { member: member2.name, amount });
+    this._fireHAEvent("chore_tracker_cash_out", { member: member.name, amount });
     this._saveData();
     this._setState({ walletView: "menu" });
   }
@@ -5097,10 +5097,10 @@ var ChoreTrackerCard = class extends i4 {
       const st = (chore.memberStates || {})[memberId];
       if (!st) return;
       if (st.completed) {
-        const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
-        if (member2) {
-          member2.points = Math.max(0, num(member2.points) - num(chore.points));
-          member2.dollars = Math.max(0, round2(num(member2.dollars) - num(chore.dollars)));
+        const member = (this._data.members || []).find((m2) => m2.id === memberId);
+        if (member) {
+          member.points = Math.max(0, num(member.points) - num(chore.points));
+          member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
         }
       }
       delete chore.memberStates[memberId];
@@ -5264,18 +5264,18 @@ var ChoreTrackerCard = class extends i4 {
         ${showPending ? b2`
           <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
           ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
-          ${pending.map(({ chore, member: member2 }) => b2`
+          ${pending.map(({ chore, member }) => b2`
             <div class="admin-item pending-item">
               <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${chore.title}</div>
-                <div class="admin-item-meta">${member2.avatar || ""} ${member2.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
+                <div class="admin-item-meta">${member.avatar || ""} ${member.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
               </div>
               <div class="admin-item-actions">
                 <button class="icon-btn approve" title=${this._t("approve")}
-                  @click=${() => this._approveChore(chore.id, member2.id)}>✔</button>
+                  @click=${() => this._approveChore(chore.id, member.id)}>✔</button>
                 <button class="icon-btn reject" title=${this._t("reject")}
-                  @click=${() => this._rejectChore(chore.id, member2.id)}>✖</button>
+                  @click=${() => this._rejectChore(chore.id, member.id)}>✖</button>
               </div>
             </div>
           `)}
@@ -5428,26 +5428,26 @@ var ChoreTrackerCard = class extends i4 {
     const editing = this._state.editingMember;
     if (editing !== null) {
       const isNew = editing === "new";
-      const member2 = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
+      const member = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
       return b2`
         <div class="edit-form">
           <div class="form-title">${isNew ? this._t("add_member") : this._t("edit_member")}</div>
           <label>${this._t("name")}</label>
-          <input class="form-input" id="em-name" .value=${member2.name || ""} placeholder=${this._t("name")} />
+          <input class="form-input" id="em-name" .value=${member.name || ""} placeholder=${this._t("name")} />
           <label>${this._t("avatar")}</label>
-          <input class="form-input" id="em-avatar" .value=${member2.avatar || ""} placeholder="e.g. 👦 or JD" />
+          <input class="form-input" id="em-avatar" .value=${member.avatar || ""} placeholder="e.g. 👦 or JD" />
           ${this._simple ? A : b2`
             <label>⭐ ${this._t("points")}</label>
             <input class="form-input" id="em-points" type="number" min="0" step="1"
-              .value=${String(Math.round(num(member2.points)))} />
+              .value=${String(Math.round(num(member.points)))} />
             <label>💵 ${this._t("balance_money")}</label>
             <input class="form-input" id="em-dollars" type="number" min="0" step="0.01"
-              .value=${num(member2.dollars).toFixed(2)} />
+              .value=${num(member.dollars).toFixed(2)} />
           `}
           ${!isNew && !this._simple ? b2`
             <label>🔥 ${this._t("streak_field")}</label>
             <input class="form-input" id="em-streak" type="number" min="0" step="1"
-              .value=${String(this._streakInfo(member2).length)} />
+              .value=${String(this._streakInfo(member).length)} />
             <span class="empty-inline">${this._t("adjust_hint")}</span>
             <span class="empty-inline">${this._t("streak_hint")}</span>
             ${this._dangerBtn(`reset-earn:${editing}`, this._t("reset_earnings"), () => this._resetMemberEarnings(editing))}
@@ -5583,13 +5583,13 @@ var ChoreTrackerCard = class extends i4 {
 
         <div class="section-label">${this._t("redemption_history")}</div>
         ${history2.length ? history2.map((h3) => {
-      const member2 = (this._data.members || []).find((m2) => m2.id === h3.memberId);
+      const member = (this._data.members || []).find((m2) => m2.id === h3.memberId);
       return b2`
             <div class="admin-item">
               <span class="chore-emoji">${h3.emoji || (h3.type === "cash" ? "\u{1F4B5}" : "\u{1F381}")}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${h3.label}</div>
-                <div class="admin-item-meta">${member2 ? member2.name : this._t("unknown")} · ${h3.date}</div>
+                <div class="admin-item-meta">${member ? member.name : this._t("unknown")} · ${h3.date}</div>
               </div>
               <span class="reward-cost">${this._historyAmount(h3)}</span>
             </div>
@@ -5626,9 +5626,9 @@ var ChoreTrackerCard = class extends i4 {
   // Deliberately does NOT pay any streak bonus: an admin typing a number
   // shouldn't silently mint points. Grant the missed bonus with the points
   // field alongside it if that's what you want.
-  _setMemberStreak(member2, target) {
-    const days = new Set(member2.perfectDays || []);
-    const scheduled = (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(member2.id) && !c4._poolRef && !((c4.memberStates || {})[member2.id] || {}).archived);
+  _setMemberStreak(member, target) {
+    const days = new Set(member.perfectDays || []);
+    const scheduled = (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(member.id) && !c4._poolRef && !((c4.memberStates || {})[member.id] || {}).archived);
     const keys = [];
     const today = /* @__PURE__ */ new Date();
     for (let offset = 0; offset < 180 && keys.length < target + 12; offset++) {
@@ -5637,15 +5637,15 @@ var ChoreTrackerCard = class extends i4 {
       if (scheduled.some((c4) => isChoreDueOn(c4, day.getDay()))) keys.push(dateKey(day));
     }
     keys.slice(0, target).forEach((key) => days.add(key));
-    member2.perfectDays = [...days].sort().slice(-120);
+    member.perfectDays = [...days].sort().slice(-120);
     for (let i5 = target; i5 < keys.length; i5++) {
-      if (this._streakRun(member2).length <= target) break;
-      const remaining = new Set(member2.perfectDays);
+      if (this._streakRun(member).length <= target) break;
+      const remaining = new Set(member.perfectDays);
       remaining.delete(keys[i5]);
-      member2.perfectDays = [...remaining].sort();
+      member.perfectDays = [...remaining].sort();
     }
-    const run = this._streakRun(member2);
-    member2.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
+    const run = this._streakRun(member);
+    member.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
   }
   // ─── DATA MUTATIONS ──────────────────────────────────────────────────────
   // An empty password means the admin console is open to anyone.
@@ -5668,7 +5668,7 @@ var ChoreTrackerCard = class extends i4 {
     if (!chore.memberStates) chore.memberStates = {};
     if (!chore.memberStates[memberId]) chore.memberStates[memberId] = {};
     const state = chore.memberStates[memberId];
-    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
     if (this._choreNeedsApproval(chore)) {
       if (state.completed) return;
       if (state.pending) {
@@ -5676,7 +5676,7 @@ var ChoreTrackerCard = class extends i4 {
       } else {
         state.pending = true;
         this._fireHAEvent("chore_tracker_chore_pending", {
-          member: member2 ? member2.name : "",
+          member: member ? member.name : "",
           chore: chore.title
         });
       }
@@ -5689,29 +5689,29 @@ var ChoreTrackerCard = class extends i4 {
     state.pending = false;
     if (state.completed) state.completedDate = todayStr();
     else delete state.completedDate;
-    if (member2) {
+    if (member) {
       const pts = num(chore.points);
       const dlr = num(chore.dollars);
       if (!wasCompleted) {
-        member2.points = num(member2.points) + pts;
-        member2.dollars = round2(num(member2.dollars) + dlr);
+        member.points = num(member.points) + pts;
+        member.dollars = round2(num(member.dollars) + dlr);
       } else {
-        member2.points = Math.max(0, num(member2.points) - pts);
-        member2.dollars = Math.max(0, round2(num(member2.dollars) - dlr));
+        member.points = Math.max(0, num(member.points) - pts);
+        member.dollars = Math.max(0, round2(num(member.dollars) - dlr));
       }
     }
-    if (member2 && !wasCompleted) {
+    if (member && !wasCompleted) {
       this._fireHAEvent("chore_tracker_chore_completed", {
-        member: member2.name,
+        member: member.name,
         chore: chore.title,
         points: num(chore.points),
         dollars: num(chore.dollars)
       });
       if (this._allChoresDone(memberId)) {
         this._fireHAEvent("chore_tracker_all_done", {
-          member: member2.name,
-          total_points: num(member2.points),
-          total_dollars: num(member2.dollars)
+          member: member.name,
+          total_points: num(member.points),
+          total_dollars: num(member.dollars)
         });
       }
     }
@@ -5725,8 +5725,8 @@ var ChoreTrackerCard = class extends i4 {
     (this._data.chores || []).forEach((chore) => {
       Object.entries(chore.memberStates || {}).forEach(([memberId, st]) => {
         if (st.pending && !st.completed && this._choreNeedsApproval(chore)) {
-          const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
-          if (member2) out.push({ chore, member: member2 });
+          const member = (this._data.members || []).find((m2) => m2.id === memberId);
+          if (member) out.push({ chore, member });
         }
       });
     });
@@ -5734,30 +5734,30 @@ var ChoreTrackerCard = class extends i4 {
   }
   _approveChore(choreId, memberId) {
     const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    const member2 = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!chore || !member2) return;
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
+    if (!chore || !member) return;
     const state = (chore.memberStates || {})[memberId];
     if (!state || !state.pending || state.completed) return;
     state.pending = false;
     state.completed = true;
     state.completedDate = todayStr();
-    member2.points = num(member2.points) + num(chore.points);
-    member2.dollars = round2(num(member2.dollars) + num(chore.dollars));
+    member.points = num(member.points) + num(chore.points);
+    member.dollars = round2(num(member.dollars) + num(chore.dollars));
     this._fireHAEvent("chore_tracker_chore_approved", {
-      member: member2.name,
+      member: member.name,
       chore: chore.title
     });
     this._fireHAEvent("chore_tracker_chore_completed", {
-      member: member2.name,
+      member: member.name,
       chore: chore.title,
       points: num(chore.points),
       dollars: num(chore.dollars)
     });
     if (this._allChoresDone(memberId)) {
       this._fireHAEvent("chore_tracker_all_done", {
-        member: member2.name,
-        total_points: num(member2.points),
-        total_dollars: num(member2.dollars)
+        member: member.name,
+        total_points: num(member.points),
+        total_dollars: num(member.dollars)
       });
     }
     this._updateStreak(memberId);
@@ -5770,8 +5770,9 @@ var ChoreTrackerCard = class extends i4 {
     const state = (chore.memberStates || {})[memberId];
     if (!state || !state.pending) return;
     state.pending = false;
+    const member = (this._data.members || []).find((m2) => m2.id === memberId);
     this._fireHAEvent("chore_tracker_chore_rejected", {
-      member: member.name,
+      member: member?.name,
       chore: chore.title
     });
     this._saveData();

@@ -232,6 +232,11 @@ class ChoreTrackerServices:
             logic.num(member.get("dollars")) + logic.num(chore.get("dollars"))
         )
 
+        self._fire(
+            EVENT_CHORE_APPROVED,
+            {"member": member.get("name") if member else "", "chore": chore.get("title")},
+        )
+
         self._after_completion(chore, member)
         self._update_streak(member["id"])
         self._commit()
