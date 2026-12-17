@@ -3894,7 +3894,7 @@ function makeLocalizer(lang) {
 }
 
 // src/chore-tracker-card.js
-var CARD_VERSION = "2.2.7";
+var CARD_VERSION = "2.2.8";
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
@@ -4911,7 +4911,6 @@ var ChoreTrackerCard = class extends i4 {
             <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
             <div class="chore-body">
               <span class="chore-title">${c4.title}</span>
-              ${c4.pending ? b2`<span class="chore-recur pending-label">⏳ ${this._t("waiting_approval")}</span>` : c4.recurrence && c4.recurrence !== "none" ? b2`<span class="chore-recur">${this._recurLabel(c4)}</span>` : A}
             </div>
             <div class="chore-rewards">
               ${!this._simple && c4.points ? b2`<span class="reward-badge points">⭐${c4.points}</span>` : A}
