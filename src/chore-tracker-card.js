@@ -46,14 +46,30 @@ function lsSet(key, value) {
   try { localStorage.setItem(key, value); } catch (_) { /* cache unavailable */ }
 }
 
-// Which weekdays a chore applies to. Daily/one-time chores are always due;
-// "weekdays" covers Mon–Fri; "weekly" is limited to the days picked for it
-// (an empty pick list means every day, so a half-configured chore isn't lost).
-function isChoreDueOn(chore, dow) {
-  if (chore.recurrence === 'weekdays') return dow >= 1 && dow <= 5;
-  if (chore.recurrence === 'weekly') {
+// Whether a chore is due on a given date. Daily/one-time chores are always due.
+function isChoreDueOn(chore, date) {
+  const dow = date.getDay();
+  const r = chore.recurrence;
+  if (r === 'weekdays') return dow >= 1 && dow <= 5;
+  if (r === 'weekly') {
     const days = chore.recurrenceDays || [];
     return days.length === 0 || days.includes(dow);
+  }
+  if (r === 'biweekly') {
+    const [y, m, d] = String(chore.recurrenceStart || '').split('-').map(Number);
+    if (!y || !m || !d) return false;
+    // UTC math so daylight saving doesn't shift the day count
+    const diff = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+      - Date.UTC(y, m - 1, d)) / 86400000);
+    return diff >= 0 && diff % 14 === 0;
+  }
+  if (r === 'monthly') {
+    const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    const week = chore.monthlyWeek || 0;   // 0 = specific date, 1-4, 5 = last
+    const day = chore.monthlyDay ?? 1;     // date number, or weekday 0-6
+    if (week === 0) return date.getDate() === Math.min(day, last);
+    if (dow !== day) return false;
+    return week === 5 ? date.getDate() + 7 > last : Math.ceil(date.getDate() / 7) === week;
   }
   return true;
 }
@@ -175,6 +191,12 @@ class ChoreTrackerCard extends LitElement {
       return;
     }
     this._followIntegration();
+
+    if (this._data && this._resetDay !== todayStr()) {
+      this._resetDay = todayStr();
+      this._checkRecurrenceResets();
+      this.requestUpdate();
+    }
   }
 
   // ─── INTEGRATION MODE ───────────────────────────────────────────────────
@@ -251,6 +273,14 @@ class ChoreTrackerCard extends LitElement {
       const days = t('days');
       return `🔁 ${(c.recurrenceDays || []).map(d => days[d]).join(', ') || t('weekly')}`;
     }
+
+    if (c.recurrence === 'biweekly') return `🔁 ${t('recur_biweekly')}`;
+    if (c.recurrence === 'monthly') {
+      return c.monthlyWeek
+        ? `🔁 ${t('week_' + c.monthlyWeek)} ${t('days')[c.monthlyDay]}`
+        : `🔁 ${t('recur_monthly')}: ${c.monthlyDay}`;
+    }
+
     return '';
   }
 
@@ -720,17 +750,7 @@ class ChoreTrackerCard extends LitElement {
         const lastReset = state.lastResetDate || '';
         if (lastReset === today) return; // already handled today
 
-        let shouldReset = false;
-        if (chore.recurrence === 'daily') {
-          shouldReset = true;
-        } else if (chore.recurrence === 'weekdays' && isWeekday()) {
-          shouldReset = true;
-        } else if (chore.recurrence === 'weekly' &&
-          (chore.recurrenceDays || []).includes(new Date().getDay())) {
-          shouldReset = true;
-        }
-
-        if (shouldReset) {
+        if (isChoreDueOn(chore, new Date())) {
           // Recurrence reset unchecks the chore but the member KEEPS the
           // points/dollars they earned — earnings are only removed when a
           // chore is manually unchecked or an admin resets it.
@@ -752,10 +772,9 @@ class ChoreTrackerCard extends LitElement {
   // Chores a member should actually see today — a chore set for Tue/Wed
   // doesn't appear on Monday.
   _getMemberChores(memberId) {
-    const dow = new Date().getDay();
     return (this._data.chores || [])
       .filter(c => (c.assignedTo || []).includes(memberId))
-      .filter(c => isChoreDueOn(c, dow))
+      .filter(c => isChoreDueOn(c, new Date()))
       .filter(c => !((c.memberStates || {})[memberId] || {}).archived)
       .map(c => {
         const ms = ((c.memberStates || {})[memberId] || {});
@@ -801,7 +820,7 @@ class ChoreTrackerCard extends LitElement {
       const day = new Date(today);
       day.setDate(today.getDate() - i);
       const key = dateKey(day);
-      const scheduled = main.some(c => isChoreDueOn(c, day.getDay()));
+      const scheduled = main.some(c => isChoreDueOn(c, day));
 
       if (!scheduled || perfect.has(key)) {
         length++;
@@ -1489,6 +1508,17 @@ class ChoreTrackerCard extends LitElement {
       const chore = isNew ? { title: '', emoji: '', points: 0, dollars: 0, assignedTo: [], recurrence: 'none' }
         : chores.find(c => c.id === editing) || {};
       const recurrence = this._editRecurrence ?? (chore.recurrence || 'none');
+      const monthlyWeek = this._editMonthlyWeek ?? (chore.monthlyWeek || 0);
+      const oldStart = chore.recurrenceStart ? new Date(`${chore.recurrenceStart}T00:00`) : null;
+      const biweekDay = this._editBiweekDay ?? (oldStart ? oldStart.getDay() : 6);
+      const nextDay = new Date();
+      nextDay.setHours(0, 0, 0, 0);
+      nextDay.setDate(nextDay.getDate() + ((biweekDay - nextDay.getDay() + 7) % 7));
+      const startChoices = [0, 7].map(offset => {
+        const d = new Date(nextDay);
+        d.setDate(d.getDate() + offset);
+        return d;
+      });
       return html`
         <div class="edit-form">
           <div class="form-title">${isNew ? this._t('add_chore') : this._t('edit_chore')}</div>
@@ -1502,12 +1532,14 @@ class ChoreTrackerCard extends LitElement {
             <label>${this._t('dollar_value')}</label>
             <input class="form-input" id="ec-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
           `}          <label>${this._t('recurrence')}</label>
-          <select class="form-input" id="ec-recurrence" .value=${recurrence}
+            <select class="form-input" id="ec-recurrence" .value=${recurrence}
             @change=${e => { this._editRecurrence = e.target.value; this.requestUpdate(); }}>
             <option value="none">${this._t('recur_none')}</option>
             <option value="daily">🔁 ${this._t('recur_daily')}</option>
             <option value="weekdays">🔁 ${this._t('recur_weekdays')}</option>
             <option value="weekly">🔁 ${this._t('recur_weekly')}</option>
+            <option value="biweekly">🔁 ${this._t('recur_biweekly')}</option>
+            <option value="monthly">🔁 ${this._t('recur_monthly')}</option>
           </select>
           ${recurrence === 'weekly' ? html`
             <div class="assign-list">
@@ -1517,6 +1549,45 @@ class ChoreTrackerCard extends LitElement {
                   ${day}
                 </label>
               `)}
+            </div>
+          ` : nothing}
+          ${recurrence === 'biweekly' ? html`
+            <label>${this._t('biweek_on')}</label>
+            <select class="form-input" id="ec-bday"
+              @change=${e => { this._editBiweekDay = Number(e.target.value); this.requestUpdate(); }}>
+              ${this._t('days').map((name, i) => html`
+                <option value=${i} ?selected=${i === biweekDay}>${name}</option>
+              `)}
+            </select>
+            <label>${this._t('first_due')}</label>
+            <select class="form-input" id="ec-start">
+              ${startChoices.map(d => html`
+                <option value=${dateKey(d)}
+                  ?selected=${!!oldStart && Math.round((d - oldStart) / 86400000) % 14 === 0}>
+                  ${d.toLocaleDateString(this._tLang, { weekday: 'short', month: 'short', day: 'numeric' })}
+                </option>
+              `)}
+            </select>
+          ` : nothing}
+          ${recurrence === 'monthly' ? html`
+            <label>${this._t('monthly_on')}</label>
+            <div style="display:flex; gap:8px">
+              <select class="form-input" id="ec-mweek"
+                @change=${e => { this._editMonthlyWeek = Number(e.target.value); this.requestUpdate(); }}>
+                ${[0, 1, 2, 3, 4, 5].map(w => html`
+                  <option value=${w} ?selected=${w === monthlyWeek}>${this._t('week_' + w)}</option>
+                `)}
+              </select>
+              ${monthlyWeek === 0 ? html`
+                <input class="form-input" id="ec-mdate" type="number" min="1" max="31"
+                  .value=${String(chore.monthlyWeek ? 1 : (chore.monthlyDay || 1))} />
+              ` : html`
+                <select class="form-input" id="ec-mweekday">
+                  ${this._t('days').map((name, i) => html`
+                    <option value=${i} ?selected=${i === (chore.monthlyWeek ? chore.monthlyDay : 6)}>${name}</option>
+                  `)}
+                </select>
+              `}
             </div>
           ` : nothing}
           <label class="assign-item">
@@ -1530,7 +1601,7 @@ class ChoreTrackerCard extends LitElement {
             ${members.length ? members.map(m => html`
               <label class="assign-item">
                 <input type="checkbox" id="assign-${m.id}" .checked=${(chore.assignedTo || []).includes(m.id)} />
-                ${m.avatar || m.name[0].toUpperCase()} ${m.name}
+                ${m.name}
               </label>
             `) : html`<span class="empty-inline">${this._t('add_members_first')}</span>`}
           </div>
@@ -1702,12 +1773,16 @@ class ChoreTrackerCard extends LitElement {
 
   _startEditChore(id) {
     this._editRecurrence = null;
+    this._editMonthlyWeek = null;
     this._setState({ editingChore: id });
+    this._editBiweekDay = null;
   }
 
   _cancelEdit() {
     this._editRecurrence = null;
+    this._editMonthlyWeek = null;
     this._setState({ editingChore: null, editingMember: null });
+    this._editBiweekDay = null;
   }
 
   _renderAdminMembers() {
@@ -1929,7 +2004,7 @@ class ChoreTrackerCard extends LitElement {
     for (let offset = 0; offset < 180 && keys.length < target + 12; offset++) {
       const day = new Date(today);
       day.setDate(today.getDate() - offset);
-      if (scheduled.some(c => isChoreDueOn(c, day.getDay()))) keys.push(dateKey(day));
+      if (scheduled.some(c => isChoreDueOn(c, day))) keys.push(dateKey(day));
     }
 
     keys.slice(0, target).forEach(key => days.add(key));
@@ -2137,6 +2212,19 @@ class ChoreTrackerCard extends LitElement {
     for (let i = 0; i < 7; i++) {
       if (this._getInput(`ec-day-${i}`)?.checked) recurrenceDays.push(i);
     }
+    let recurrenceStart = '';
+    if (recurrence === 'biweekly') {
+      const picked = this._getInput('ec-start')?.value || todayStr();
+      const old = existingChore?.recurrenceStart;
+      // Keep the original date if the schedule didn't change, so streak history holds
+      const samePattern = old && old <= picked &&
+        Math.round((new Date(`${picked}T00:00`) - new Date(`${old}T00:00`)) / 86400000) % 14 === 0;
+      recurrenceStart = samePattern ? old : picked;
+    }
+    const monthlyWeek = Number(this._getInput('ec-mweek')?.value || 0);
+    const monthlyDay = monthlyWeek
+      ? Number(this._getInput('ec-mweekday')?.value ?? 6)
+      : Math.min(31, Math.max(1, Math.round(num(this._getInput('ec-mdate')?.value)) || 1));
     // While the global setting is on the checkbox is locked; keep the chore's own value.
     const existing = editing === 'new' ? null : (this._data.chores || []).find(c => c.id === editing);
     const requireApproval = this._requireApproval
@@ -2147,14 +2235,18 @@ class ChoreTrackerCard extends LitElement {
       if (cb.checked) assignedTo.push(cb.id.replace('assign-', ''));
     });
 
+    const fields = {
+      title, emoji, points, dollars, recurrence, recurrenceDays,
+      recurrenceStart, monthlyWeek, monthlyDay, assignedTo, requireApproval
+    };
     if (editing === 'new') {
-      const chore = { id: this._uid(), title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo, requireApproval, memberStates: {} };
+      const chore = { id: this._uid(), ...fields, memberStates: {} };
       cacheChoreEmoji(chore);
       this._data.chores.push(chore);
     } else {
       const chore = (this._data.chores || []).find(c => c.id === editing);
       if (chore) {
-        Object.assign(chore, { title, emoji, points, dollars, recurrence, recurrenceDays, assignedTo, requireApproval });
+        Object.assign(chore, fields);
         cacheChoreEmoji(chore);
       }
     }

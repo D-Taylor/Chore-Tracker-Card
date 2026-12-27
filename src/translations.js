@@ -113,6 +113,17 @@ export const TRANSLATIONS = {
     approve: 'Approve',
     reject: 'Reject',
     days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    recur_biweekly: 'Every 2 weeks',
+    recur_monthly: 'Monthly',
+    first_due: 'Starting',
+    monthly_on: 'On the',
+    week_0: 'Day of Month',
+    week_1: 'First',
+    week_2: 'Second',
+    week_3: 'Third',
+    week_4: 'Fourth',
+    week_5: 'Last',
+    biweek_on: 'On',
   },
 
   es: {
