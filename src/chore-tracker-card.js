@@ -9,7 +9,7 @@ import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
 import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '2.2.11';
+const CARD_VERSION = '2.2.12';
 console.info(
   `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
@@ -425,12 +425,36 @@ class ChoreTrackerCard extends LitElement {
       data.settings = { ...(data.settings || {}), require_approval: !!this._config.require_approval };
       await this._hass.callService('chore_tracker', 'save_data', { data });
       this._setSyncError(null);
+      this._retries = 0;
     } catch (e) {
-      this._setSyncError('sync_failed');
       console.warn('ChoreTracker: integration save failed —', e?.message || e);
+      this._retries = (this._retries || 0) + 1;
+      if (this._retries === 1) this._failStamp = this._integrationEntity()?.last_updated;
+      if (this._retries <= 6) {
+        this._intSaveTimer = setTimeout(() => this._retrySave(), this._retries * 5000);
+      } else {
+        this._retries = 0;
+        this._setSyncError('sync_failed');
+      }
     } finally {
       this._intSaving = false;
     }
+  }
+
+  // If the server's data changed while we were waiting, take it instead of
+  // overwriting it (e.g. an approval made from your phone).
+  _retrySave() {
+    const entity = this._integrationEntity();
+    if (entity && entity.last_updated !== this._failStamp) {
+      this._intSaveTimer = null;
+      this._retries = 0;
+      this._lastEntity = entity;
+      this._data = this._dataFromEntity(entity);
+      this._setSyncError(null);
+      this._checkRecurrenceResets();
+      return;
+    }
+    this._flushIntegrationSave();
   }
 
   _applyDeepLink() {
