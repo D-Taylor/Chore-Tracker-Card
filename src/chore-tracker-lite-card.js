@@ -3,21 +3,17 @@
 import { LitElement, html, css, nothing } from 'lit';
 import emojiData from '@emoji-mart/data';
 import { Picker } from 'emoji-mart';
-import emojiPickerDe from '@emoji-mart/data/i18n/de.json';
-import emojiPickerEs from '@emoji-mart/data/i18n/es.json';
-import emojiPickerFr from '@emoji-mart/data/i18n/fr.json';
-import emojiPickerNl from '@emoji-mart/data/i18n/nl.json';
 import { cacheChoreEmoji, cacheChoreEmojis } from './chore-emojis.js';
-import { makeLocalizer } from './translations.js';
 
-const CARD_VERSION = '3.0.0';
+const CARD_VERSION = '1.0.0';
 console.info(
   `%c CHORE-TRACKER-LITE %c v${CARD_VERSION} `,
   'color: white; background: #003366; font-weight: 700;',
   'color: #003366; background: #4FC3F7; font-weight: 700;'
 );
 
-const EMOJI_PICKER_I18N = { de: emojiPickerDe, es: emojiPickerEs, fr: emojiPickerFr, nl: emojiPickerNl };
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHLY_WEEKS = ['Day of Month', 'First', 'Second', 'Third', 'Fourth', 'Last'];
 
 // The only data source. Its attributes carry the whole dataset; services are
 // the only way to change it. No dashboard-config or localStorage writes.
@@ -169,29 +165,17 @@ class ChoreTrackerLiteCard extends LitElement {
     return data;
   }
 
-  // Translator for the configured/user language, cached until it changes.
-  get _t() {
-    const lang = this._config?.language || this._hass?.locale?.language || this._hass?.language || 'en';
-    if (lang !== this._tLang) {
-      this._tLang = lang;
-      this._localize = makeLocalizer(lang);
-    }
-    return this._localize;
-  }
-
   _recurLabel(c) {
-    const t = this._t;
-    if (c.recurrence === 'daily') return `🔁 ${t('daily')}`;
-    if (c.recurrence === 'weekdays') return `🔁 ${t('weekdays')}`;
+    if (c.recurrence === 'daily') return '🔁 Daily';
+    if (c.recurrence === 'weekdays') return '🔁 Weekdays';
     if (c.recurrence === 'weekly') {
-      const days = t('days');
-      return `🔁 ${(c.recurrenceDays || []).map(d => days[d]).join(', ') || t('weekly')}`;
+      return `🔁 ${(c.recurrenceDays || []).map(d => DAYS[d]).join(', ') || 'Weekly'}`;
     }
-    if (c.recurrence === 'biweekly') return `🔁 ${t('recur_biweekly')}`;
+    if (c.recurrence === 'biweekly') return '🔁 Every 2 weeks';
     if (c.recurrence === 'monthly') {
       return c.monthlyWeek
-        ? `🔁 ${t('week_' + c.monthlyWeek)} ${t('days')[c.monthlyDay]}`
-        : `🔁 ${t('recur_monthly')}: ${c.monthlyDay}`;
+        ? `🔁 ${MONTHLY_WEEKS[c.monthlyWeek]} ${DAYS[c.monthlyDay]}`
+        : `🔁 Monthly: ${c.monthlyDay}`;
     }
     return '';
   }
@@ -201,8 +185,8 @@ class ChoreTrackerLiteCard extends LitElement {
     this.requestUpdate();
   }
 
-  _showToast(key) {
-    this._toast = this._t(key);
+  _showToast(message) {
+    this._toast = message;
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => { this._toast = ''; this.requestUpdate(); }, 4000);
     this.requestUpdate();
@@ -213,7 +197,7 @@ class ChoreTrackerLiteCard extends LitElement {
       await this.hass.callService('chore_tracker_lite', service, data);
       return true;
     } catch (err) {
-      this._showToast('action_failed');
+      this._showToast('Something went wrong — please try again.');
       return false;
     }
   }
@@ -236,7 +220,7 @@ class ChoreTrackerLiteCard extends LitElement {
       return html`
         <ha-card>
           <div class="header"><span class="header-title">${this._config.title || 'Chore Tracker Lite'}</span></div>
-          <div class="empty">${this._t('waiting_for_integration')}</div>
+          <div class="empty">Waiting for the Chore Tracker Lite integration…</div>
         </ha-card>
       `;
     }
@@ -261,17 +245,17 @@ class ChoreTrackerLiteCard extends LitElement {
     return html`
       <div class="header">
         <span class="header-title">${this._config.title || 'Chore Tracker Lite'}</span>
-        <button class="icon-btn" title=${this._t('admin_console')}
+        <button class="icon-btn" title="Admin Console"
           @click=${() => this._setState({ view: 'admin', editingChore: null, editingMember: null })}>⚙️</button>
       </div>
       <div class="tab-bar ${wide ? 'wide' : ''}">
         ${members.map(m => {
-          const chores = this._memberChoresToday(m.id);
-          const done = chores.filter(c => c.memberStates?.[m.id]?.completed && !c.memberStates?.[m.id]?.pending).length;
-          const total = chores.length;
-          const allDone = total > 0 && done === total;
-          const pct = total ? Math.round((done / total) * 100) : 0;
-          return html`
+      const chores = this._memberChoresToday(m.id);
+      const done = chores.filter(c => c.memberStates?.[m.id]?.completed && !c.memberStates?.[m.id]?.pending).length;
+      const total = chores.length;
+      const allDone = total > 0 && done === total;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return html`
             <button class="member-tab ${activeTab === m.id ? 'active' : ''}"
               @click=${() => this._setState({ activeTab: m.id })}>
               <span class="tab-avatar ${allDone ? 'done' : ''}">${m.avatar || m.name[0].toUpperCase()}</span>
@@ -289,7 +273,7 @@ class ChoreTrackerLiteCard extends LitElement {
               `}
             </button>
           `;
-        })}
+    })}
       </div>
       <div class="tab-content">
         ${this._renderMemberPanel(activeTab)}
@@ -299,27 +283,27 @@ class ChoreTrackerLiteCard extends LitElement {
 
   _renderMemberPanel(memberId) {
     const m = (this._data.members || []).find(x => x.id === memberId);
-    if (!m) return html`<div class="empty">${this._t('member_not_found')}</div>`;
+    if (!m) return html`<div class="empty">Member not found.</div>`;
 
     const chores = this._memberChoresToday(m.id);
 
     return html`
       <div class="chores-list">
         ${chores.length ? chores.map(c => {
-          const pending = !!c.memberStates?.[m.id]?.pending;
-          const completed = !!c.memberStates?.[m.id]?.completed && !pending;
-          return html`
+      const pending = !!c.memberStates?.[m.id]?.pending;
+      const completed = !!c.memberStates?.[m.id]?.completed && !pending;
+      return html`
           <div class="chore-item ${pending ? 'pending' : completed ? 'completed' : ''}">
             <button class="chore-check ${pending ? 'pending' : completed ? 'checked' : ''}"
-              aria-label=${pending ? this._t('cancel_pending') : completed ? this._t('mark_incomplete') : this._t('mark_complete')}
+              aria-label=${pending ? "Cancel approval request" : completed ? "Mark incomplete" : "Mark complete"}
               @click=${() => this._toggleChore(c.id, m.id)}>${pending ? '⏳' : completed ? '✔' : ''}</button>
             <span class="chore-emoji">${c.emoji || c.autoEmoji}</span>
             <div class="chore-body"><span class="chore-title">${c.title}</span></div>
           </div>
         `;
-        }) : html`<div class="empty">${this._memberChoresAll(m.id).length
-          ? this._t('nothing_due_today')
-          : this._t('no_chores_assigned')}</div>`}
+    }) : html`<div class="empty">${this._memberChoresAll(m.id).length
+      ? "🎉 Nothing due today!"
+      : "No chores assigned yet!"}</div>`}
       </div>
     `;
   }
@@ -431,15 +415,15 @@ class ChoreTrackerLiteCard extends LitElement {
     const tab = this._uiState.adminTab;
     return html`
       <div class="header">
-        <span class="header-title">${this._t('admin_console')}</span>
-        <button class="icon-btn" title=${password === '' ? this._t('close') : 'Lock'}
+        <span class="header-title">Admin Console</span>
+        <button class="icon-btn" title=${password === '' ? "Close" : 'Lock'}
           @click=${() => this._setState({ view: 'main', adminUnlocked: false, resettingChore: null })}>${password === '' ? '✕' : '🔒'}</button>
       </div>
       <div class="tab-bar admin-tabs">
         ${['chores', 'members'].map(t => html`
           <button class="member-tab ${tab === t ? 'active' : ''}"
             @click=${() => this._setState({ adminTab: t, editingChore: null, editingMember: null, resettingChore: null })}>
-            ${t === 'chores' ? this._t('chores') : this._t('members')}
+            ${t === 'chores' ? "Chores" : "Members"}
           </button>
         `)}
       </div>
@@ -458,14 +442,16 @@ class ChoreTrackerLiteCard extends LitElement {
       .filter(m => m && (chore.memberStates?.[m.id]?.completed || chore.memberStates?.[m.id]?.pending));
     const selected = (this._uiState.resetSelected || []).filter(id => resettable.some(m => m.id === id));
     const close = () => this._setState({ resettingChore: null, resetSelected: [] });
-    const toggle = id => this._setState({ resetSelected: selected.includes(id)
-      ? selected.filter(value => value !== id) : [...selected, id] });
+    const toggle = id => this._setState({
+      resetSelected: selected.includes(id)
+        ? selected.filter(value => value !== id) : [...selected, id]
+    });
 
     return html`
       <div class="modal-overlay" @click=${close}>
         <div class="modal" @click=${e => e.stopPropagation()}>
-          <div class="modal-title">🔄 ${this._t('reset_completion')}: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
-          <div class="modal-subtitle">${resettable.length ? this._t('who_reset') : this._t('reset_nothing')}</div>
+          <div class="modal-title">🔄 Reset completion: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
+          <div class="modal-subtitle">${resettable.length ? "Select who to reset for this chore:" : "No one has completed or requested this chore, so there is nothing to reset."}</div>
           <div class="modal-members">
             ${resettable.map(m => html`
               <label class="modal-member-btn reset-row ${selected.includes(m.id) ? 'selected' : ''}">
@@ -477,8 +463,8 @@ class ChoreTrackerLiteCard extends LitElement {
           </div>
           <div class="form-actions">
             <button class="danger-btn" ?disabled=${!selected.length}
-              @click=${() => this._resetChoreForMembers(chore.id, selected)}>${this._t('reset_selected', { n: selected.length })}</button>
-            <button class="secondary-btn" @click=${close}>${this._t('close')}</button>
+              @click=${() => this._resetChoreForMembers(chore.id, selected)}>Reset selected (${selected.length})</button>
+            <button class="secondary-btn" @click=${close}>Close</button>
           </div>
         </div>
       </div>
@@ -488,16 +474,16 @@ class ChoreTrackerLiteCard extends LitElement {
   _renderAdminLogin() {
     return html`
       <div class="header">
-        <button class="back-btn" @click=${() => this._setState({ view: 'main' })}>← ${this._t('back')}</button>
-        <span class="header-title">${this._t('admin_console')}</span>
+        <button class="back-btn" @click=${() => this._setState({ view: 'main' })}>← Back</button>
+        <span class="header-title">Admin Console</span>
       </div>
       <div class="admin-login">
         <div class="login-icon">🔐</div>
-        <div class="login-title">${this._t('enter_admin_password')}</div>
-        <input class="admin-input" id="admin-password" type="password" placeholder=${this._t('password')}
+        <div class="login-title">Enter Admin Password</div>
+        <input class="admin-input" id="admin-password" type="password" placeholder="Password"
           @keydown=${e => { if (e.key === 'Enter') this._adminLogin(); }} />
         <div class="login-error">${this._loginError}</div>
-        <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t('unlock')}</button>
+        <button class="primary-btn" @click=${() => this._adminLogin()}>Unlock</button>
       </div>
     `;
   }
@@ -508,7 +494,7 @@ class ChoreTrackerLiteCard extends LitElement {
       this._loginError = '';
       this._setState({ adminUnlocked: true });
     } else {
-      this._loginError = this._t('incorrect_password');
+      this._loginError = "Incorrect password.";
       this.requestUpdate();
     }
   }
@@ -535,7 +521,7 @@ class ChoreTrackerLiteCard extends LitElement {
     const armed = this._uiState.confirmKey === key;
     return html`
       <button class="danger-btn ${armed ? 'armed' : ''}" @click=${() => this._confirmThen(key, fn)}>
-        ${armed ? this._t('confirm') : label}
+        ${armed ? "Confirm?" : label}
       </button>
     `;
   }
@@ -550,7 +536,7 @@ class ChoreTrackerLiteCard extends LitElement {
         <div class="emoji-input-row">
           <input class="form-input" id=${id} .value=${value || ''} />
           <button type="button" class="secondary-btn" aria-expanded="false"
-            @click=${e => this._toggleEmojiPicker(e, id)}>${this._t('pick_emoji')}</button>
+            @click=${e => this._toggleEmojiPicker(e, id)}>Pick emoji</button>
         </div>
         <div class="emoji-picker" hidden></div>
       </div>
@@ -562,10 +548,9 @@ class ChoreTrackerLiteCard extends LitElement {
     const container = button.closest('.emoji-field').querySelector('.emoji-picker');
     container.hidden = !container.hidden;
     if (!container.hidden && !container.firstChild) {
-      const language = String(this._tLang || 'en').toLowerCase().split('-')[0];
       container.appendChild(new Picker({
         data: emojiData,
-        i18n: EMOJI_PICKER_I18N[language],
+        locale: 'en',
         dynamicWidth: true,
         previewPosition: 'none',
         onEmojiSelect: emoji => {
@@ -668,23 +653,23 @@ class ChoreTrackerLiteCard extends LitElement {
 
       return html`
         <div class="edit-form" @input=${this._updateChoreDraft} @change=${this._updateChoreDraft}>
-          <div class="form-title">${isNew ? this._t('add_chore') : this._t('edit_chore')}</div>
-          <label>${this._t('title')}</label>
-          <input class="form-input" id="ec-title" .value=${draft.title} placeholder=${this._t('chore_name')} />
-          <label for="ec-emoji">${this._t('emoji_override')}</label>
+          <div class="form-title">${isNew ? "Add Chore" : "Edit Chore"}</div>
+          <label>Title</label>
+          <input class="form-input" id="ec-title" .value=${draft.title} placeholder="Chore name" />
+          <label for="ec-emoji">Emoji (optional override)</label>
           ${this._emojiInput('ec-emoji', draft.emoji)}
-          <label>${this._t('recurrence')}</label>
+          <label>Recurrence</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}>
-            <option value="none">${this._t('recur_none')}</option>
-            <option value="daily">🔁 ${this._t('recur_daily')}</option>
-            <option value="weekdays">🔁 ${this._t('recur_weekdays')}</option>
-            <option value="weekly">🔁 ${this._t('recur_weekly')}</option>
-            <option value="biweekly">🔁 ${this._t('recur_biweekly')}</option>
-            <option value="monthly">🔁 ${this._t('recur_monthly')}</option>
+            <option value="none">One-time / No reset</option>
+            <option value="daily">🔁 Daily (resets every day)</option>
+            <option value="weekdays">🔁 Weekdays (Mon–Fri)</option>
+            <option value="weekly">🔁 Only on chosen days</option>
+            <option value="biweekly">🔁 Every 2 weeks</option>
+            <option value="monthly">🔁 Monthly</option>
           </select>
           ${recurrence === 'weekly' ? html`
             <div class="assign-list">
-              ${this._t('days').map((day, i) => html`
+              ${DAYS.map((day, i) => html`
                 <label class="assign-item">
                   <input type="checkbox" id="ec-day-${i}" .checked=${draft.recurrenceDays.includes(i)} />
                   ${day}
@@ -693,34 +678,34 @@ class ChoreTrackerLiteCard extends LitElement {
             </div>
           ` : nothing}
           ${recurrence === 'biweekly' ? html`
-            <label>${this._t('biweek_on')}</label>
+            <label>On</label>
             <select class="form-input" id="ec-bday">
-              ${this._t('days').map((name, i) => html`
+              ${DAYS.map((name, i) => html`
                 <option value=${i} ?selected=${i === draft.biweekDay}>${name}</option>
               `)}
             </select>
-            <label>${this._t('first_due')}</label>
+            <label>Starting</label>
             <select class="form-input" id="ec-start">
               ${startChoices.map(date => html`
                 <option value=${date} ?selected=${date === draft.start}>
-                  ${utcDate(date).toLocaleDateString(this._tLang, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+                  ${utcDate(date).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}
                 </option>
               `)}
             </select>
           ` : nothing}
           ${recurrence === 'monthly' ? html`
-            <label>${this._t('monthly_on')}</label>
+            <label>On the</label>
             <div style="display:flex; gap:8px">
               <select class="form-input" id="ec-mweek">
                 ${[0, 1, 2, 3, 4, 5].map(week => html`
-                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${this._t('week_' + week)}</option>
+                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${MONTHLY_WEEKS[week]}</option>
                 `)}
               </select>
               ${draft.monthlyWeek === 0 ? html`
                 <input class="form-input" id="ec-mdate" type="number" min="1" max="31" .value=${String(draft.monthlyDate)} />
               ` : html`
                 <select class="form-input" id="ec-mweekday">
-                  ${this._t('days').map((name, i) => html`
+                  ${DAYS.map((name, i) => html`
                     <option value=${i} ?selected=${i === draft.monthlyWeekday}>${name}</option>
                   `)}
                 </select>
@@ -729,22 +714,22 @@ class ChoreTrackerLiteCard extends LitElement {
           ` : nothing}
           <label class="assign-item">
             <input type="checkbox" id="ec-require-approval" .checked=${draft.requireApproval} ?disabled=${globalApproval} />
-            ${this._t('require_chore_approval')}
+            Require approval for this chore
           </label>
-          ${globalApproval ? html`<span class="form-hint">${this._t('global_approval_hint')}</span>` : nothing}
-          <label>${this._t('assign_to')}</label>
+          ${globalApproval ? html`<span class="form-hint">Approval is required for all chores. This chore’s setting is preserved.</span>` : nothing}
+          <label>Assign To</label>
           <div class="assign-list">
             ${members.length ? members.map(m => html`
               <label class="assign-item">
                 <input type="checkbox" id="assign-${m.id}" .checked=${draft.assignedTo.includes(m.id)} />
                 ${m.name}
               </label>
-            `) : html`<span class="empty-inline">${this._t('add_members_first')}</span>`}
+            `) : html`<span class="empty-inline">Add members first.</span>`}
           </div>
           <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveChore(editing)}>${this._t('save')}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t('cancel')}</button>
-            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, this._t('delete'), () => this._deleteChore(editing)) : nothing}
+            <button class="primary-btn" @click=${() => this._saveChore(editing)}>Save</button>
+            <button class="secondary-btn" @click=${() => this._cancelEdit()}>Cancel</button>
+            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, "Delete", () => this._deleteChore(editing)) : nothing}
           </div>
         </div>
       `;
@@ -763,15 +748,15 @@ class ChoreTrackerLiteCard extends LitElement {
         <label class="assign-item">
           <input type="checkbox" .checked=${globalApproval}
             @change=${e => {
-              const requireApproval = e.target.checked;
-              e.target.checked = globalApproval;
-              this._callService('set_settings', { require_approval: requireApproval });
-            }} />
-          ${this._t('require_global_approval')}
+        const requireApproval = e.target.checked;
+        e.target.checked = globalApproval;
+        this._callService('set_settings', { require_approval: requireApproval });
+      }} />
+          Require approval for all chores
         </label>
         ${showPending ? html`
-          <div class="section-label">⏳ ${this._t('pending_approval')} (${pending.length})</div>
-          ${pending.length === 0 ? html`<div class="empty-inline pending-empty">${this._t('no_pending')}</div>` : nothing}
+          <div class="section-label">⏳ Pending approval (${pending.length})</div>
+          ${pending.length === 0 ? html`<div class="empty-inline pending-empty">Nothing waiting for approval. When a member marks a chore done, it will appear here.</div>` : nothing}
           ${pending.map(({ chore, member }) => html`
             <div class="admin-item pending-item">
               <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
@@ -780,24 +765,24 @@ class ChoreTrackerLiteCard extends LitElement {
                 <div class="admin-item-meta">${member.avatar || ''} ${member.name}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn approve" title=${this._t('approve')} aria-label=${this._t('approve')}
+                <button class="icon-btn approve" title="Approve" aria-label="Approve"
                   @click=${() => this._callService('approve_chore', { chore_id: chore.id, member_id: member.id })}>✔</button>
-                <button class="icon-btn reject" title=${this._t('reject')} aria-label=${this._t('reject')}
+                <button class="icon-btn reject" title="Reject" aria-label="Reject"
                   @click=${() => this._callService('reject_chore', { chore_id: chore.id, member_id: member.id })}>✖</button>
               </div>
             </div>
           `)}
         ` : nothing}
-        <button class="primary-btn full-btn" @click=${() => this._startEditChore('new')}>+ ${this._t('add_chore')}</button>
+        <button class="primary-btn full-btn" @click=${() => this._startEditChore('new')}>+ Add Chore</button>
         <div class="chore-order-list">
           ${chores.map(c => {
-            const assignedNames = (c.assignedTo || [])
-              .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
-            const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
-            return html`
+        const assignedNames = (c.assignedTo || [])
+          .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
+        const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
+        return html`
               <div class="admin-item chore-order-item" data-chore-id=${c.id}>
-                <span class="chore-drag-handle" aria-label=${this._t('drag_chore')}
-                  title=${this._t('drag_chore')}
+                <span class="chore-drag-handle" aria-label="Drag to reorder"
+                  title="Drag to reorder"
                   @pointerdown=${e => this._startChoreDrag(e, c.id)}
                   @pointermove=${this._moveChoreDrag}
                   @pointerup=${e => this._endChoreDrag(true, e)}
@@ -806,18 +791,18 @@ class ChoreTrackerLiteCard extends LitElement {
                 <span class="chore-emoji">${c.emoji || c.autoEmoji}</span>
                 <div class="admin-item-info">
                   <div class="admin-item-title">${c.title}</div>
-                  <div class="admin-item-meta">${assignedNames || this._t('unassigned')}${recurLabel}</div>
+                  <div class="admin-item-meta">${assignedNames || "Unassigned"}${recurLabel}</div>
                 </div>
                 <div class="admin-item-actions">
                   <button class="icon-btn dark" @click=${() => this._startEditChore(c.id)}>✏️</button>
-                  <button class="icon-btn dark" title=${this._t('reset_completion')}
+                  <button class="icon-btn dark" title="Reset completion"
                     @click=${() => this._setState({ resettingChore: c.id, resetSelected: [] })}>🔄</button>
                 </div>
               </div>
             `;
-          })}
+      })}
         </div>
-        ${chores.length === 0 ? html`<div class="empty">${this._t('no_chores_yet')}</div>` : nothing}
+        ${chores.length === 0 ? html`<div class="empty">No chores yet.</div>` : nothing}
       </div>
     `;
   }
@@ -879,15 +864,15 @@ class ChoreTrackerLiteCard extends LitElement {
       const member = isNew ? { name: '', avatar: '' } : members.find(m => m.id === editing) || {};
       return html`
         <div class="edit-form">
-          <div class="form-title">${isNew ? this._t('add_member') : this._t('edit_member')}</div>
-          <label>${this._t('name')}</label>
-          <input class="form-input" id="em-name" .value=${member.name || ''} placeholder=${this._t('name')} />
-          <label>${this._t('avatar')}</label>
+          <div class="form-title">${isNew ? "Add Member" : "Edit Member"}</div>
+          <label>Name</label>
+          <input class="form-input" id="em-name" .value=${member.name || ''} placeholder="Name" />
+          <label>Avatar (emoji or initials)</label>
           <input class="form-input" id="em-avatar" .value=${member.avatar || ''} placeholder="e.g. 👦 or JD" />
           <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveMember(editing)}>${this._t('save')}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t('cancel')}</button>
-            ${!isNew ? this._dangerBtn(`del-member:${editing}`, this._t('delete'), () => this._deleteMember(editing)) : nothing}
+            <button class="primary-btn" @click=${() => this._saveMember(editing)}>Save</button>
+            <button class="secondary-btn" @click=${() => this._cancelEdit()}>Cancel</button>
+            ${!isNew ? this._dangerBtn(`del-member:${editing}`, "Delete", () => this._deleteMember(editing)) : nothing}
           </div>
         </div>
       `;
@@ -895,7 +880,7 @@ class ChoreTrackerLiteCard extends LitElement {
 
     return html`
       <div class="admin-section">
-        <button class="primary-btn full-btn" @click=${() => this._setState({ editingMember: 'new' })}>+ ${this._t('add_member')}</button>
+        <button class="primary-btn full-btn" @click=${() => this._setState({ editingMember: 'new' })}>+ Add Member</button>
         ${members.map(m => html`
           <div class="admin-item">
             <span class="tab-avatar small-avatar">${m.avatar || m.name[0].toUpperCase()}</span>
@@ -905,7 +890,7 @@ class ChoreTrackerLiteCard extends LitElement {
             </div>
           </div>
         `)}
-        ${members.length === 0 ? html`<div class="empty">${this._t('no_members_yet')}</div>` : nothing}
+        ${members.length === 0 ? html`<div class="empty">No members yet.</div>` : nothing}
       </div>
     `;
   }
@@ -1271,11 +1256,6 @@ class ChoreTrackerLiteCardEditor extends LitElement {
             @input=${() => this._valueChanged()} />
           <span class="hint">Gate for the parent console. Leave blank to skip the password prompt. Not a security boundary — anyone who can edit the dashboard can see it.</span>
         </label>
-        <label>Language (advanced)
-          <input id="cfg-language" .value=${this._config.language || ''} placeholder="auto-detected"
-            @input=${() => this._valueChanged()} />
-          <span class="hint">Leave empty to follow your Home Assistant user language.</span>
-        </label>
       </div>
     `;
   }
@@ -1285,9 +1265,6 @@ class ChoreTrackerLiteCardEditor extends LitElement {
     const config = { ...this._config };
     config.title = get('cfg-title') || 'Chore Tracker Lite';
     config.admin_password = this.shadowRoot.getElementById('cfg-password')?.value ?? '1234';
-    const language = get('cfg-language');
-    if (language) config.language = language;
-    else delete config.language;
     this._config = config;
     this.dispatchEvent(new CustomEvent('config-changed', {
       detail: { config },

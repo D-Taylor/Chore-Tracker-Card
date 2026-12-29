@@ -1,7 +1,7 @@
 {
   "domain": "chore_tracker_lite",
   "name": "Chore Tracker Lite",
-  "version": "2.2.12",
+  "version": "1.0.0",
   "documentation": "https://github.com/D-Taylor/Chore-Tracker-Card",
   "issue_tracker": "https://github.com/D-Taylor/Chore-Tracker-Card/issues",
   "codeowners": [

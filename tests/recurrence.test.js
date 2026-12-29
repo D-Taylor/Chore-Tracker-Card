@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { TRANSLATIONS } from '../src/translations.js';
 
 const elements = new Map();
 const OriginalCard = class {};
@@ -24,7 +23,7 @@ const { outputFiles } = await build({
       builder.onLoad({ filter: /.*/, namespace: 'stub' }, args => ({
         contents: args.path === 'lit'
           ? 'export class LitElement { connectedCallback() {} disconnectedCallback() {} } export const html = (strings, ...values) => ({strings, values}), css = strings => strings.join(""), nothing = null;'
-          : args.path === 'emoji-mart' ? 'export class Picker {}' : 'export default {};',
+          : args.path === 'emoji-mart' ? 'export class Picker { constructor(options) { globalThis.pickerOptions = options; } }' : 'export default {};',
       }));
     },
   }],
@@ -130,7 +129,7 @@ function setup(chore = {}) {
     settings: {}, dueChoreIds: ['c'],
   };
   Object.defineProperty(card, '_data', { value: data });
-  card._config = { language: 'en' };
+  card._config = {};
   card._uiState = { editingChore: 'c' };
   card.requestUpdate = () => {};
   card._editChoreDraft = card._makeChoreDraft(data.chores[0]);
@@ -311,10 +310,31 @@ test('monthly day of month is clamped and weekly day selections survive mode cha
   assert.deepEqual((await save(card)).data.recurrence_days, [1, 3]);
 });
 
-test('recurrence labels exist in each language', () => {
-  const keys = ['recur_biweekly', 'recur_monthly', 'biweek_on', 'first_due', 'monthly_on',
-    'week_0', 'week_1', 'week_2', 'week_3', 'week_4', 'week_5'];
-  for (const translation of Object.values(TRANSLATIONS)) {
-    for (const key of keys) assert.ok(translation[key], key);
-  }
+test('card labels, dates, and emoji picker stay English for non-English settings', () => {
+  const { card } = setup({ recurrence: 'biweekly', recurrenceStart: '2025-03-08' });
+  card._config.language = 'fr';
+  card._hass = { language: 'de', locale: { language: 'es' } };
+  assert.equal(card._recurLabel({ recurrence: 'monthly', monthlyWeek: 2, monthlyDay: 1 }), '🔁 Second Mon');
+
+  const parts = renderedTemplates(card._renderAdminChores());
+  const values = parts.flatMap(part => part.values);
+  assert.ok(values.includes('Edit Chore'));
+  assert.ok(values.includes('Sat, Mar 8'));
+
+  const container = {
+    hidden: true,
+    firstChild: null,
+    appendChild(child) { this.firstChild = child; },
+  };
+  const button = {
+    closest: () => ({ querySelector: () => container }),
+    setAttribute() {},
+  };
+  card._toggleEmojiPicker({ currentTarget: button }, 'ec-emoji');
+  assert.equal(globalThis.pickerOptions.locale, 'en');
+
+  const Editor = elements.get('chore-tracker-lite-card-editor');
+  const editor = Object.create(Editor.prototype);
+  editor._config = { language: 'fr' };
+  assert.doesNotMatch(editor.render().strings.join(''), /Language|cfg-language/);
 });

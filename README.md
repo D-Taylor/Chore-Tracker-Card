@@ -17,7 +17,6 @@ A Home Assistant custom card for tracking family chores as a simple shared check
 - **Safe Deletes** — Destructive buttons require a second confirming tap
 - **Auto Emoji** — Chores automatically get matching emoji icons based on their name, with manual override
 - **HA Theme Support** — Uses your Home Assistant theme (works with light, dark, and glass themes)
-- **Localized** — English, Spanish, German, French, and Dutch out of the box, following each user's HA language
 
 ## Installation
 
@@ -59,7 +58,8 @@ admin_password: "yourpassword"
 | --- | --- | --- |
 | `title` | `Chore Tracker Lite` | Card title shown in the header |
 | `admin_password` | `1234` | Password for the admin console |
-| `language` | *(HA user language)* | UI language override. Built in: `en`, `es`, `de`, `fr`, `nl`. Follows your HA profile language automatically when unset |
+
+The card is English-only. An existing `language` option is ignored.
 
 ## How data is stored and synced
 
@@ -125,7 +125,7 @@ fires Home Assistant events for `chore_tracker_lite_chore_pending`,
 
 Chores are automatically matched to emoji based on keywords in the title (e.g., "vacuum" → 🧹, "dishes" → 🍽️, "laundry" → 👕); unmatched chores use 📋. The match is saved with the chore and updated when its title changes. In the admin console, use **Pick emoji** or type an emoji to override the automatic choice; clear the field to restore it.
 
-The searchable picker uses the bundled [Emoji Mart](https://github.com/missive/emoji-mart) Unicode emoji catalog and works without an internet connection. Picker labels follow the card's language; emoji search terms are in English.
+The searchable picker uses the bundled [Emoji Mart](https://github.com/missive/emoji-mart) Unicode emoji catalog and works without an internet connection. Picker labels and search terms are in English.
 
 ## Theme support
 

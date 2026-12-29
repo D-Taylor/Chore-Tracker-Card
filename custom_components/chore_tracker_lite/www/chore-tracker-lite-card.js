@@ -3135,130 +3135,6 @@ if (typeof customElements !== "undefined" && !customElements.get("em-emoji-picke
 var $329d53ba9fd7125f$exports = {};
 $329d53ba9fd7125f$exports = ':host {\n  width: min-content;\n  height: 435px;\n  min-height: 230px;\n  border-radius: var(--border-radius);\n  box-shadow: var(--shadow);\n  --border-radius: 10px;\n  --category-icon-size: 18px;\n  --font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;\n  --font-size: 15px;\n  --preview-placeholder-size: 21px;\n  --preview-title-size: 1.1em;\n  --preview-subtitle-size: .9em;\n  --shadow-color: 0deg 0% 0%;\n  --shadow: .3px .5px 2.7px hsl(var(--shadow-color) / .14), .4px .8px 1px -3.2px hsl(var(--shadow-color) / .14), 1px 2px 2.5px -4.5px hsl(var(--shadow-color) / .14);\n  display: flex;\n}\n\n[data-theme="light"] {\n  --em-rgb-color: var(--rgb-color, 34, 36, 39);\n  --em-rgb-accent: var(--rgb-accent, 34, 102, 237);\n  --em-rgb-background: var(--rgb-background, 255, 255, 255);\n  --em-rgb-input: var(--rgb-input, 255, 255, 255);\n  --em-color-border: var(--color-border, rgba(0, 0, 0, .05));\n  --em-color-border-over: var(--color-border-over, rgba(0, 0, 0, .1));\n}\n\n[data-theme="dark"] {\n  --em-rgb-color: var(--rgb-color, 222, 222, 221);\n  --em-rgb-accent: var(--rgb-accent, 58, 130, 247);\n  --em-rgb-background: var(--rgb-background, 21, 22, 23);\n  --em-rgb-input: var(--rgb-input, 0, 0, 0);\n  --em-color-border: var(--color-border, rgba(255, 255, 255, .1));\n  --em-color-border-over: var(--color-border-over, rgba(255, 255, 255, .2));\n}\n\n#root {\n  --color-a: rgb(var(--em-rgb-color));\n  --color-b: rgba(var(--em-rgb-color), .65);\n  --color-c: rgba(var(--em-rgb-color), .45);\n  --padding: 12px;\n  --padding-small: calc(var(--padding) / 2);\n  --sidebar-width: 16px;\n  --duration: 225ms;\n  --duration-fast: 125ms;\n  --duration-instant: 50ms;\n  --easing: cubic-bezier(.4, 0, .2, 1);\n  width: 100%;\n  text-align: left;\n  border-radius: var(--border-radius);\n  background-color: rgb(var(--em-rgb-background));\n  position: relative;\n}\n\n@media (prefers-reduced-motion) {\n  #root {\n    --duration: 0;\n    --duration-fast: 0;\n    --duration-instant: 0;\n  }\n}\n\n#root[data-menu] button {\n  cursor: auto;\n}\n\n#root[data-menu] .menu button {\n  cursor: pointer;\n}\n\n:host, #root, input, button {\n  color: rgb(var(--em-rgb-color));\n  font-family: var(--font-family);\n  font-size: var(--font-size);\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n  line-height: normal;\n}\n\n*, :before, :after {\n  box-sizing: border-box;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n}\n\n.relative {\n  position: relative;\n}\n\n.flex {\n  display: flex;\n}\n\n.flex-auto {\n  flex: none;\n}\n\n.flex-center {\n  justify-content: center;\n}\n\n.flex-column {\n  flex-direction: column;\n}\n\n.flex-grow {\n  flex: auto;\n}\n\n.flex-middle {\n  align-items: center;\n}\n\n.flex-wrap {\n  flex-wrap: wrap;\n}\n\n.padding {\n  padding: var(--padding);\n}\n\n.padding-t {\n  padding-top: var(--padding);\n}\n\n.padding-lr {\n  padding-left: var(--padding);\n  padding-right: var(--padding);\n}\n\n.padding-r {\n  padding-right: var(--padding);\n}\n\n.padding-small {\n  padding: var(--padding-small);\n}\n\n.padding-small-b {\n  padding-bottom: var(--padding-small);\n}\n\n.padding-small-lr {\n  padding-left: var(--padding-small);\n  padding-right: var(--padding-small);\n}\n\n.margin {\n  margin: var(--padding);\n}\n\n.margin-r {\n  margin-right: var(--padding);\n}\n\n.margin-l {\n  margin-left: var(--padding);\n}\n\n.margin-small-l {\n  margin-left: var(--padding-small);\n}\n\n.margin-small-lr {\n  margin-left: var(--padding-small);\n  margin-right: var(--padding-small);\n}\n\n.align-l {\n  text-align: left;\n}\n\n.align-r {\n  text-align: right;\n}\n\n.color-a {\n  color: var(--color-a);\n}\n\n.color-b {\n  color: var(--color-b);\n}\n\n.color-c {\n  color: var(--color-c);\n}\n\n.ellipsis {\n  white-space: nowrap;\n  max-width: 100%;\n  width: auto;\n  text-overflow: ellipsis;\n  overflow: hidden;\n}\n\n.sr-only {\n  width: 1px;\n  height: 1px;\n  position: absolute;\n  top: auto;\n  left: -10000px;\n  overflow: hidden;\n}\n\na {\n  cursor: pointer;\n  color: rgb(var(--em-rgb-accent));\n}\n\na:hover {\n  text-decoration: underline;\n}\n\n.spacer {\n  height: 10px;\n}\n\n[dir="rtl"] .scroll {\n  padding-left: 0;\n  padding-right: var(--padding);\n}\n\n.scroll {\n  padding-right: 0;\n  overflow-x: hidden;\n  overflow-y: auto;\n}\n\n.scroll::-webkit-scrollbar {\n  width: var(--sidebar-width);\n  height: var(--sidebar-width);\n}\n\n.scroll::-webkit-scrollbar-track {\n  border: 0;\n}\n\n.scroll::-webkit-scrollbar-button {\n  width: 0;\n  height: 0;\n  display: none;\n}\n\n.scroll::-webkit-scrollbar-corner {\n  background-color: rgba(0, 0, 0, 0);\n}\n\n.scroll::-webkit-scrollbar-thumb {\n  min-height: 20%;\n  min-height: 65px;\n  border: 4px solid rgb(var(--em-rgb-background));\n  border-radius: 8px;\n}\n\n.scroll::-webkit-scrollbar-thumb:hover {\n  background-color: var(--em-color-border-over) !important;\n}\n\n.scroll:hover::-webkit-scrollbar-thumb {\n  background-color: var(--em-color-border);\n}\n\n.sticky {\n  z-index: 1;\n  background-color: rgba(var(--em-rgb-background), .9);\n  -webkit-backdrop-filter: blur(4px);\n  backdrop-filter: blur(4px);\n  font-weight: 500;\n  position: sticky;\n  top: -1px;\n}\n\n[dir="rtl"] .search input[type="search"] {\n  padding: 10px 2.2em 10px 2em;\n}\n\n[dir="rtl"] .search .loupe {\n  left: auto;\n  right: .7em;\n}\n\n[dir="rtl"] .search .delete {\n  left: .7em;\n  right: auto;\n}\n\n.search {\n  z-index: 2;\n  position: relative;\n}\n\n.search input, .search button {\n  font-size: calc(var(--font-size)  - 1px);\n}\n\n.search input[type="search"] {\n  width: 100%;\n  background-color: var(--em-color-border);\n  transition-duration: var(--duration);\n  transition-property: background-color, box-shadow;\n  transition-timing-function: var(--easing);\n  border: 0;\n  border-radius: 10px;\n  outline: 0;\n  padding: 10px 2em 10px 2.2em;\n  display: block;\n}\n\n.search input[type="search"]::-ms-input-placeholder {\n  color: inherit;\n  opacity: .6;\n}\n\n.search input[type="search"]::placeholder {\n  color: inherit;\n  opacity: .6;\n}\n\n.search input[type="search"], .search input[type="search"]::-webkit-search-decoration, .search input[type="search"]::-webkit-search-cancel-button, .search input[type="search"]::-webkit-search-results-button, .search input[type="search"]::-webkit-search-results-decoration {\n  -webkit-appearance: none;\n  -ms-appearance: none;\n  appearance: none;\n}\n\n.search input[type="search"]:focus {\n  background-color: rgb(var(--em-rgb-input));\n  box-shadow: inset 0 0 0 1px rgb(var(--em-rgb-accent)), 0 1px 3px rgba(65, 69, 73, .2);\n}\n\n.search .icon {\n  z-index: 1;\n  color: rgba(var(--em-rgb-color), .7);\n  position: absolute;\n  top: 50%;\n  transform: translateY(-50%);\n}\n\n.search .loupe {\n  pointer-events: none;\n  left: .7em;\n}\n\n.search .delete {\n  right: .7em;\n}\n\nsvg {\n  fill: currentColor;\n  width: 1em;\n  height: 1em;\n}\n\nbutton {\n  -webkit-appearance: none;\n  -ms-appearance: none;\n  appearance: none;\n  cursor: pointer;\n  color: currentColor;\n  background-color: rgba(0, 0, 0, 0);\n  border: 0;\n}\n\n#nav {\n  z-index: 2;\n  padding-top: 12px;\n  padding-bottom: 12px;\n  padding-right: var(--sidebar-width);\n  position: relative;\n}\n\n#nav button {\n  color: var(--color-b);\n  transition: color var(--duration) var(--easing);\n}\n\n#nav button:hover {\n  color: var(--color-a);\n}\n\n#nav svg, #nav img {\n  width: var(--category-icon-size);\n  height: var(--category-icon-size);\n}\n\n#nav[dir="rtl"] .bar {\n  left: auto;\n  right: 0;\n}\n\n#nav .bar {\n  width: 100%;\n  height: 3px;\n  background-color: rgb(var(--em-rgb-accent));\n  transition: transform var(--duration) var(--easing);\n  border-radius: 3px 3px 0 0;\n  position: absolute;\n  bottom: -12px;\n  left: 0;\n}\n\n#nav button[aria-selected] {\n  color: rgb(var(--em-rgb-accent));\n}\n\n#preview {\n  z-index: 2;\n  padding: calc(var(--padding)  + 4px) var(--padding);\n  padding-right: var(--sidebar-width);\n  position: relative;\n}\n\n#preview .preview-placeholder {\n  font-size: var(--preview-placeholder-size);\n}\n\n#preview .preview-title {\n  font-size: var(--preview-title-size);\n}\n\n#preview .preview-subtitle {\n  font-size: var(--preview-subtitle-size);\n}\n\n#nav:before, #preview:before {\n  content: "";\n  height: 2px;\n  position: absolute;\n  left: 0;\n  right: 0;\n}\n\n#nav[data-position="top"]:before, #preview[data-position="top"]:before {\n  background: linear-gradient(to bottom, var(--em-color-border), transparent);\n  top: 100%;\n}\n\n#nav[data-position="bottom"]:before, #preview[data-position="bottom"]:before {\n  background: linear-gradient(to top, var(--em-color-border), transparent);\n  bottom: 100%;\n}\n\n.category:last-child {\n  min-height: calc(100% + 1px);\n}\n\n.category button {\n  font-family: -apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif;\n  position: relative;\n}\n\n.category button > * {\n  position: relative;\n}\n\n.category button .background {\n  opacity: 0;\n  background-color: var(--em-color-border);\n  transition: opacity var(--duration-fast) var(--easing) var(--duration-instant);\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 0;\n  right: 0;\n}\n\n.category button:hover .background {\n  transition-duration: var(--duration-instant);\n  transition-delay: 0s;\n}\n\n.category button[aria-selected] .background {\n  opacity: 1;\n}\n\n.category button[data-keyboard] .background {\n  transition: none;\n}\n\n.row {\n  width: 100%;\n  position: absolute;\n  top: 0;\n  left: 0;\n}\n\n.skin-tone-button {\n  border: 1px solid rgba(0, 0, 0, 0);\n  border-radius: 100%;\n}\n\n.skin-tone-button:hover {\n  border-color: var(--em-color-border);\n}\n\n.skin-tone-button:active .skin-tone {\n  transform: scale(.85) !important;\n}\n\n.skin-tone-button .skin-tone {\n  transition: transform var(--duration) var(--easing);\n}\n\n.skin-tone-button[aria-selected] {\n  background-color: var(--em-color-border);\n  border-top-color: rgba(0, 0, 0, .05);\n  border-bottom-color: rgba(0, 0, 0, 0);\n  border-left-width: 0;\n  border-right-width: 0;\n}\n\n.skin-tone-button[aria-selected] .skin-tone {\n  transform: scale(.9);\n}\n\n.menu {\n  z-index: 2;\n  white-space: nowrap;\n  border: 1px solid var(--em-color-border);\n  background-color: rgba(var(--em-rgb-background), .9);\n  -webkit-backdrop-filter: blur(4px);\n  backdrop-filter: blur(4px);\n  transition-property: opacity, transform;\n  transition-duration: var(--duration);\n  transition-timing-function: var(--easing);\n  border-radius: 10px;\n  padding: 4px;\n  position: absolute;\n  box-shadow: 1px 1px 5px rgba(0, 0, 0, .05);\n}\n\n.menu.hidden {\n  opacity: 0;\n}\n\n.menu[data-position="bottom"] {\n  transform-origin: 100% 100%;\n}\n\n.menu[data-position="bottom"].hidden {\n  transform: scale(.9)rotate(-3deg)translateY(5%);\n}\n\n.menu[data-position="top"] {\n  transform-origin: 100% 0;\n}\n\n.menu[data-position="top"].hidden {\n  transform: scale(.9)rotate(3deg)translateY(-5%);\n}\n\n.menu input[type="radio"] {\n  clip: rect(0 0 0 0);\n  width: 1px;\n  height: 1px;\n  border: 0;\n  margin: 0;\n  padding: 0;\n  position: absolute;\n  overflow: hidden;\n}\n\n.menu input[type="radio"]:checked + .option {\n  box-shadow: 0 0 0 2px rgb(var(--em-rgb-accent));\n}\n\n.option {\n  width: 100%;\n  border-radius: 6px;\n  padding: 4px 6px;\n}\n\n.option:hover {\n  color: #fff;\n  background-color: rgb(var(--em-rgb-accent));\n}\n\n.skin-tone {\n  width: 16px;\n  height: 16px;\n  border-radius: 100%;\n  display: inline-block;\n  position: relative;\n  overflow: hidden;\n}\n\n.skin-tone:after {\n  content: "";\n  mix-blend-mode: overlay;\n  background: linear-gradient(rgba(255, 255, 255, .2), rgba(0, 0, 0, 0));\n  border: 1px solid rgba(0, 0, 0, .8);\n  border-radius: 100%;\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 0;\n  right: 0;\n  box-shadow: inset 0 -2px 3px #000, inset 0 1px 2px #fff;\n}\n\n.skin-tone-1 {\n  background-color: #ffc93a;\n}\n\n.skin-tone-2 {\n  background-color: #ffdab7;\n}\n\n.skin-tone-3 {\n  background-color: #e7b98f;\n}\n\n.skin-tone-4 {\n  background-color: #c88c61;\n}\n\n.skin-tone-5 {\n  background-color: #a46134;\n}\n\n.skin-tone-6 {\n  background-color: #5d4437;\n}\n\n[data-index] {\n  justify-content: space-between;\n}\n\n[data-emoji-set="twitter"] .skin-tone:after {\n  box-shadow: none;\n  border-color: rgba(0, 0, 0, .5);\n}\n\n[data-emoji-set="twitter"] .skin-tone-1 {\n  background-color: #fade72;\n}\n\n[data-emoji-set="twitter"] .skin-tone-2 {\n  background-color: #f3dfd0;\n}\n\n[data-emoji-set="twitter"] .skin-tone-3 {\n  background-color: #eed3a8;\n}\n\n[data-emoji-set="twitter"] .skin-tone-4 {\n  background-color: #cfad8d;\n}\n\n[data-emoji-set="twitter"] .skin-tone-5 {\n  background-color: #a8805d;\n}\n\n[data-emoji-set="twitter"] .skin-tone-6 {\n  background-color: #765542;\n}\n\n[data-emoji-set="google"] .skin-tone:after {\n  box-shadow: inset 0 0 2px 2px rgba(0, 0, 0, .4);\n}\n\n[data-emoji-set="google"] .skin-tone-1 {\n  background-color: #f5c748;\n}\n\n[data-emoji-set="google"] .skin-tone-2 {\n  background-color: #f1d5aa;\n}\n\n[data-emoji-set="google"] .skin-tone-3 {\n  background-color: #d4b48d;\n}\n\n[data-emoji-set="google"] .skin-tone-4 {\n  background-color: #aa876b;\n}\n\n[data-emoji-set="google"] .skin-tone-5 {\n  background-color: #916544;\n}\n\n[data-emoji-set="google"] .skin-tone-6 {\n  background-color: #61493f;\n}\n\n[data-emoji-set="facebook"] .skin-tone:after {\n  border-color: rgba(0, 0, 0, .4);\n  box-shadow: inset 0 -2px 3px #000, inset 0 1px 4px #fff;\n}\n\n[data-emoji-set="facebook"] .skin-tone-1 {\n  background-color: #f5c748;\n}\n\n[data-emoji-set="facebook"] .skin-tone-2 {\n  background-color: #f1d5aa;\n}\n\n[data-emoji-set="facebook"] .skin-tone-3 {\n  background-color: #d4b48d;\n}\n\n[data-emoji-set="facebook"] .skin-tone-4 {\n  background-color: #aa876b;\n}\n\n[data-emoji-set="facebook"] .skin-tone-5 {\n  background-color: #916544;\n}\n\n[data-emoji-set="facebook"] .skin-tone-6 {\n  background-color: #61493f;\n}\n\n';
 
-// node_modules/@emoji-mart/data/i18n/de.json
-var de_default = {
-  search: "Suchen",
-  search_no_results_1: "Oh nein!",
-  search_no_results_2: "Das Emoji konnte nicht gefunden werden",
-  pick: "W\xE4hle ein Emoji\u2026",
-  add_custom: "F\xFCge ein benutzerdefiniertes Emoji hinzu",
-  categories: {
-    activity: "Aktivit\xE4t",
-    custom: "Benutzerdefiniert",
-    flags: "Flaggen",
-    foods: "Essen & Trinken",
-    frequent: "Oft genutzt",
-    nature: "Tiere & Natur",
-    objects: "Objekte",
-    people: "Smileys & Personen",
-    places: "Reisen & Orte",
-    search: "Suchergebnisse",
-    symbols: "Symbole"
-  },
-  skins: {
-    choose: "W\xE4hle eine Standard-Hautfarbe",
-    "1": "Standard",
-    "2": "Hell",
-    "3": "Mittelhell",
-    "4": "Mittel",
-    "5": "Mitteldunkel",
-    "6": "Dunkel"
-  }
-};
-
-// node_modules/@emoji-mart/data/i18n/es.json
-var es_default = {
-  search: "Buscar",
-  search_no_results_1: "Vaya!",
-  search_no_results_2: "Ese emoji no se pudo encontrar",
-  pick: "Elige un emoji\u2026",
-  add_custom: "A\xF1adir emoji personalizado",
-  categories: {
-    activity: "Actividades",
-    custom: "Personalizados",
-    flags: "Banderas",
-    foods: "Comida y Bebida",
-    frequent: "Usados con frecuencia",
-    nature: "Animales y Naturaleza",
-    objects: "Objetos",
-    people: "Emoticonos y Personas",
-    places: "Viajes y Destinos",
-    search: "Resultados de la b\xFAsqueda",
-    symbols: "S\xEDmbolos"
-  },
-  skins: {
-    choose: "Elige el tono de piel predeterminado",
-    "1": "Sin tono",
-    "2": "Claro",
-    "3": "Medio-Claro",
-    "4": "Medio",
-    "5": "Medio-Oscuro",
-    "6": "Oscuro"
-  }
-};
-
-// node_modules/@emoji-mart/data/i18n/fr.json
-var fr_default = {
-  search: "Rechercher",
-  search_no_results_1: "Oh non!",
-  search_no_results_2: "Cet emoji ne peut \xEAtre trouv\xE9",
-  pick: "Choisissez un emoji\u2026",
-  add_custom: "Ajouter un emoji personnalis\xE9",
-  categories: {
-    activity: "Activit\xE9s",
-    custom: "Personnalis\xE9",
-    flags: "Drapeaux",
-    foods: "Nourriture & Boissons",
-    frequent: "Fr\xE9quemment utilis\xE9",
-    nature: "Animaux & Nature",
-    objects: "Objets",
-    people: "Smileys & Personnes",
-    places: "Voyages & Lieux",
-    search: "R\xE9sultats de recherche",
-    symbols: "Symboles"
-  },
-  skins: {
-    choose: "Choisissez une couleur de peau",
-    "1": "D\xE9faut",
-    "2": "Clair",
-    "3": "Moyen-clair",
-    "4": "Moyen",
-    "5": "Moyen-fonc\xE9",
-    "6": "Fonc\xE9"
-  }
-};
-
-// node_modules/@emoji-mart/data/i18n/nl.json
-var nl_default = {
-  search: "Zoek",
-  search_no_results_1: "Mislukt!",
-  search_no_results_2: "Die emoji werd niet gevonden",
-  pick: "Kies een emoji\u2026",
-  add_custom: "Voeg eigen emoji toe",
-  categories: {
-    activity: "Activiteit",
-    custom: "Eigen",
-    flags: "Vlaggen",
-    foods: "Eten & Drinken",
-    frequent: "Vaak gebruikt",
-    nature: "Dieren & Natuur",
-    objects: "Voorwerpen",
-    people: "Smileys & Mensen",
-    places: "Reizen & Plaatsen",
-    search: "Zoek resultaten",
-    symbols: "Symbolen"
-  },
-  skins: {
-    choose: "Kies standaard huidskleur",
-    "1": "Standaard",
-    "2": "Licht",
-    "3": "Medium-Licht",
-    "4": "Medium",
-    "5": "Medium-Donker",
-    "6": "Donker"
-  }
-};
-
 // src/chore-emojis.js
 var CHORE_EMOJIS = {
   "\u{1F9F9}": ["vacuum", "sweep", "dust"],
@@ -3319,387 +3195,15 @@ function cacheChoreEmojis(data) {
   return data;
 }
 
-// src/translations.js
-var TRANSLATIONS = {
-  en: {
-    waiting_for_integration: "Waiting for the Chore Tracker Lite integration\u2026",
-    admin_console: "Admin Console",
-    back: "Back",
-    enter_admin_password: "Enter Admin Password",
-    password: "Password",
-    unlock: "Unlock",
-    incorrect_password: "Incorrect password.",
-    close: "Close",
-    chores: "Chores",
-    members: "Members",
-    add_chore: "Add Chore",
-    edit_chore: "Edit Chore",
-    add_member: "Add Member",
-    edit_member: "Edit Member",
-    title: "Title",
-    chore_name: "Chore name",
-    emoji_override: "Emoji (optional override)",
-    pick_emoji: "Pick emoji",
-    recurrence: "Recurrence",
-    recur_none: "One-time / No reset",
-    recur_daily: "Daily (resets every day)",
-    recur_weekdays: "Weekdays (Mon\u2013Fri)",
-    recur_weekly: "Only on chosen days",
-    recur_biweekly: "Every 2 weeks",
-    recur_monthly: "Monthly",
-    biweek_on: "On",
-    first_due: "Starting",
-    monthly_on: "On the",
-    week_0: "Day of Month",
-    week_1: "First",
-    week_2: "Second",
-    week_3: "Third",
-    week_4: "Fourth",
-    week_5: "Last",
-    daily: "Daily",
-    weekdays: "Weekdays",
-    weekly: "Weekly",
-    assign_to: "Assign To",
-    add_members_first: "Add members first.",
-    unassigned: "Unassigned",
-    name: "Name",
-    avatar: "Avatar (emoji or initials)",
-    save: "Save",
-    cancel: "Cancel",
-    delete: "Delete",
-    confirm: "Confirm?",
-    no_chores_assigned: "No chores assigned yet!",
-    nothing_due_today: "\u{1F389} Nothing due today!",
-    member_not_found: "Member not found.",
-    no_chores_yet: "No chores yet.",
-    no_members_yet: "No members yet.",
-    action_failed: "Something went wrong \u2014 please try again.",
-    reset_completion: "Reset completion",
-    who_reset: "Select who to reset for this chore:",
-    reset_selected: "Reset selected ({n})",
-    reset_nothing: "No one has completed or requested this chore, so there is nothing to reset.",
-    drag_chore: "Drag to reorder",
-    require_global_approval: "Require approval for all chores",
-    require_chore_approval: "Require approval for this chore",
-    global_approval_hint: "Approval is required for all chores. This chore\u2019s setting is preserved.",
-    pending_approval: "Pending approval",
-    cancel_pending: "Cancel approval request",
-    mark_complete: "Mark complete",
-    mark_incomplete: "Mark incomplete",
-    pending_requests: "Pending requests",
-    no_pending: "Nothing waiting for approval. When a member marks a chore done, it will appear here.",
-    approve: "Approve",
-    reject: "Reject",
-    days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-  },
-  es: {
-    waiting_for_integration: "Esperando la integraci\xF3n de Chore Tracker Lite\u2026",
-    admin_console: "Consola de Administraci\xF3n",
-    back: "Atr\xE1s",
-    enter_admin_password: "Introduce la contrase\xF1a de administrador",
-    password: "Contrase\xF1a",
-    unlock: "Desbloquear",
-    incorrect_password: "Contrase\xF1a incorrecta.",
-    close: "Cerrar",
-    chores: "Tareas",
-    members: "Miembros",
-    add_chore: "A\xF1adir Tarea",
-    edit_chore: "Editar Tarea",
-    add_member: "A\xF1adir Miembro",
-    edit_member: "Editar Miembro",
-    title: "T\xEDtulo",
-    chore_name: "Nombre de la tarea",
-    emoji_override: "Emoji (opcional)",
-    pick_emoji: "Elegir emoji",
-    recurrence: "Repetici\xF3n",
-    recur_none: "Una vez / Sin reinicio",
-    recur_daily: "Diaria (se reinicia cada d\xEDa)",
-    recur_weekdays: "Entre semana (Lun\u2013Vie)",
-    recur_weekly: "Solo en los d\xEDas elegidos",
-    recur_biweekly: "Cada 2 semanas",
-    recur_monthly: "Mensual",
-    biweek_on: "El",
-    first_due: "A partir de",
-    monthly_on: "El",
-    week_0: "D\xEDa del mes",
-    week_1: "Primer",
-    week_2: "Segundo",
-    week_3: "Tercer",
-    week_4: "Cuarto",
-    week_5: "\xDAltimo",
-    daily: "Diaria",
-    weekdays: "Entre semana",
-    weekly: "Semanal",
-    assign_to: "Asignar a",
-    add_members_first: "A\xF1ade miembros primero.",
-    unassigned: "Sin asignar",
-    name: "Nombre",
-    avatar: "Avatar (emoji o iniciales)",
-    save: "Guardar",
-    cancel: "Cancelar",
-    delete: "Eliminar",
-    confirm: "\xBFConfirmar?",
-    no_chores_assigned: "\xA1A\xFAn no hay tareas asignadas!",
-    nothing_due_today: "\u{1F389} \xA1Nada pendiente hoy!",
-    member_not_found: "Miembro no encontrado.",
-    no_chores_yet: "Todav\xEDa no hay tareas.",
-    no_members_yet: "Todav\xEDa no hay miembros.",
-    action_failed: "Algo sali\xF3 mal \u2014 int\xE9ntalo de nuevo.",
-    reset_completion: "Restablecer estado",
-    who_reset: "Selecciona a qui\xE9n restablecer en esta tarea:",
-    reset_selected: "Restablecer selecci\xF3n ({n})",
-    reset_nothing: "Nadie ha completado ni solicitado esta tarea, as\xED que no hay nada que restablecer.",
-    drag_chore: "Arrastra para reordenar",
-    require_global_approval: "Exigir aprobaci\xF3n para todas las tareas",
-    require_chore_approval: "Exigir aprobaci\xF3n para esta tarea",
-    global_approval_hint: "Todas las tareas requieren aprobaci\xF3n. Se conserva el ajuste de esta tarea.",
-    pending_approval: "Pendiente de aprobaci\xF3n",
-    cancel_pending: "Cancelar solicitud de aprobaci\xF3n",
-    mark_complete: "Marcar como completada",
-    mark_incomplete: "Marcar como no completada",
-    pending_requests: "Solicitudes pendientes",
-    no_pending: "Nada pendiente de aprobaci\xF3n. Cuando un miembro marque una tarea, aparecer\xE1 aqu\xED.",
-    approve: "Aprobar",
-    reject: "Rechazar",
-    days: ["Dom", "Lun", "Mar", "Mi\xE9", "Jue", "Vie", "S\xE1b"]
-  },
-  de: {
-    waiting_for_integration: "Warte auf die Chore-Tracker-Lite-Integration\u2026",
-    admin_console: "Admin-Konsole",
-    back: "Zur\xFCck",
-    enter_admin_password: "Admin-Passwort eingeben",
-    password: "Passwort",
-    unlock: "Entsperren",
-    incorrect_password: "Falsches Passwort.",
-    close: "Schlie\xDFen",
-    chores: "Aufgaben",
-    members: "Mitglieder",
-    add_chore: "Aufgabe hinzuf\xFCgen",
-    edit_chore: "Aufgabe bearbeiten",
-    add_member: "Mitglied hinzuf\xFCgen",
-    edit_member: "Mitglied bearbeiten",
-    title: "Titel",
-    chore_name: "Name der Aufgabe",
-    emoji_override: "Emoji (optional, \xFCberschreibt Auto-Erkennung)",
-    pick_emoji: "Emoji w\xE4hlen",
-    recurrence: "Wiederholung",
-    recur_none: "Einmalig / Kein Reset",
-    recur_daily: "T\xE4glich (jeden Tag zur\xFCckgesetzt)",
-    recur_weekdays: "Wochentags (Mo\u2013Fr)",
-    recur_weekly: "Nur an gew\xE4hlten Tagen",
-    recur_biweekly: "Alle 2 Wochen",
-    recur_monthly: "Monatlich",
-    biweek_on: "Am",
-    first_due: "Ab",
-    monthly_on: "Am",
-    week_0: "Tag des Monats",
-    week_1: "Erster",
-    week_2: "Zweiter",
-    week_3: "Dritter",
-    week_4: "Vierter",
-    week_5: "Letzter",
-    daily: "T\xE4glich",
-    weekdays: "Wochentags",
-    weekly: "W\xF6chentlich",
-    assign_to: "Zuweisen an",
-    add_members_first: "Zuerst Mitglieder hinzuf\xFCgen.",
-    unassigned: "Nicht zugewiesen",
-    name: "Name",
-    avatar: "Avatar (Emoji oder Initialen)",
-    save: "Speichern",
-    cancel: "Abbrechen",
-    delete: "L\xF6schen",
-    confirm: "Best\xE4tigen?",
-    no_chores_assigned: "Noch keine Aufgaben zugewiesen!",
-    nothing_due_today: "\u{1F389} Heute nichts f\xE4llig!",
-    member_not_found: "Mitglied nicht gefunden.",
-    no_chores_yet: "Noch keine Aufgaben.",
-    no_members_yet: "Noch keine Mitglieder.",
-    action_failed: "Etwas ist schiefgelaufen \u2014 bitte erneut versuchen.",
-    reset_completion: "Status zur\xFCcksetzen",
-    who_reset: "W\xE4hle aus, f\xFCr wen diese Aufgabe zur\xFCckgesetzt werden soll:",
-    reset_selected: "Auswahl zur\xFCcksetzen ({n})",
-    reset_nothing: "Niemand hat diese Aufgabe erledigt oder angefragt \u2013 es gibt nichts zur\xFCckzusetzen.",
-    drag_chore: "Zum Neuanordnen ziehen",
-    require_global_approval: "Genehmigung f\xFCr alle Aufgaben erforderlich",
-    require_chore_approval: "Genehmigung f\xFCr diese Aufgabe erforderlich",
-    global_approval_hint: "Alle Aufgaben erfordern eine Genehmigung. Die Einstellung dieser Aufgabe bleibt erhalten.",
-    pending_approval: "Genehmigung ausstehend",
-    cancel_pending: "Genehmigungsanfrage zur\xFCckziehen",
-    mark_complete: "Als erledigt markieren",
-    mark_incomplete: "Als unerledigt markieren",
-    pending_requests: "Ausstehende Anfragen",
-    no_pending: "Nichts wartet auf Freigabe. Sobald ein Mitglied eine Aufgabe abhakt, erscheint sie hier.",
-    approve: "Genehmigen",
-    reject: "Ablehnen",
-    days: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
-  },
-  fr: {
-    waiting_for_integration: "En attente de l'int\xE9gration Chore Tracker Lite\u2026",
-    admin_console: "Console admin",
-    back: "Retour",
-    enter_admin_password: "Entrez le mot de passe admin",
-    password: "Mot de passe",
-    unlock: "D\xE9verrouiller",
-    incorrect_password: "Mot de passe incorrect.",
-    close: "Fermer",
-    chores: "T\xE2ches",
-    members: "Membres",
-    add_chore: "Ajouter une t\xE2che",
-    edit_chore: "Modifier la t\xE2che",
-    add_member: "Ajouter un membre",
-    edit_member: "Modifier le membre",
-    title: "Titre",
-    chore_name: "Nom de la t\xE2che",
-    emoji_override: "Emoji (optionnel)",
-    pick_emoji: "Choisir un emoji",
-    recurrence: "R\xE9currence",
-    recur_none: "Unique / Pas de r\xE9initialisation",
-    recur_daily: "Quotidien (r\xE9initialis\xE9 chaque jour)",
-    recur_weekdays: "Jours ouvr\xE9s (Lun\u2013Ven)",
-    recur_weekly: "Seulement les jours choisis",
-    recur_biweekly: "Toutes les 2 semaines",
-    recur_monthly: "Mensuel",
-    biweek_on: "Le",
-    first_due: "\xC0 partir du",
-    monthly_on: "Le",
-    week_0: "Jour du mois",
-    week_1: "Premier",
-    week_2: "Deuxi\xE8me",
-    week_3: "Troisi\xE8me",
-    week_4: "Quatri\xE8me",
-    week_5: "Dernier",
-    daily: "Quotidien",
-    weekdays: "Jours ouvr\xE9s",
-    weekly: "Hebdomadaire",
-    assign_to: "Assigner \xE0",
-    add_members_first: "Ajoutez d'abord des membres.",
-    unassigned: "Non assign\xE9",
-    name: "Nom",
-    avatar: "Avatar (emoji ou initiales)",
-    save: "Enregistrer",
-    cancel: "Annuler",
-    delete: "Supprimer",
-    confirm: "Confirmer ?",
-    no_chores_assigned: "Aucune t\xE2che assign\xE9e pour le moment !",
-    nothing_due_today: "\u{1F389} Rien \xE0 faire aujourd'hui !",
-    member_not_found: "Membre introuvable.",
-    no_chores_yet: "Aucune t\xE2che pour le moment.",
-    no_members_yet: "Aucun membre pour le moment.",
-    action_failed: "Une erreur est survenue \u2014 veuillez r\xE9essayer.",
-    reset_completion: "R\xE9initialiser l\u2019\xE9tat",
-    who_reset: "S\xE9lectionnez les membres \xE0 r\xE9initialiser pour cette t\xE2che :",
-    reset_selected: "R\xE9initialiser la s\xE9lection ({n})",
-    reset_nothing: "Personne n\u2019a termin\xE9 ni demand\xE9 cette t\xE2che, il n\u2019y a rien \xE0 r\xE9initialiser.",
-    drag_chore: "Faire glisser pour r\xE9organiser",
-    require_global_approval: "Exiger une approbation pour toutes les t\xE2ches",
-    require_chore_approval: "Exiger une approbation pour cette t\xE2che",
-    global_approval_hint: "Toutes les t\xE2ches n\xE9cessitent une approbation. Le r\xE9glage de cette t\xE2che est conserv\xE9.",
-    pending_approval: "En attente d\u2019approbation",
-    cancel_pending: "Annuler la demande d\u2019approbation",
-    mark_complete: "Marquer comme termin\xE9e",
-    mark_incomplete: "Marquer comme non termin\xE9e",
-    pending_requests: "Demandes en attente",
-    no_pending: "Rien en attente d\u2019approbation. Quand un membre marque une t\xE2che, elle appara\xEEtra ici.",
-    approve: "Approuver",
-    reject: "Rejeter",
-    days: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
-  },
-  nl: {
-    waiting_for_integration: "Wachten op de Chore Tracker Lite-integratie\u2026",
-    admin_console: "Beheerconsole",
-    back: "Terug",
-    enter_admin_password: "Voer beheerderswachtwoord in",
-    password: "Wachtwoord",
-    unlock: "Ontgrendelen",
-    incorrect_password: "Onjuist wachtwoord.",
-    close: "Sluiten",
-    chores: "Klusjes",
-    members: "Leden",
-    add_chore: "Klusje toevoegen",
-    edit_chore: "Klusje bewerken",
-    add_member: "Lid toevoegen",
-    edit_member: "Lid bewerken",
-    title: "Titel",
-    chore_name: "Naam klusje",
-    emoji_override: "Emoji (optioneel)",
-    pick_emoji: "Kies emoji",
-    recurrence: "Herhaling",
-    recur_none: "Eenmalig / Geen reset",
-    recur_daily: "Dagelijks (elke dag gereset)",
-    recur_weekdays: "Doordeweeks (ma\u2013vr)",
-    recur_weekly: "Alleen op gekozen dagen",
-    recur_biweekly: "Elke 2 weken",
-    recur_monthly: "Maandelijks",
-    biweek_on: "Op",
-    first_due: "Vanaf",
-    monthly_on: "Op de",
-    week_0: "Dag van de maand",
-    week_1: "Eerste",
-    week_2: "Tweede",
-    week_3: "Derde",
-    week_4: "Vierde",
-    week_5: "Laatste",
-    daily: "Dagelijks",
-    weekdays: "Doordeweeks",
-    weekly: "Wekelijks",
-    assign_to: "Toewijzen aan",
-    add_members_first: "Voeg eerst leden toe.",
-    unassigned: "Niet toegewezen",
-    name: "Naam",
-    avatar: "Avatar (emoji of initialen)",
-    save: "Opslaan",
-    cancel: "Annuleren",
-    delete: "Verwijderen",
-    confirm: "Bevestigen?",
-    no_chores_assigned: "Nog geen klusjes toegewezen!",
-    nothing_due_today: "\u{1F389} Niets te doen vandaag!",
-    member_not_found: "Lid niet gevonden.",
-    no_chores_yet: "Nog geen klusjes.",
-    no_members_yet: "Nog geen leden.",
-    action_failed: "Er ging iets mis \u2014 probeer het opnieuw.",
-    reset_completion: "Status resetten",
-    who_reset: "Selecteer wie je voor deze taak wilt resetten:",
-    reset_selected: "Selectie resetten ({n})",
-    reset_nothing: "Niemand heeft deze taak voltooid of aangevraagd, er valt niets te resetten.",
-    drag_chore: "Sleep om te herschikken",
-    require_global_approval: "Goedkeuring vereist voor alle klusjes",
-    require_chore_approval: "Goedkeuring vereist voor dit klusje",
-    global_approval_hint: "Alle klusjes vereisen goedkeuring. De instelling van dit klusje blijft behouden.",
-    pending_approval: "Wacht op goedkeuring",
-    cancel_pending: "Goedkeuringsverzoek annuleren",
-    mark_complete: "Markeren als voltooid",
-    mark_incomplete: "Markeren als niet voltooid",
-    pending_requests: "Openstaande verzoeken",
-    no_pending: "Niets wacht op goedkeuring. Zodra een lid een klusje afvinkt, verschijnt het hier.",
-    approve: "Goedkeuren",
-    reject: "Afwijzen",
-    days: ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"]
-  }
-};
-function makeLocalizer(lang) {
-  const base = String(lang || "en").toLowerCase();
-  const dict = TRANSLATIONS[base] || TRANSLATIONS[base.split("-")[0]] || TRANSLATIONS.en;
-  return (key, vars) => {
-    let str = dict[key] ?? TRANSLATIONS.en[key] ?? key;
-    if (Array.isArray(str)) return str;
-    if (vars) {
-      for (const [k2, v2] of Object.entries(vars)) {
-        str = str.replace(`{${k2}}`, v2);
-      }
-    }
-    return str;
-  };
-}
-
 // src/chore-tracker-lite-card.js
-var CARD_VERSION = "3.0.0";
+var CARD_VERSION = "1.0.0";
 console.info(
   `%c CHORE-TRACKER-LITE %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
   "color: #003366; background: #4FC3F7; font-weight: 700;"
 );
-var EMOJI_PICKER_I18N = { de: de_default, es: es_default, fr: fr_default, nl: nl_default };
+var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var MONTHLY_WEEKS = ["Day of Month", "First", "Second", "Third", "Fourth", "Last"];
 var INTEGRATION_ENTITY = "sensor.chore_tracker_lite_data";
 var DEFAULT_CONFIG = {
   title: "Chore Tracker Lite",
@@ -3827,26 +3331,15 @@ var ChoreTrackerLiteCard = class extends i4 {
     }
     return data;
   }
-  // Translator for the configured/user language, cached until it changes.
-  get _t() {
-    const lang = this._config?.language || this._hass?.locale?.language || this._hass?.language || "en";
-    if (lang !== this._tLang) {
-      this._tLang = lang;
-      this._localize = makeLocalizer(lang);
-    }
-    return this._localize;
-  }
   _recurLabel(c4) {
-    const t3 = this._t;
-    if (c4.recurrence === "daily") return `\u{1F501} ${t3("daily")}`;
-    if (c4.recurrence === "weekdays") return `\u{1F501} ${t3("weekdays")}`;
+    if (c4.recurrence === "daily") return "\u{1F501} Daily";
+    if (c4.recurrence === "weekdays") return "\u{1F501} Weekdays";
     if (c4.recurrence === "weekly") {
-      const days = t3("days");
-      return `\u{1F501} ${(c4.recurrenceDays || []).map((d3) => days[d3]).join(", ") || t3("weekly")}`;
+      return `\u{1F501} ${(c4.recurrenceDays || []).map((d3) => DAYS[d3]).join(", ") || "Weekly"}`;
     }
-    if (c4.recurrence === "biweekly") return `\u{1F501} ${t3("recur_biweekly")}`;
+    if (c4.recurrence === "biweekly") return "\u{1F501} Every 2 weeks";
     if (c4.recurrence === "monthly") {
-      return c4.monthlyWeek ? `\u{1F501} ${t3("week_" + c4.monthlyWeek)} ${t3("days")[c4.monthlyDay]}` : `\u{1F501} ${t3("recur_monthly")}: ${c4.monthlyDay}`;
+      return c4.monthlyWeek ? `\u{1F501} ${MONTHLY_WEEKS[c4.monthlyWeek]} ${DAYS[c4.monthlyDay]}` : `\u{1F501} Monthly: ${c4.monthlyDay}`;
     }
     return "";
   }
@@ -3854,8 +3347,8 @@ var ChoreTrackerLiteCard = class extends i4 {
     Object.assign(this._uiState, patch);
     this.requestUpdate();
   }
-  _showToast(key) {
-    this._toast = this._t(key);
+  _showToast(message) {
+    this._toast = message;
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => {
       this._toast = "";
@@ -3868,7 +3361,7 @@ var ChoreTrackerLiteCard = class extends i4 {
       await this.hass.callService("chore_tracker_lite", service, data);
       return true;
     } catch (err) {
-      this._showToast("action_failed");
+      this._showToast("Something went wrong \u2014 please try again.");
       return false;
     }
   }
@@ -3886,7 +3379,7 @@ var ChoreTrackerLiteCard = class extends i4 {
       return b2`
         <ha-card>
           <div class="header"><span class="header-title">${this._config.title || "Chore Tracker Lite"}</span></div>
-          <div class="empty">${this._t("waiting_for_integration")}</div>
+          <div class="empty">Waiting for the Chore Tracker Lite integration…</div>
         </ha-card>
       `;
     }
@@ -3907,7 +3400,7 @@ var ChoreTrackerLiteCard = class extends i4 {
     return b2`
       <div class="header">
         <span class="header-title">${this._config.title || "Chore Tracker Lite"}</span>
-        <button class="icon-btn" title=${this._t("admin_console")}
+        <button class="icon-btn" title="Admin Console"
           @click=${() => this._setState({ view: "admin", editingChore: null, editingMember: null })}>⚙️</button>
       </div>
       <div class="tab-bar ${wide ? "wide" : ""}">
@@ -3944,7 +3437,7 @@ var ChoreTrackerLiteCard = class extends i4 {
   }
   _renderMemberPanel(memberId) {
     const m2 = (this._data.members || []).find((x2) => x2.id === memberId);
-    if (!m2) return b2`<div class="empty">${this._t("member_not_found")}</div>`;
+    if (!m2) return b2`<div class="empty">Member not found.</div>`;
     const chores = this._memberChoresToday(m2.id);
     return b2`
       <div class="chores-list">
@@ -3954,13 +3447,13 @@ var ChoreTrackerLiteCard = class extends i4 {
       return b2`
           <div class="chore-item ${pending ? "pending" : completed ? "completed" : ""}">
             <button class="chore-check ${pending ? "pending" : completed ? "checked" : ""}"
-              aria-label=${pending ? this._t("cancel_pending") : completed ? this._t("mark_incomplete") : this._t("mark_complete")}
+              aria-label=${pending ? "Cancel approval request" : completed ? "Mark incomplete" : "Mark complete"}
               @click=${() => this._toggleChore(c4.id, m2.id)}>${pending ? "\u23F3" : completed ? "\u2714" : ""}</button>
             <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
             <div class="chore-body"><span class="chore-title">${c4.title}</span></div>
           </div>
         `;
-    }) : b2`<div class="empty">${this._memberChoresAll(m2.id).length ? this._t("nothing_due_today") : this._t("no_chores_assigned")}</div>`}
+    }) : b2`<div class="empty">${this._memberChoresAll(m2.id).length ? "\u{1F389} Nothing due today!" : "No chores assigned yet!"}</div>`}
       </div>
     `;
   }
@@ -4068,15 +3561,15 @@ var ChoreTrackerLiteCard = class extends i4 {
     const tab = this._uiState.adminTab;
     return b2`
       <div class="header">
-        <span class="header-title">${this._t("admin_console")}</span>
-        <button class="icon-btn" title=${password === "" ? this._t("close") : "Lock"}
+        <span class="header-title">Admin Console</span>
+        <button class="icon-btn" title=${password === "" ? "Close" : "Lock"}
           @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>${password === "" ? "\u2715" : "\u{1F512}"}</button>
       </div>
       <div class="tab-bar admin-tabs">
         ${["chores", "members"].map((t3) => b2`
           <button class="member-tab ${tab === t3 ? "active" : ""}"
             @click=${() => this._setState({ adminTab: t3, editingChore: null, editingMember: null, resettingChore: null })}>
-            ${t3 === "chores" ? this._t("chores") : this._t("members")}
+            ${t3 === "chores" ? "Chores" : "Members"}
           </button>
         `)}
       </div>
@@ -4092,12 +3585,14 @@ var ChoreTrackerLiteCard = class extends i4 {
     const resettable = (chore.assignedTo || []).map((id) => (this._data.members || []).find((m2) => m2.id === id)).filter((m2) => m2 && (chore.memberStates?.[m2.id]?.completed || chore.memberStates?.[m2.id]?.pending));
     const selected = (this._uiState.resetSelected || []).filter((id) => resettable.some((m2) => m2.id === id));
     const close = () => this._setState({ resettingChore: null, resetSelected: [] });
-    const toggle = (id) => this._setState({ resetSelected: selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id] });
+    const toggle = (id) => this._setState({
+      resetSelected: selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]
+    });
     return b2`
       <div class="modal-overlay" @click=${close}>
         <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-          <div class="modal-title">🔄 ${this._t("reset_completion")}: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
-          <div class="modal-subtitle">${resettable.length ? this._t("who_reset") : this._t("reset_nothing")}</div>
+          <div class="modal-title">🔄 Reset completion: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
+          <div class="modal-subtitle">${resettable.length ? "Select who to reset for this chore:" : "No one has completed or requested this chore, so there is nothing to reset."}</div>
           <div class="modal-members">
             ${resettable.map((m2) => b2`
               <label class="modal-member-btn reset-row ${selected.includes(m2.id) ? "selected" : ""}">
@@ -4109,8 +3604,8 @@ var ChoreTrackerLiteCard = class extends i4 {
           </div>
           <div class="form-actions">
             <button class="danger-btn" ?disabled=${!selected.length}
-              @click=${() => this._resetChoreForMembers(chore.id, selected)}>${this._t("reset_selected", { n: selected.length })}</button>
-            <button class="secondary-btn" @click=${close}>${this._t("close")}</button>
+              @click=${() => this._resetChoreForMembers(chore.id, selected)}>Reset selected (${selected.length})</button>
+            <button class="secondary-btn" @click=${close}>Close</button>
           </div>
         </div>
       </div>
@@ -4119,18 +3614,18 @@ var ChoreTrackerLiteCard = class extends i4 {
   _renderAdminLogin() {
     return b2`
       <div class="header">
-        <button class="back-btn" @click=${() => this._setState({ view: "main" })}>← ${this._t("back")}</button>
-        <span class="header-title">${this._t("admin_console")}</span>
+        <button class="back-btn" @click=${() => this._setState({ view: "main" })}>← Back</button>
+        <span class="header-title">Admin Console</span>
       </div>
       <div class="admin-login">
         <div class="login-icon">🔐</div>
-        <div class="login-title">${this._t("enter_admin_password")}</div>
-        <input class="admin-input" id="admin-password" type="password" placeholder=${this._t("password")}
+        <div class="login-title">Enter Admin Password</div>
+        <input class="admin-input" id="admin-password" type="password" placeholder="Password"
           @keydown=${(e4) => {
       if (e4.key === "Enter") this._adminLogin();
     }} />
         <div class="login-error">${this._loginError}</div>
-        <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t("unlock")}</button>
+        <button class="primary-btn" @click=${() => this._adminLogin()}>Unlock</button>
       </div>
     `;
   }
@@ -4140,7 +3635,7 @@ var ChoreTrackerLiteCard = class extends i4 {
       this._loginError = "";
       this._setState({ adminUnlocked: true });
     } else {
-      this._loginError = this._t("incorrect_password");
+      this._loginError = "Incorrect password.";
       this.requestUpdate();
     }
   }
@@ -4165,7 +3660,7 @@ var ChoreTrackerLiteCard = class extends i4 {
     const armed = this._uiState.confirmKey === key;
     return b2`
       <button class="danger-btn ${armed ? "armed" : ""}" @click=${() => this._confirmThen(key, fn)}>
-        ${armed ? this._t("confirm") : label}
+        ${armed ? "Confirm?" : label}
       </button>
     `;
   }
@@ -4178,7 +3673,7 @@ var ChoreTrackerLiteCard = class extends i4 {
         <div class="emoji-input-row">
           <input class="form-input" id=${id} .value=${value || ""} />
           <button type="button" class="secondary-btn" aria-expanded="false"
-            @click=${(e4) => this._toggleEmojiPicker(e4, id)}>${this._t("pick_emoji")}</button>
+            @click=${(e4) => this._toggleEmojiPicker(e4, id)}>Pick emoji</button>
         </div>
         <div class="emoji-picker" hidden></div>
       </div>
@@ -4189,10 +3684,9 @@ var ChoreTrackerLiteCard = class extends i4 {
     const container = button.closest(".emoji-field").querySelector(".emoji-picker");
     container.hidden = !container.hidden;
     if (!container.hidden && !container.firstChild) {
-      const language = String(this._tLang || "en").toLowerCase().split("-")[0];
       container.appendChild(new $efa000751917694d$export$2e2bcd8739ae039({
         data: native_default,
-        i18n: EMOJI_PICKER_I18N[language],
+        locale: "en",
         dynamicWidth: true,
         previewPosition: "none",
         onEmojiSelect: (emoji) => {
@@ -4288,23 +3782,23 @@ var ChoreTrackerLiteCard = class extends i4 {
       if (!startChoices.includes(draft.start)) startChoices.unshift(draft.start);
       return b2`
         <div class="edit-form" @input=${this._updateChoreDraft} @change=${this._updateChoreDraft}>
-          <div class="form-title">${isNew ? this._t("add_chore") : this._t("edit_chore")}</div>
-          <label>${this._t("title")}</label>
-          <input class="form-input" id="ec-title" .value=${draft.title} placeholder=${this._t("chore_name")} />
-          <label for="ec-emoji">${this._t("emoji_override")}</label>
+          <div class="form-title">${isNew ? "Add Chore" : "Edit Chore"}</div>
+          <label>Title</label>
+          <input class="form-input" id="ec-title" .value=${draft.title} placeholder="Chore name" />
+          <label for="ec-emoji">Emoji (optional override)</label>
           ${this._emojiInput("ec-emoji", draft.emoji)}
-          <label>${this._t("recurrence")}</label>
+          <label>Recurrence</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}>
-            <option value="none">${this._t("recur_none")}</option>
-            <option value="daily">🔁 ${this._t("recur_daily")}</option>
-            <option value="weekdays">🔁 ${this._t("recur_weekdays")}</option>
-            <option value="weekly">🔁 ${this._t("recur_weekly")}</option>
-            <option value="biweekly">🔁 ${this._t("recur_biweekly")}</option>
-            <option value="monthly">🔁 ${this._t("recur_monthly")}</option>
+            <option value="none">One-time / No reset</option>
+            <option value="daily">🔁 Daily (resets every day)</option>
+            <option value="weekdays">🔁 Weekdays (Mon–Fri)</option>
+            <option value="weekly">🔁 Only on chosen days</option>
+            <option value="biweekly">🔁 Every 2 weeks</option>
+            <option value="monthly">🔁 Monthly</option>
           </select>
           ${recurrence === "weekly" ? b2`
             <div class="assign-list">
-              ${this._t("days").map((day, i5) => b2`
+              ${DAYS.map((day, i5) => b2`
                 <label class="assign-item">
                   <input type="checkbox" id="ec-day-${i5}" .checked=${draft.recurrenceDays.includes(i5)} />
                   ${day}
@@ -4313,34 +3807,34 @@ var ChoreTrackerLiteCard = class extends i4 {
             </div>
           ` : A}
           ${recurrence === "biweekly" ? b2`
-            <label>${this._t("biweek_on")}</label>
+            <label>On</label>
             <select class="form-input" id="ec-bday">
-              ${this._t("days").map((name, i5) => b2`
+              ${DAYS.map((name, i5) => b2`
                 <option value=${i5} ?selected=${i5 === draft.biweekDay}>${name}</option>
               `)}
             </select>
-            <label>${this._t("first_due")}</label>
+            <label>Starting</label>
             <select class="form-input" id="ec-start">
               ${startChoices.map((date) => b2`
                 <option value=${date} ?selected=${date === draft.start}>
-                  ${utcDate(date).toLocaleDateString(this._tLang, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}
+                  ${utcDate(date).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}
                 </option>
               `)}
             </select>
           ` : A}
           ${recurrence === "monthly" ? b2`
-            <label>${this._t("monthly_on")}</label>
+            <label>On the</label>
             <div style="display:flex; gap:8px">
               <select class="form-input" id="ec-mweek">
                 ${[0, 1, 2, 3, 4, 5].map((week) => b2`
-                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${this._t("week_" + week)}</option>
+                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${MONTHLY_WEEKS[week]}</option>
                 `)}
               </select>
               ${draft.monthlyWeek === 0 ? b2`
                 <input class="form-input" id="ec-mdate" type="number" min="1" max="31" .value=${String(draft.monthlyDate)} />
               ` : b2`
                 <select class="form-input" id="ec-mweekday">
-                  ${this._t("days").map((name, i5) => b2`
+                  ${DAYS.map((name, i5) => b2`
                     <option value=${i5} ?selected=${i5 === draft.monthlyWeekday}>${name}</option>
                   `)}
                 </select>
@@ -4349,22 +3843,22 @@ var ChoreTrackerLiteCard = class extends i4 {
           ` : A}
           <label class="assign-item">
             <input type="checkbox" id="ec-require-approval" .checked=${draft.requireApproval} ?disabled=${globalApproval} />
-            ${this._t("require_chore_approval")}
+            Require approval for this chore
           </label>
-          ${globalApproval ? b2`<span class="form-hint">${this._t("global_approval_hint")}</span>` : A}
-          <label>${this._t("assign_to")}</label>
+          ${globalApproval ? b2`<span class="form-hint">Approval is required for all chores. This chore’s setting is preserved.</span>` : A}
+          <label>Assign To</label>
           <div class="assign-list">
             ${members.length ? members.map((m2) => b2`
               <label class="assign-item">
                 <input type="checkbox" id="assign-${m2.id}" .checked=${draft.assignedTo.includes(m2.id)} />
                 ${m2.name}
               </label>
-            `) : b2`<span class="empty-inline">${this._t("add_members_first")}</span>`}
+            `) : b2`<span class="empty-inline">Add members first.</span>`}
           </div>
           <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveChore(editing)}>${this._t("save")}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
-            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, this._t("delete"), () => this._deleteChore(editing)) : A}
+            <button class="primary-btn" @click=${() => this._saveChore(editing)}>Save</button>
+            <button class="secondary-btn" @click=${() => this._cancelEdit()}>Cancel</button>
+            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, "Delete", () => this._deleteChore(editing)) : A}
           </div>
         </div>
       `;
@@ -4383,11 +3877,11 @@ var ChoreTrackerLiteCard = class extends i4 {
       e4.target.checked = globalApproval;
       this._callService("set_settings", { require_approval: requireApproval });
     }} />
-          ${this._t("require_global_approval")}
+          Require approval for all chores
         </label>
         ${showPending ? b2`
-          <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
-          ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
+          <div class="section-label">⏳ Pending approval (${pending.length})</div>
+          ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">Nothing waiting for approval. When a member marks a chore done, it will appear here.</div>` : A}
           ${pending.map(({ chore, member }) => b2`
             <div class="admin-item pending-item">
               <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
@@ -4396,23 +3890,23 @@ var ChoreTrackerLiteCard = class extends i4 {
                 <div class="admin-item-meta">${member.avatar || ""} ${member.name}</div>
               </div>
               <div class="admin-item-actions">
-                <button class="icon-btn approve" title=${this._t("approve")} aria-label=${this._t("approve")}
+                <button class="icon-btn approve" title="Approve" aria-label="Approve"
                   @click=${() => this._callService("approve_chore", { chore_id: chore.id, member_id: member.id })}>✔</button>
-                <button class="icon-btn reject" title=${this._t("reject")} aria-label=${this._t("reject")}
+                <button class="icon-btn reject" title="Reject" aria-label="Reject"
                   @click=${() => this._callService("reject_chore", { chore_id: chore.id, member_id: member.id })}>✖</button>
               </div>
             </div>
           `)}
         ` : A}
-        <button class="primary-btn full-btn" @click=${() => this._startEditChore("new")}>+ ${this._t("add_chore")}</button>
+        <button class="primary-btn full-btn" @click=${() => this._startEditChore("new")}>+ Add Chore</button>
         <div class="chore-order-list">
           ${chores.map((c4) => {
       const assignedNames = (c4.assignedTo || []).map((id) => members.find((m2) => m2.id === id)?.name).filter(Boolean).join(", ");
       const recurLabel = c4.recurrence && c4.recurrence !== "none" ? ` \xB7 ${this._recurLabel(c4)}` : "";
       return b2`
               <div class="admin-item chore-order-item" data-chore-id=${c4.id}>
-                <span class="chore-drag-handle" aria-label=${this._t("drag_chore")}
-                  title=${this._t("drag_chore")}
+                <span class="chore-drag-handle" aria-label="Drag to reorder"
+                  title="Drag to reorder"
                   @pointerdown=${(e4) => this._startChoreDrag(e4, c4.id)}
                   @pointermove=${this._moveChoreDrag}
                   @pointerup=${(e4) => this._endChoreDrag(true, e4)}
@@ -4421,18 +3915,18 @@ var ChoreTrackerLiteCard = class extends i4 {
                 <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
                 <div class="admin-item-info">
                   <div class="admin-item-title">${c4.title}</div>
-                  <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${recurLabel}</div>
+                  <div class="admin-item-meta">${assignedNames || "Unassigned"}${recurLabel}</div>
                 </div>
                 <div class="admin-item-actions">
                   <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
-                  <button class="icon-btn dark" title=${this._t("reset_completion")}
+                  <button class="icon-btn dark" title="Reset completion"
                     @click=${() => this._setState({ resettingChore: c4.id, resetSelected: [] })}>🔄</button>
                 </div>
               </div>
             `;
     })}
         </div>
-        ${chores.length === 0 ? b2`<div class="empty">${this._t("no_chores_yet")}</div>` : A}
+        ${chores.length === 0 ? b2`<div class="empty">No chores yet.</div>` : A}
       </div>
     `;
   }
@@ -4482,22 +3976,22 @@ var ChoreTrackerLiteCard = class extends i4 {
       const member = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
       return b2`
         <div class="edit-form">
-          <div class="form-title">${isNew ? this._t("add_member") : this._t("edit_member")}</div>
-          <label>${this._t("name")}</label>
-          <input class="form-input" id="em-name" .value=${member.name || ""} placeholder=${this._t("name")} />
-          <label>${this._t("avatar")}</label>
+          <div class="form-title">${isNew ? "Add Member" : "Edit Member"}</div>
+          <label>Name</label>
+          <input class="form-input" id="em-name" .value=${member.name || ""} placeholder="Name" />
+          <label>Avatar (emoji or initials)</label>
           <input class="form-input" id="em-avatar" .value=${member.avatar || ""} placeholder="e.g. 👦 or JD" />
           <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveMember(editing)}>${this._t("save")}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
-            ${!isNew ? this._dangerBtn(`del-member:${editing}`, this._t("delete"), () => this._deleteMember(editing)) : A}
+            <button class="primary-btn" @click=${() => this._saveMember(editing)}>Save</button>
+            <button class="secondary-btn" @click=${() => this._cancelEdit()}>Cancel</button>
+            ${!isNew ? this._dangerBtn(`del-member:${editing}`, "Delete", () => this._deleteMember(editing)) : A}
           </div>
         </div>
       `;
     }
     return b2`
       <div class="admin-section">
-        <button class="primary-btn full-btn" @click=${() => this._setState({ editingMember: "new" })}>+ ${this._t("add_member")}</button>
+        <button class="primary-btn full-btn" @click=${() => this._setState({ editingMember: "new" })}>+ Add Member</button>
         ${members.map((m2) => b2`
           <div class="admin-item">
             <span class="tab-avatar small-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
@@ -4507,7 +4001,7 @@ var ChoreTrackerLiteCard = class extends i4 {
             </div>
           </div>
         `)}
-        ${members.length === 0 ? b2`<div class="empty">${this._t("no_members_yet")}</div>` : A}
+        ${members.length === 0 ? b2`<div class="empty">No members yet.</div>` : A}
       </div>
     `;
   }
@@ -4862,11 +4356,6 @@ var ChoreTrackerLiteCardEditor = class extends i4 {
             @input=${() => this._valueChanged()} />
           <span class="hint">Gate for the parent console. Leave blank to skip the password prompt. Not a security boundary — anyone who can edit the dashboard can see it.</span>
         </label>
-        <label>Language (advanced)
-          <input id="cfg-language" .value=${this._config.language || ""} placeholder="auto-detected"
-            @input=${() => this._valueChanged()} />
-          <span class="hint">Leave empty to follow your Home Assistant user language.</span>
-        </label>
       </div>
     `;
   }
@@ -4875,9 +4364,6 @@ var ChoreTrackerLiteCardEditor = class extends i4 {
     const config = { ...this._config };
     config.title = get("cfg-title") || "Chore Tracker Lite";
     config.admin_password = this.shadowRoot.getElementById("cfg-password")?.value ?? "1234";
-    const language = get("cfg-language");
-    if (language) config.language = language;
-    else delete config.language;
     this._config = config;
     this.dispatchEvent(new CustomEvent("config-changed", {
       detail: { config },

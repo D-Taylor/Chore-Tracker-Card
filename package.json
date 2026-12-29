@@ -1,6 +1,6 @@
 {
   "name": "chore-tracker-lite-card",
-  "version": "3.0.0",
+  "version": "1.0.0",
   "description": "Home Assistant custom card for tracking family chores",
   "license": "MIT",
   "type": "module",
