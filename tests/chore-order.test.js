@@ -10,7 +10,7 @@ globalThis.customElements = {
 globalThis.window = {};
 
 const { outputFiles } = await build({
-  entryPoints: ['src/chore-tracker-card.js'],
+  entryPoints: ['src/chore-tracker-lite-card.js'],
   bundle: true,
   write: false,
   format: 'esm',
@@ -30,7 +30,7 @@ const { outputFiles } = await build({
   }],
 });
 await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
-const Card = elements.get('chore-tracker-card');
+const Card = elements.get('chore-tracker-lite-card');
 
 function setupDrag(id, x, y) {
   const rows = ['a', 'b', 'c', 'd'].map((choreId, index) => {
@@ -46,11 +46,14 @@ function setupDrag(id, x, y) {
     };
   });
   const card = Object.create(Card.prototype);
-  card._data = { chores: rows.map(row => ({ id: row.dataset.choreId })) };
-  card._saveData = () => card.saves++;
-  card.requestUpdate = () => card.updates++;
-  card.saves = 0;
-  card.updates = 0;
+  const chores = rows.map(row => ({ id: row.dataset.choreId }));
+  Object.defineProperty(card, '_data', { value: { chores } });
+  card._callService = async (service, data) => {
+    card.calls.push({ service, data });
+    return true;
+  };
+  card.requestUpdate = () => {};
+  card.calls = [];
   card._choreDrag = {
     id, x, y, pointerId: 1, active: true, frame: null,
     handle: { hasPointerCapture: () => false },
@@ -59,30 +62,29 @@ function setupDrag(id, x, y) {
       getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 110 }),
     },
   };
-  return { card, rows };
+  return { card, rows, chores };
 }
 
-test('dragging moves chores across multiple positions and saves once', () => {
-  for (const [id, y, expected] of [
-    ['a', 108, ['b', 'c', 'd', 'a']],
-    ['d', 1, ['d', 'a', 'b', 'c']],
-    ['a', 80, ['b', 'c', 'a', 'd']],
+test('dragging chores to another position calls one atomic reorder service', async () => {
+  for (const [id, y, targetIndex] of [
+    ['a', 108, 3],
+    ['d', 1, 0],
+    ['a', 80, 2],
   ]) {
-    const { card } = setupDrag(id, 50, y);
-    card._endChoreDrag(true, { pointerId: 1, clientX: 50, clientY: y });
-    assert.deepEqual(card._data.chores.map(chore => chore.id), expected);
-    assert.equal(card.saves, 1);
-    assert.equal(card.updates, 1);
+    const { card, chores } = setupDrag(id, 50, y);
+    await card._endChoreDrag(true, { pointerId: 1, clientX: 50, clientY: y });
+    assert.deepEqual(card.calls, [{
+      service: 'reorder_chore',
+      data: { chore_id: id, target_index: targetIndex },
+    }]);
+    assert.deepEqual(chores.map(chore => chore.id), ['a', 'b', 'c', 'd']);
   }
 });
 
-test('cancelled, unchanged and out-of-list drops do not save', () => {
+test('cancelled, unchanged, and out-of-list drops do not reorder', async () => {
   for (const [commit, x, y] of [[false, 50, 108], [true, 50, 1], [true, 150, 108]]) {
-    const { card, rows } = setupDrag('a', x, y);
-    card._updateChoreDropTarget(card._choreDrag);
-    card._endChoreDrag(commit, { pointerId: 1, clientX: x, clientY: y });
-    assert.deepEqual(card._data.chores.map(chore => chore.id), ['a', 'b', 'c', 'd']);
-    assert.equal(card.saves, 0);
-    assert.equal(rows.some(row => row.classList.contains('drop-before') || row.classList.contains('drop-after')), false);
+    const { card } = setupDrag('a', x, y);
+    await card._endChoreDrag(commit, { pointerId: 1, clientX: x, clientY: y });
+    assert.deepEqual(card.calls, []);
   }
 });

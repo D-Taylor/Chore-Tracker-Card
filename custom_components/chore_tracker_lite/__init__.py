@@ -1,4 +1,4 @@
-"""Chore Tracker integration.
+"""Chore Tracker Lite integration.
 
 Stores the family's chore data in Home Assistant rather than in the Lovelace
 dashboard config. The card reads an entity and writes through services, so
@@ -17,11 +17,11 @@ from homeassistant.helpers.event import async_track_time_change
 from .const import DOMAIN
 from .frontend import async_setup_frontend
 from .services import (
-    ChoreTrackerServices,
+    ChoreTrackerLiteServices,
     async_register_services,
     async_unregister_services,
 )
-from .store import ChoreTrackerStore
+from .store import ChoreTrackerLiteStore
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,10 +29,10 @@ PLATFORMS = [Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    store = ChoreTrackerStore(hass)
+    store = ChoreTrackerLiteStore(hass)
     await store.async_load()
 
-    services = ChoreTrackerServices(hass, store, entry.entry_id)
+    services = ChoreTrackerLiteServices(hass, store, entry.entry_id)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "store": store,
         "services": services,
@@ -55,7 +55,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     _LOGGER.info(
-        "chore_tracker: ready with %s members and %s chores",
+        "chore_tracker_lite: ready with %s members and %s chores",
         len(store.data.get("members", [])),
         len(store.data.get("chores", [])),
     )

@@ -1,0 +1,263 @@
+# Service definitions for the Chore Tracker Lite integration.
+
+toggle_chore:
+  name: Toggle a chore
+  description: Check or uncheck a chore, or request or cancel approval.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    member_id:
+      required: true
+      selector:
+        text:
+
+approve_chore:
+  name: Approve a chore
+  description: Approve a member's pending chore.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    member_id:
+      required: true
+      selector:
+        text:
+
+reject_chore:
+  name: Reject a chore
+  description: Reject a member's pending chore.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    member_id:
+      required: true
+      selector:
+        text:
+
+reset_chore:
+  name: Reset a chore
+  description: Clear completion and pending status for one, selected, or all assigned members.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    member_id:
+      description: One assigned member (omit to reset all).
+      selector:
+        text:
+    member_ids:
+      description: A list of assigned members (instead of member_id).
+      selector:
+        object:
+
+add_chore:
+  name: Add a chore
+  description: Add a chore.
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    emoji:
+      required: false
+      selector:
+        text:
+    recurrence:
+      required: false
+      selector:
+        select:
+          options:
+            - none
+            - daily
+            - weekdays
+            - weekly
+            - biweekly
+            - monthly
+    recurrence_days:
+      name: Recurrence days
+      description: Weekdays the chore repeats on (0=Sunday .. 6=Saturday), used when recurrence is weekly.
+      required: false
+      selector:
+        object:
+    recurrence_start:
+      name: Biweekly anchor
+      description: First due date for a biweekly chore.
+      selector:
+        date:
+    monthly_week:
+      name: Monthly week
+      description: 0 for day of month, 1-4 for nth weekday, 5 for last weekday.
+      selector:
+        number:
+          min: 0
+          max: 5
+          mode: box
+    monthly_day:
+      name: Monthly day
+      description: Day of month (1-31), or weekday (0=Sunday to 6=Saturday).
+      selector:
+        number:
+          min: 0
+          max: 31
+          mode: box
+    assigned_to:
+      required: false
+      selector:
+        object:
+    require_approval:
+      required: false
+      selector:
+        boolean:
+
+update_chore:
+  name: Update a chore
+  description: Update a chore.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    title:
+      required: false
+      selector:
+        text:
+    emoji:
+      required: false
+      selector:
+        text:
+    recurrence:
+      required: false
+      selector:
+        select:
+          options:
+            - none
+            - daily
+            - weekdays
+            - weekly
+            - biweekly
+            - monthly
+    recurrence_days:
+      name: Recurrence days
+      description: Weekdays the chore repeats on (0=Sunday .. 6=Saturday), used when recurrence is weekly.
+      required: false
+      selector:
+        object:
+    recurrence_start:
+      name: Biweekly anchor
+      description: First due date for a biweekly chore.
+      selector:
+        date:
+    monthly_week:
+      name: Monthly week
+      description: 0 for day of month, 1-4 for nth weekday, 5 for last weekday.
+      selector:
+        number:
+          min: 0
+          max: 5
+          mode: box
+    monthly_day:
+      name: Monthly day
+      description: Day of month (1-31), or weekday (0=Sunday to 6=Saturday).
+      selector:
+        number:
+          min: 0
+          max: 31
+          mode: box
+    assigned_to:
+      required: false
+      selector:
+        object:
+    require_approval:
+      required: false
+      selector:
+        boolean:
+
+delete_chore:
+  name: Delete a chore
+  description: Delete a chore.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+
+reorder_chore:
+  name: Reorder chores
+  description: Move a chore to a new position in the shared chore list.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    target_index:
+      name: Target position
+      description: Zero-based position in the chore list after moving.
+      selector:
+        number:
+          min: 0
+          mode: box
+    delta:
+      name: Position offset
+      description: Swap with the chore at this offset instead of using target_index.
+      selector:
+        number:
+          mode: box
+
+add_member:
+  name: Add a family member
+  description: Add a family member.
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    avatar:
+      required: false
+      selector:
+        text:
+
+update_member:
+  name: Update a family member
+  description: Update a family member.
+  fields:
+    member_id:
+      required: true
+      selector:
+        text:
+    name:
+      required: false
+      selector:
+        text:
+    avatar:
+      required: false
+      selector:
+        text:
+
+delete_member:
+  name: Delete a family member
+  description: Delete a family member.
+  fields:
+    member_id:
+      required: true
+      selector:
+        text:
+
+set_settings:
+  name: Set approval settings
+  description: Set whether all chores require approval.
+  fields:
+    require_approval:
+      required: true
+      selector:
+        boolean:
+
+run_daily_maintenance:
+  name: Run the daily reset now
+  description: Reset recurring chores due today and retire finished one-offs.
+  fields: {}

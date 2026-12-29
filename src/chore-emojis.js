@@ -56,6 +56,6 @@ export function cacheChoreEmoji(chore) {
 }
 
 export function cacheChoreEmojis(data) {
-  for (const chore of [...(data.chores || []), ...(data.pool || [])]) cacheChoreEmoji(chore);
+  for (const chore of data.chores || []) cacheChoreEmoji(chore);
   return data;
 }

@@ -118,15 +118,15 @@ page.on('pageerror', e => errors.push(String(e)));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
 await page.setContent(HARNESS);
-await page.addScriptTag({ path: join(root, 'custom_components', 'chore_tracker', 'www', 'chore-tracker-card.js'), type: 'module' });
-await page.waitForFunction(() => !!customElements.get('chore-tracker-card'));
+await page.addScriptTag({ path: join(root, 'custom_components', 'chore_tracker_lite', 'www', 'chore-tracker-lite-card.js'), type: 'module' });
+await page.waitForFunction(() => !!customElements.get('chore-tracker-lite-card'));
 
 await page.evaluate((sample) => {
   // Minimal ha-card stand-in so the card renders outside Home Assistant
   if (!customElements.get('ha-card')) {
     customElements.define('ha-card', class extends HTMLElement {});
   }
-  const el = document.createElement('chore-tracker-card');
+  const el = document.createElement('chore-tracker-lite-card');
   el.setConfig({
     title: 'Family Chores',
     admin_password: '1234',
@@ -139,12 +139,12 @@ await page.evaluate((sample) => {
 
 await page.waitForTimeout(600);
 
-const card = page.locator('chore-tracker-card');
+const card = page.locator('chore-tracker-lite-card');
 const shots = [];
 
 // 1. Member view (Jordan — has a pending chore and a live streak)
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.activeTab = 'm4';
   el.requestUpdate();
 });
@@ -154,7 +154,7 @@ shots.push('01-member.png');
 
 // 2. Wallet / rewards modal
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.walletMember = 'm4';
   el._state.walletView = 'menu';
   el.requestUpdate();
@@ -164,7 +164,7 @@ await card.screenshot({ path: join(outDir, '02-wallet.png') });
 shots.push('02-wallet.png');
 
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.walletView = 'rewards';
   el.requestUpdate();
 });
@@ -174,7 +174,7 @@ shots.push('03-rewards.png');
 
 // 3. Available chores
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.walletMember = null;
   el._state.activeTab = 'pool';
   el.requestUpdate();
@@ -185,7 +185,7 @@ shots.push('04-pool.png');
 
 // 4. Admin console — chores tab with a pending approval
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.view = 'admin';
   el._state.adminUnlocked = true;
   el._state.adminTab = 'chores';
@@ -197,7 +197,7 @@ shots.push('05-admin-chores.png');
 
 // 5. Admin console — member editor with adjustable balances
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.adminTab = 'members';
   el._state.editingMember = 'm4';
   el.requestUpdate();
@@ -207,14 +207,14 @@ await card.screenshot({ path: join(outDir, '08-admin-member.png') });
 shots.push('08-admin-member.png');
 
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.editingMember = null;
   el.requestUpdate();
 });
 
 // 6. Admin console — rewards catalog
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.adminTab = 'rewards';
   el.requestUpdate();
 });
@@ -224,7 +224,7 @@ shots.push('06-admin-rewards.png');
 
 // Light theme pass — the empty checkbox and text must read on both
 await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   el._state.view = 'main';
   el._state.activeTab = 'm4';
   el.requestUpdate();
@@ -245,7 +245,7 @@ shots.push('07-light-theme.png');
 
 // Verify day-scoping: a chore set for another weekday must not appear today
 const dayCheck = await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   return el._getMemberChores('m4').map(c => c.title);
 });
 const expectVisible = ['Take Out Trash', 'Sort Recycling (done today)'];
@@ -266,7 +266,7 @@ console.log(`Visible today: ${dayCheck.join(', ')}`);
 // Verify the streak override lands on exactly the value an admin types,
 // including crediting days that were never approved.
 const streakCheck = await page.evaluate(() => {
-  const el = document.querySelector('chore-tracker-card');
+  const el = document.querySelector('chore-tracker-lite-card');
   const member = el._data.members.find(m => m.id === 'm4');
   const before = el._streakInfo(member).length;
   const results = { before, set: {} };
@@ -289,16 +289,16 @@ for (const [target, actual] of Object.entries(streakCheck.set)) {
 const intCheck = await page.evaluate(async (sample) => {
   const calls = [];
   const ws = [];
-  const entity = { entity_id: 'sensor.chore_tracker_data', state: '1',
+  const entity = { entity_id: 'sensor.chore_tracker_lite_data', state: '1',
     attributes: JSON.parse(JSON.stringify(sample)) };
   const hass = {
     locale: { language: 'en' }, language: 'en',
-    states: { 'sensor.chore_tracker_data': entity },
+    states: { 'sensor.chore_tracker_lite_data': entity },
     callService: async (d, s, data) => { calls.push([d, s, data]); },
     callWS: async (m) => { ws.push(m.type); return {}; },
     connection: { subscribeEvents: () => {} },
   };
-  const el = document.createElement('chore-tracker-card');
+  const el = document.createElement('chore-tracker-lite-card');
   el.setConfig({ title: 'Int', admin_password: '1', storage_key: 'int-test' });
   el.hass = hass;
   document.getElementById('wrap').appendChild(el);
@@ -310,7 +310,7 @@ const intCheck = await page.evaluate(async (sample) => {
   // Simulate another device saving: a fresh entity object arrives
   const updated = JSON.parse(JSON.stringify(entity.attributes));
   updated.members[0].name = 'Sarah-from-tablet';
-  el.hass = { ...hass, states: { 'sensor.chore_tracker_data': { ...entity, attributes: updated } } };
+  el.hass = { ...hass, states: { 'sensor.chore_tracker_lite_data': { ...entity, attributes: updated } } };
   await new Promise(r => setTimeout(r, 100));
   const adopted = el._data.members[0].name;
   el.remove();
@@ -319,36 +319,10 @@ const intCheck = await page.evaluate(async (sample) => {
 }, SAMPLE);
 console.log('Integration mode:', JSON.stringify(intCheck));
 if (intCheck.loadedMembers !== 4) errors.push('Integration: did not load members from the entity');
-if (!intCheck.saved) errors.push('Integration: toggle did not call chore_tracker.save_data');
+if (!intCheck.saved) errors.push('Integration: toggle did not call chore_tracker_lite.save_data');
 if (intCheck.savedToggle !== true) errors.push('Integration: saved data did not include the toggle');
 if (intCheck.ws.includes('lovelace/config/save')) errors.push('Integration: still wrote the dashboard config');
 if (intCheck.adopted !== 'Sarah-from-tablet') errors.push('Integration: did not adopt an update from another device');
-
-// First run after installing: empty integration + old dashboard data
-// -> the card must hand the old data to import_data exactly once.
-const importCheck = await page.evaluate(async (sample) => {
-  const calls = [];
-  const hass = {
-    locale: { language: 'en' }, language: 'en',
-    states: { 'sensor.chore_tracker_data': { entity_id: 'sensor.chore_tracker_data', state: '0',
-      attributes: { members: [], chores: [], pool: [], rewards: [], history: [], settings: {} } } },
-    callService: async (d, s, data) => { calls.push(s); },
-    callWS: async () => ({}), connection: { subscribeEvents: () => {} },
-  };
-  const el = document.createElement('chore-tracker-card');
-  el.setConfig({ title: 'Imp', storage_key: 'imp-test', data: sample });
-  el.hass = hass;
-  document.getElementById('wrap').appendChild(el);
-  await new Promise(r => setTimeout(r, 200));
-  el.hass = { ...hass };  // a second hass push must not re-import
-  await new Promise(r => setTimeout(r, 100));
-  const shown = el._data.members.length;
-  el.remove();
-  return { imports: calls.filter(c => c === 'import_data').length, shown };
-}, SAMPLE);
-console.log('Import:', JSON.stringify(importCheck));
-if (importCheck.imports !== 1) errors.push(`Import: expected exactly 1 import_data call, got ${importCheck.imports}`);
-if (importCheck.shown !== 4) errors.push('Import: old data not shown while the import completes');
 
 await browser.close();
 

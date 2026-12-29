@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Chore Tracker Lite",
+        "description": "Sets up independent chore storage for Chore Tracker Lite. Data from another integration is not transferred automatically."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Chore Tracker Lite is already set up."
+    }
+  }
+}

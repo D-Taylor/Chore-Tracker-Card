@@ -1,11 +1,11 @@
 {
-  "domain": "chore_tracker",
-  "name": "Chore Tracker",
+  "domain": "chore_tracker_lite",
+  "name": "Chore Tracker Lite",
   "version": "2.2.12",
-  "documentation": "https://github.com/jrdutch/Chore-Tracker-Card",
-  "issue_tracker": "https://github.com/jrdutch/Chore-Tracker-Card/issues",
+  "documentation": "https://github.com/D-Taylor/Chore-Tracker-Card",
+  "issue_tracker": "https://github.com/D-Taylor/Chore-Tracker-Card/issues",
   "codeowners": [
-    "@jrdutch"
+    "@D-Taylor"
   ],
   "config_flow": true,
   "dependencies": [

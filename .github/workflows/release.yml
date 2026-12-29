@@ -26,8 +26,8 @@ jobs:
         run: |
           npm ci
           npm run build
-          node --check custom_components/chore_tracker/www/chore-tracker-card.js
-          python3 -m py_compile custom_components/chore_tracker/*.py
+          node --check custom_components/chore_tracker_lite/www/chore-tracker-lite-card.js
+          python3 -m py_compile custom_components/chore_tracker_lite/*.py
           python3 tests/test_logic.py
 
       - name: Create tag
@@ -43,30 +43,23 @@ jobs:
           tag_name: v${{ github.event.inputs.version }}
           name: v${{ github.event.inputs.version }}
           body: |
-            ## Chore Tracker Card v${{ github.event.inputs.version }}
+            ## Chore Tracker Lite v${{ github.event.inputs.version }}
 
-            A Home Assistant custom card for tracking family chores with points and allowance rewards.
+            A Home Assistant integration and card for a shared family chore checklist.
 
             ### Installation via HACS
-            1. HACS → ⋮ → Custom repositories → add `https://github.com/jrdutch/Chore-Tracker-Card` with category **Integration**
-            2. Install "Chore Tracker", then restart Home Assistant
-            3. Settings → Devices & services → Add integration → **Chore Tracker**
-            4. The card is installed and registered automatically
-
-            ### Upgrading from 1.x
-            Remove the old Frontend entry in HACS and its `/hacsfiles/...` dashboard resource, then follow the steps above. Your dashboards don't need editing, and existing chore data is imported the first time the card loads.
-
-            ### Card only (no integration)
-            Download `chore-tracker-card.js` below to `/config/www/` and add `/local/chore-tracker-card.js` as a JavaScript module resource. Without the integration the card stores data in the dashboard as in 1.x.
+            1. HACS → ⋮ → Custom repositories → add `https://github.com/D-Taylor/Chore-Tracker-Card` with category **Integration**
+            2. Install "Chore Tracker Lite", then restart Home Assistant
+            3. Settings → Devices & services → Add integration → **Chore Tracker Lite**
+            4. Add a card with type `custom:chore-tracker-lite-card`
 
             ### What's included
-            - Family member management with avatars, points, and allowance tracking
+            - Family member management with avatars
             - Assigned chores with per-member completion state
-            - Chore pool with claim gating (must finish current list first)
+            - Recurring chores and optional approval
             - Password-protected admin console
-            - Points and dollar rewards with auto-award on completion
             - Auto emoji matching from 60+ chore keywords; manual override available
             - Full Home Assistant theme support
-          files: custom_components/chore_tracker/www/chore-tracker-card.js
+          files: custom_components/chore_tracker_lite/www/chore-tracker-lite-card.js
           draft: false
           prerelease: false

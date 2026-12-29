@@ -17,7 +17,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
-      - run: node --check custom_components/chore_tracker/www/chore-tracker-card.js
+      - run: node --check custom_components/chore_tracker_lite/www/chore-tracker-lite-card.js
 
   hacs:
     name: HACS validation

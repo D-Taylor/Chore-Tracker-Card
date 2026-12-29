@@ -1,19 +1,19 @@
-"""Entities for Chore Tracker.
+"""Entities for Chore Tracker Lite.
 
 Two kinds:
 
-* ``sensor.chore_tracker_data`` carries the whole dataset in its attributes.
+* ``sensor.chore_tracker_lite_data`` carries the whole dataset in its attributes.
   This is what the card reads, and Home Assistant pushes attribute changes to
   every connected client for free — that is the live sync.
-* one sensor per member, whose numeric state is their points, so balances can
-  be graphed, used in conditions and shown on ordinary dashboard cards.
+* one sensor per member, whose state is their chores done today, so progress
+  can be graphed, used in conditions and shown on ordinary dashboard cards.
 """
 
 from __future__ import annotations
 
 import copy
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -25,15 +25,15 @@ from homeassistant.util import dt as dt_util
 
 from . import logic
 from .const import DOMAIN, SIGNAL_DATA_UPDATED
-from .store import ChoreTrackerStore
+from .store import ChoreTrackerLiteStore
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    store: ChoreTrackerStore = hass.data[DOMAIN][entry.entry_id]["store"]
+    store: ChoreTrackerLiteStore = hass.data[DOMAIN][entry.entry_id]["store"]
 
-    data_sensor = ChoreTrackerDataSensor(entry, store)
+    data_sensor = ChoreTrackerLiteDataSensor(entry, store)
     async_add_entities([data_sensor])
 
     known: set[str] = set()
@@ -44,7 +44,7 @@ async def async_setup_entry(
         current = {m["id"]: m for m in store.data.get("members") or []}
 
         added = [
-            ChoreTrackerMemberSensor(entry, store, member_id)
+            ChoreTrackerLiteMemberSensor(entry, store, member_id)
             for member_id in current
             if member_id not in known
         ]
@@ -71,17 +71,17 @@ async def async_setup_entry(
 def _device_info(entry: ConfigEntry) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
-        name="Chore Tracker",
-        manufacturer="Chore Tracker",
+        name="Chore Tracker Lite",
+        manufacturer="Chore Tracker Lite",
         entry_type=DeviceEntryType.SERVICE,
     )
 
 
-class ChoreTrackerBase(SensorEntity):
+class ChoreTrackerLiteBase(SensorEntity):
     _attr_should_poll = False
     _attr_has_entity_name = True
 
-    def __init__(self, entry: ConfigEntry, store: ChoreTrackerStore) -> None:
+    def __init__(self, entry: ConfigEntry, store: ChoreTrackerLiteStore) -> None:
         self._entry = entry
         self._store = store
         self._attr_device_info = _device_info(entry)
@@ -94,13 +94,13 @@ class ChoreTrackerBase(SensorEntity):
         )
 
 
-class ChoreTrackerDataSensor(ChoreTrackerBase):
+class ChoreTrackerLiteDataSensor(ChoreTrackerLiteBase):
     """The card's data source. Exclude from the recorder — see the README."""
 
     _attr_name = "Data"
     _attr_icon = "mdi:clipboard-list"
 
-    def __init__(self, entry: ConfigEntry, store: ChoreTrackerStore) -> None:
+    def __init__(self, entry: ConfigEntry, store: ChoreTrackerLiteStore) -> None:
         super().__init__(entry, store)
         self._attr_unique_id = f"{entry.entry_id}_data"
 
@@ -112,35 +112,33 @@ class ChoreTrackerDataSensor(ChoreTrackerBase):
     @property
     def extra_state_attributes(self) -> dict:
         data = self._store.data
-        history = data.get("history") or []
-        # A copy, never the store's own lists: the services change those lists in
-        # place, and Home Assistant only announces a new state when the new
-        # attributes differ from the old ones. Handing it the live lists made the
-        # old state change along with them, so a service call (a check-off, an
-        # approval) never reached the cards, and a card's next save_data put its
-        # stale copy back over it.
-        return copy.deepcopy({
-            "members": data.get("members") or [],
-            "chores": data.get("chores") or [],
-            "pool": data.get("pool") or [],
-            "rewards": data.get("rewards") or [],
-            "settings": data.get("settings") or {},
-            # Only the tail rides along; the full log stays out of attributes
-            # so the payload (and the recorder's row size) stays bounded.
-            # Full log (capped at HISTORY_MAX by the store) — the card saves
-            # the whole dataset back, so it must see all of it.
-            "history": history,
-        })
+        today = dt_util.now().date()
+        # A copy, never the store's own lists: the services change those lists
+        # in place, and Home Assistant only announces a new state when the
+        # new attributes differ from the old ones. Handing it the live lists
+        # made the old state change along with them, so a service call never
+        # reached the cards.
+        return copy.deepcopy(
+            {
+                "members": data.get("members") or [],
+                "chores": data.get("chores") or [],
+                "settings": data.get("settings") or {"require_approval": False},
+                "today": logic.date_key(today),
+                "due_chore_ids": [
+                    chore["id"] for chore in data.get("chores") or []
+                    if logic.is_chore_due_on(chore, today)
+                ],
+            }
+        )
 
 
-class ChoreTrackerMemberSensor(ChoreTrackerBase):
-    """Points as the state, with today's progress and streak as attributes."""
+class ChoreTrackerLiteMemberSensor(ChoreTrackerLiteBase):
+    """Chores done today as the state, with progress as attributes."""
 
     _attr_icon = "mdi:account-child"
-    _attr_native_unit_of_measurement = "points"
-    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "chores"
 
-    def __init__(self, entry: ConfigEntry, store: ChoreTrackerStore, member_id: str) -> None:
+    def __init__(self, entry: ConfigEntry, store: ChoreTrackerLiteStore, member_id: str) -> None:
         super().__init__(entry, store)
         self.member_id = member_id
         # Keyed on the internal id, so renaming a member changes the friendly
@@ -161,31 +159,25 @@ class ChoreTrackerMemberSensor(ChoreTrackerBase):
         return member.get("name") if member else self.member_id
 
     @property
+    def _today_chores(self) -> list[dict]:
+        return logic.member_chores(self._store.data, self.member_id, dt_util.now().date())
+
+    @property
     def native_value(self) -> int:
-        member = self._member
-        return logic.as_int(member.get("points")) if member else 0
+        if not self._member:
+            return 0
+        return sum(1 for chore in self._today_chores if chore["completed"])
 
     @property
     def extra_state_attributes(self) -> dict:
-        member = self._member
-        if not member:
+        if not self._member:
             return {}
-        data = self._store.data
-        require_approval = bool((data.get("settings") or {}).get("require_approval"))
-        today = dt_util.now().date()
-        dow = logic.weekday_index(today)
-
-        chores = logic.member_chores(data, self.member_id, dow, require_approval)
+        chores = self._today_chores
         done = sum(1 for chore in chores if chore["completed"])
-        pending = sum(1 for chore in chores if chore["pending"])
-        streak = logic.streak_run(data, member, today)["length"]
-
         return {
             "member_id": self.member_id,
-            "dollars": logic.round2(member.get("dollars")),
-            "streak_days": streak,
-            "chores_done": done,
             "chores_total": len(chores),
+            "chores_done": done,
             "all_done": bool(chores) and done == len(chores),
-            "pending_count": pending,
+            "pending_count": sum(1 for chore in chores if chore["pending"]),
         }

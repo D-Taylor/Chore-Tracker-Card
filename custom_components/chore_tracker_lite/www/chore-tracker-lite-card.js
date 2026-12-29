@@ -50,37 +50,35 @@ var c2 = a.trustedTypes;
 var l = c2 ? c2.emptyScript : "";
 var p = a.reactiveElementPolyfillSupport;
 var d = (t3, s4) => t3;
-var u = {
-  toAttribute(t3, s4) {
-    switch (s4) {
-      case Boolean:
-        t3 = t3 ? l : null;
-        break;
-      case Object:
-      case Array:
-        t3 = null == t3 ? t3 : JSON.stringify(t3);
-    }
-    return t3;
-  }, fromAttribute(t3, s4) {
-    let i5 = t3;
-    switch (s4) {
-      case Boolean:
-        i5 = null !== t3;
-        break;
-      case Number:
-        i5 = null === t3 ? null : Number(t3);
-        break;
-      case Object:
-      case Array:
-        try {
-          i5 = JSON.parse(t3);
-        } catch (t4) {
-          i5 = null;
-        }
-    }
-    return i5;
+var u = { toAttribute(t3, s4) {
+  switch (s4) {
+    case Boolean:
+      t3 = t3 ? l : null;
+      break;
+    case Object:
+    case Array:
+      t3 = null == t3 ? t3 : JSON.stringify(t3);
   }
-};
+  return t3;
+}, fromAttribute(t3, s4) {
+  let i5 = t3;
+  switch (s4) {
+    case Boolean:
+      i5 = null !== t3;
+      break;
+    case Number:
+      i5 = null === t3 ? null : Number(t3);
+      break;
+    case Object:
+    case Array:
+      try {
+        i5 = JSON.parse(t3);
+      } catch (t4) {
+        i5 = null;
+      }
+  }
+  return i5;
+} };
 var f = (t3, s4) => !i2(t3, s4);
 var b = { attribute: true, type: String, converter: u, reflect: false, useDefault: false, hasChanged: f };
 Symbol.metadata ??= Symbol("metadata"), a.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
@@ -98,19 +96,15 @@ var y = class extends HTMLElement {
     }
   }
   static getPropertyDescriptor(t3, s4, i5) {
-    const { get: e4, set: r4 } = h(this.prototype, t3) ?? {
-      get() {
-        return this[s4];
-      }, set(t4) {
-        this[s4] = t4;
-      }
-    };
-    return {
-      get: e4, set(s5) {
-        const h3 = e4?.call(this);
-        r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
-      }, configurable: true, enumerable: true
-    };
+    const { get: e4, set: r4 } = h(this.prototype, t3) ?? { get() {
+      return this[s4];
+    }, set(t4) {
+      this[s4] = t4;
+    } };
+    return { get: e4, set(s5) {
+      const h3 = e4?.call(this);
+      r4?.call(this, s5), this.requestUpdate(t3, h3, i5);
+    }, configurable: true, enumerable: true };
   }
   static getPropertyOptions(t3) {
     return this.elementProperties.get(t3) ?? b;
@@ -312,7 +306,7 @@ var N = (t3, i5) => {
   for (let i6 = 0; i6 < s4; i6++) {
     const s5 = t3[i6];
     let a3, u3, d3 = -1, f3 = 0;
-    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3);) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
+    for (; f3 < s5.length && (c4.lastIndex = f3, u3 = c4.exec(s5), null !== u3); ) f3 = c4.lastIndex, c4 === v ? "!--" === u3[1] ? c4 = _ : void 0 !== u3[1] ? c4 = m : void 0 !== u3[2] ? (y2.test(u3[2]) && (n4 = RegExp("</" + u3[2], "g")), c4 = p2) : void 0 !== u3[3] && (c4 = p2) : c4 === p2 ? ">" === u3[0] ? (c4 = n4 ?? v, d3 = -1) : void 0 === u3[1] ? d3 = -2 : (d3 = c4.lastIndex - u3[2].length, a3 = u3[1], c4 = void 0 === u3[3] ? p2 : '"' === u3[3] ? $ : g) : c4 === $ || c4 === g ? c4 = p2 : c4 === _ || c4 === m ? c4 = v : (c4 = p2, n4 = void 0);
     const x2 = c4 === p2 && t3[i6 + 1].startsWith("/>") ? " " : "";
     l3 += c4 === v ? s5 + r3 : d3 >= 0 ? (e4.push(a3), s5.slice(0, d3) + h2 + s5.slice(d3) + o3 + x2) : s5 + o3 + (-2 === d3 ? i6 : x2);
   }
@@ -328,7 +322,7 @@ var S2 = class _S {
       const t4 = this.el.content.firstChild;
       t4.replaceWith(...t4.childNodes);
     }
-    for (; null !== (r4 = P.nextNode()) && d3.length < u3;) {
+    for (; null !== (r4 = P.nextNode()) && d3.length < u3; ) {
       if (1 === r4.nodeType) {
         if (r4.hasAttributes()) for (const t4 of r4.getAttributeNames()) if (t4.endsWith(h2)) {
           const i6 = v2[a3++], s4 = r4.getAttribute(t4).split(o3), e5 = /([.?@])?(.*)/.exec(i6);
@@ -345,7 +339,7 @@ var S2 = class _S {
       } else if (8 === r4.nodeType) if (r4.data === n3) d3.push({ type: 2, index: l3 });
       else {
         let t4 = -1;
-        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1));) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
+        for (; -1 !== (t4 = r4.data.indexOf(o3, t4 + 1)); ) d3.push({ type: 7, index: l3 }), t4 += o3.length - 1;
       }
       l3++;
     }
@@ -375,7 +369,7 @@ var R = class {
     const { el: { content: i5 }, parts: s4 } = this._$AD, e4 = (t3?.creationScope ?? l2).importNode(i5, true);
     P.currentNode = e4;
     let h3 = P.nextNode(), o5 = 0, n4 = 0, r4 = s4[0];
-    for (; void 0 !== r4;) {
+    for (; void 0 !== r4; ) {
       if (o5 === r4.index) {
         let i6;
         2 === r4.type ? i6 = new k(h3, h3.nextSibling, this, t3) : 1 === r4.type ? i6 = new r4.ctor(h3, r4.name, r4.strings, this, t3) : 6 === r4.type && (i6 = new Z(h3, this, t3)), this._$AV.push(i6), r4 = s4[++n4];
@@ -439,7 +433,7 @@ var k = class _k {
     e4 < i5.length && (this._$AR(s4 && s4._$AB.nextSibling, e4), i5.length = e4);
   }
   _$AR(t3 = this._$AA.nextSibling, s4) {
-    for (this._$AP?.(false, true, s4); t3 !== this._$AB;) {
+    for (this._$AP?.(false, true, s4); t3 !== this._$AB; ) {
       const s5 = i3(t3).nextSibling;
       i3(t3).remove(), t3 = s5;
     }
@@ -644,9 +638,9 @@ function $fb96b826c0c5f37a$var$m(n8) {
   (!n8.__d && (n8.__d = true) && $fb96b826c0c5f37a$var$t.push(n8) && !$fb96b826c0c5f37a$var$g.__r++ || $fb96b826c0c5f37a$var$o !== $fb96b826c0c5f37a$export$41c562ebe57d11e2.debounceRendering) && (($fb96b826c0c5f37a$var$o = $fb96b826c0c5f37a$export$41c562ebe57d11e2.debounceRendering) || $fb96b826c0c5f37a$var$r)($fb96b826c0c5f37a$var$g);
 }
 function $fb96b826c0c5f37a$var$g() {
-  for (var n9; $fb96b826c0c5f37a$var$g.__r = $fb96b826c0c5f37a$var$t.length;) n9 = $fb96b826c0c5f37a$var$t.sort(function (n10, l7) {
+  for (var n9; $fb96b826c0c5f37a$var$g.__r = $fb96b826c0c5f37a$var$t.length; ) n9 = $fb96b826c0c5f37a$var$t.sort(function(n10, l7) {
     return n10.__v.__b - l7.__v.__b;
-  }), $fb96b826c0c5f37a$var$t = [], n9.some(function (n11) {
+  }), $fb96b826c0c5f37a$var$t = [], n9.some(function(n11) {
     var l8, u5, i32, t3, r32, o32;
     n11.__d && (r32 = (t3 = (l8 = n11).__v).__e, (o32 = l8.__P) && (u5 = [], (i32 = $fb96b826c0c5f37a$var$a({}, t3)).__v = t3.__v + 1, $fb96b826c0c5f37a$var$j(o32, t3, i32, l8.__n, void 0 !== o32.ownerSVGElement, null != t3.__h ? [
       r32
@@ -668,7 +662,7 @@ function $fb96b826c0c5f37a$var$w(n12, l9, u6, i42, t4, r4, o42, f3, s1, a1) {
     }
     $fb96b826c0c5f37a$var$j(n12, _1, p1 = p1 || $fb96b826c0c5f37a$var$e, t4, r4, o42, f3, s1, a1), b1 = _1.__e, (v1 = _1.ref) && p1.ref != v1 && (g1 || (g1 = []), p1.ref && g1.push(p1.ref, null, _1), g1.push(v1, _1.__c || b1, _1)), null != b1 ? (null == m1 && (m1 = b1), "function" == typeof _1.type && _1.__k === p1.__k ? _1.__d = s1 = $fb96b826c0c5f37a$var$x(_1, s1, n12) : s1 = $fb96b826c0c5f37a$var$P(n12, _1, p1, w1, b1, s1), "function" == typeof u6.type && (u6.__d = s1)) : s1 && p1.__e == s1 && s1.parentNode != n12 && (s1 = $fb96b826c0c5f37a$var$k(p1));
   }
-  for (u6.__e = m1, h1 = A1; h1--;) null != w1[h1] && ("function" == typeof u6.type && null != w1[h1].__e && w1[h1].__e == u6.__d && (u6.__d = $fb96b826c0c5f37a$var$k(i42, h1 + 1)), $fb96b826c0c5f37a$var$N(w1[h1], w1[h1]));
+  for (u6.__e = m1, h1 = A1; h1--; ) null != w1[h1] && ("function" == typeof u6.type && null != w1[h1].__e && w1[h1].__e == u6.__d && (u6.__d = $fb96b826c0c5f37a$var$k(i42, h1 + 1)), $fb96b826c0c5f37a$var$N(w1[h1], w1[h1]));
   if (g1) for (h1 = 0; h1 < g1.length; h1++) $fb96b826c0c5f37a$var$M(g1[h1], g1[++h1], g1[++h1]);
 }
 function $fb96b826c0c5f37a$var$x(n13, l10, u7) {
@@ -676,7 +670,7 @@ function $fb96b826c0c5f37a$var$x(n13, l10, u7) {
   return l10;
 }
 function $fb96b826c0c5f37a$export$47e4c5b300681277(n14, l11) {
-  return l11 = l11 || [], null == n14 || "boolean" == typeof n14 || (Array.isArray(n14) ? n14.some(function (n15) {
+  return l11 = l11 || [], null == n14 || "boolean" == typeof n14 || (Array.isArray(n14) ? n14.some(function(n15) {
     $fb96b826c0c5f37a$export$47e4c5b300681277(n15, l11);
   }) : l11.push(n14)), l11;
 }
@@ -734,12 +728,12 @@ function $fb96b826c0c5f37a$var$j(n22, u12, i9, t9, r9, o6, f5, e22, c1) {
       if (m2 = u12.props, g2 = (s22 = P1.contextType) && t9[s22.__c], x1 = s22 ? g2 ? g2.props.value : s22.__ : t9, i9.__c ? b22 = (h22 = u12.__c = i9.__c).__ = h22.__E : ("prototype" in P1 && P1.prototype.render ? u12.__c = h22 = new P1(m2, x1) : (u12.__c = h22 = new $fb96b826c0c5f37a$export$16fa2f45be04daa8(m2, x1), h22.constructor = P1, h22.render = $fb96b826c0c5f37a$var$O), g2 && g2.sub(h22), h22.props = m2, h22.state || (h22.state = {}), h22.context = x1, h22.__n = t9, v2 = h22.__d = true, h22.__h = []), null == h22.__s && (h22.__s = h22.state), null != P1.getDerivedStateFromProps && (h22.__s == h22.state && (h22.__s = $fb96b826c0c5f37a$var$a({}, h22.__s)), $fb96b826c0c5f37a$var$a(h22.__s, P1.getDerivedStateFromProps(m2, h22.__s))), y1 = h22.props, p22 = h22.state, v2) null == P1.getDerivedStateFromProps && null != h22.componentWillMount && h22.componentWillMount(), null != h22.componentDidMount && h22.__h.push(h22.componentDidMount);
       else {
         if (null == P1.getDerivedStateFromProps && m2 !== y1 && null != h22.componentWillReceiveProps && h22.componentWillReceiveProps(m2, x1), !h22.__e && null != h22.shouldComponentUpdate && false === h22.shouldComponentUpdate(m2, h22.__s, x1) || u12.__v === i9.__v) {
-          h22.props = m2, h22.state = h22.__s, u12.__v !== i9.__v && (h22.__d = false), h22.__v = u12, u12.__e = i9.__e, u12.__k = i9.__k, u12.__k.forEach(function (n23) {
+          h22.props = m2, h22.state = h22.__s, u12.__v !== i9.__v && (h22.__d = false), h22.__v = u12, u12.__e = i9.__e, u12.__k = i9.__k, u12.__k.forEach(function(n23) {
             n23 && (n23.__ = u12);
           }), h22.__h.length && f5.push(h22);
           break n;
         }
-        null != h22.componentWillUpdate && h22.componentWillUpdate(m2, h22.__s, x1), null != h22.componentDidUpdate && h22.__h.push(function () {
+        null != h22.componentWillUpdate && h22.componentWillUpdate(m2, h22.__s, x1), null != h22.componentDidUpdate && h22.__h.push(function() {
           h22.componentDidUpdate(y1, p22, k1);
         });
       }
@@ -753,9 +747,9 @@ function $fb96b826c0c5f37a$var$j(n22, u12, i9, t9, r9, o6, f5, e22, c1) {
   }
 }
 function $fb96b826c0c5f37a$var$z(n25, u13) {
-  $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c && $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c(u13, n25), n25.some(function (u14) {
+  $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c && $fb96b826c0c5f37a$export$41c562ebe57d11e2.__c(u13, n25), n25.some(function(u14) {
     try {
-      n25 = u14.__h, u14.__h = [], n25.some(function (n26) {
+      n25 = u14.__h, u14.__h = [], n25.some(function(n26) {
         n26.call(u14);
       });
     } catch (n27) {
@@ -784,7 +778,7 @@ function $fb96b826c0c5f37a$var$L(l16, u15, i10, t10, r10, o7, f6, c22) {
     if ($fb96b826c0c5f37a$var$C(l16, p3, y22, r10, c22), v3) u15.__k = [];
     else if (_2 = u15.props.children, $fb96b826c0c5f37a$var$w(l16, Array.isArray(_2) ? _2 : [
       _2
-    ], u15, i10, t10, r10 && "foreignObject" !== d1, o7, f6, o7 ? o7[0] : i10.__k && $fb96b826c0c5f37a$var$k(i10, 0), c22), null != o7) for (_2 = o7.length; _2--;) null != o7[_2] && $fb96b826c0c5f37a$var$h(o7[_2]);
+    ], u15, i10, t10, r10 && "foreignObject" !== d1, o7, f6, o7 ? o7[0] : i10.__k && $fb96b826c0c5f37a$var$k(i10, 0), c22), null != o7) for (_2 = o7.length; _2--; ) null != o7[_2] && $fb96b826c0c5f37a$var$h(o7[_2]);
     c22 || ("value" in p3 && void 0 !== (_2 = p3.value) && (_2 !== y22.value || _2 !== l16.value || "progress" === d1 && !_2) && $fb96b826c0c5f37a$var$H(l16, "value", _2, y22.value, false), "checked" in p3 && void 0 !== (_2 = p3.checked) && _2 !== l16.checked && $fb96b826c0c5f37a$var$H(l16, "checked", _2, y22.checked, false));
   }
   return l16;
@@ -821,20 +815,20 @@ function $fb96b826c0c5f37a$export$b3890eb0ae9dca99(u19, i13, t12) {
   ] : o8 ? null : i13.firstChild ? $fb96b826c0c5f37a$var$n.call(i13.childNodes) : null, f7, !r12 && t12 ? t12 : o8 ? o8.__e : i13.firstChild, r12), $fb96b826c0c5f37a$var$z(f7, u19);
 }
 $fb96b826c0c5f37a$var$n = $fb96b826c0c5f37a$var$c.slice, $fb96b826c0c5f37a$export$41c562ebe57d11e2 = {
-  __e: function (n39, l22) {
-    for (var u23, i16, t14; l22 = l22.__;) if ((u23 = l22.__c) && !u23.__) try {
+  __e: function(n39, l22) {
+    for (var u23, i16, t14; l22 = l22.__; ) if ((u23 = l22.__c) && !u23.__) try {
       if ((i16 = u23.constructor) && null != i16.getDerivedStateFromError && (u23.setState(i16.getDerivedStateFromError(n39)), t14 = u23.__d), null != u23.componentDidCatch && (u23.componentDidCatch(n39), t14 = u23.__d), t14) return u23.__E = u23;
     } catch (l23) {
       n39 = l23;
     }
     throw n39;
   }
-}, $fb96b826c0c5f37a$var$u = 0, $fb96b826c0c5f37a$export$a8257692ac88316c = function (n40) {
+}, $fb96b826c0c5f37a$var$u = 0, $fb96b826c0c5f37a$export$a8257692ac88316c = function(n40) {
   return null != n40 && void 0 === n40.constructor;
-}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.setState = function (n41, l24) {
+}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.setState = function(n41, l24) {
   var u24;
   u24 = null != this.__s && this.__s !== this.state ? this.__s : this.__s = $fb96b826c0c5f37a$var$a({}, this.state), "function" == typeof n41 && (n41 = n41($fb96b826c0c5f37a$var$a({}, u24), this.props)), n41 && $fb96b826c0c5f37a$var$a(u24, n41), null != n41 && this.__v && (l24 && this.__h.push(l24), $fb96b826c0c5f37a$var$m(this));
-}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.forceUpdate = function (n42) {
+}, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.forceUpdate = function(n42) {
   this.__v && (this.__e = true, n42 && this.__h.push(n42), $fb96b826c0c5f37a$var$m(this));
 }, $fb96b826c0c5f37a$export$16fa2f45be04daa8.prototype.render = $fb96b826c0c5f37a$export$ffb0004e005737fa, $fb96b826c0c5f37a$var$t = [], $fb96b826c0c5f37a$var$r = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, $fb96b826c0c5f37a$var$g.__r = 0, $fb96b826c0c5f37a$var$f = 0;
 var $bd9dd35321b03dd4$var$o = 0;
@@ -969,7 +963,7 @@ var $c84d045dcc34faf5$var$isEmojiSupported = (() => {
     const a3 = ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT).data;
     const count = a3.length;
     let i5 = 0;
-    for (; i5 < count && !a3[i5 + 3]; i5 += 4);
+    for (; i5 < count && !a3[i5 + 3]; i5 += 4) ;
     if (i5 >= count) return false;
     const x2 = CANVAS_WIDTH + i5 / 4 % CANVAS_WIDTH;
     const y3 = Math.floor(i5 / 4 / CANVAS_WIDTH);
@@ -1557,11 +1551,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M13 4h-2l-.001 7H9v2h2v2h2v-2h4v-2h-4z"
-      }),
+          d: "M13 4h-2l-.001 7H9v2h2v2h2v-2h4v-2h-4z"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
-      })
+          d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1578,11 +1572,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M15.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 15.5 8M8.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 8.5 8"
-      }),
+          d: "M15.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 15.5 8M8.5 8a1.5 1.5 0 1 0 .001 3.001A1.5 1.5 0 0 0 8.5 8"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M18.933 0h-.027c-.97 0-2.138.787-3.018 1.497-1.274-.374-2.612-.51-3.887-.51-1.285 0-2.616.133-3.874.517C7.245.79 6.069 0 5.093 0h-.027C3.352 0 .07 2.67.002 7.026c-.039 2.479.276 4.238 1.04 5.013.254.258.882.677 1.295.882.191 3.177.922 5.238 2.536 6.38.897.637 2.187.949 3.2 1.102C8.04 20.6 8 20.795 8 21c0 1.773 2.35 3 4 3 1.648 0 4-1.227 4-3 0-.201-.038-.393-.072-.586 2.573-.385 5.435-1.877 5.925-7.587.396-.22.887-.568 1.104-.788.763-.774 1.079-2.534 1.04-5.013C23.929 2.67 20.646 0 18.933 0M3.223 9.135c-.237.281-.837 1.155-.884 1.238-.15-.41-.368-1.349-.337-3.291.051-3.281 2.478-4.972 3.091-5.031.256.015.731.27 1.265.646-1.11 1.171-2.275 2.915-2.352 5.125-.133.546-.398.858-.783 1.313M12 22c-.901 0-1.954-.693-2-1 0-.654.475-1.236 1-1.602V20a1 1 0 1 0 2 0v-.602c.524.365 1 .947 1 1.602-.046.307-1.099 1-2 1m3-3.48v.02a4.752 4.752 0 0 0-1.262-1.02c1.092-.516 2.239-1.334 2.239-2.217 0-1.842-1.781-2.195-3.977-2.195-2.196 0-3.978.354-3.978 2.195 0 .883 1.148 1.701 2.238 2.217A4.8 4.8 0 0 0 9 18.539v-.025c-1-.076-2.182-.281-2.973-.842-1.301-.92-1.838-3.045-1.853-6.478l.023-.041c.496-.826 1.49-1.45 1.804-3.102 0-2.047 1.357-3.631 2.362-4.522C9.37 3.178 10.555 3 11.948 3c1.447 0 2.685.192 3.733.57 1 .9 2.316 2.465 2.316 4.48.313 1.651 1.307 2.275 1.803 3.102.035.058.068.117.102.178-.059 5.967-1.949 7.01-4.902 7.19m6.628-8.202c-.037-.065-.074-.13-.113-.195a7.587 7.587 0 0 0-.739-.987c-.385-.455-.648-.768-.782-1.313-.076-2.209-1.241-3.954-2.353-5.124.531-.376 1.004-.63 1.261-.647.636.071 3.044 1.764 3.096 5.031.027 1.81-.347 3.218-.37 3.235"
-      })
+          d: "M18.933 0h-.027c-.97 0-2.138.787-3.018 1.497-1.274-.374-2.612-.51-3.887-.51-1.285 0-2.616.133-3.874.517C7.245.79 6.069 0 5.093 0h-.027C3.352 0 .07 2.67.002 7.026c-.039 2.479.276 4.238 1.04 5.013.254.258.882.677 1.295.882.191 3.177.922 5.238 2.536 6.38.897.637 2.187.949 3.2 1.102C8.04 20.6 8 20.795 8 21c0 1.773 2.35 3 4 3 1.648 0 4-1.227 4-3 0-.201-.038-.393-.072-.586 2.573-.385 5.435-1.877 5.925-7.587.396-.22.887-.568 1.104-.788.763-.774 1.079-2.534 1.04-5.013C23.929 2.67 20.646 0 18.933 0M3.223 9.135c-.237.281-.837 1.155-.884 1.238-.15-.41-.368-1.349-.337-3.291.051-3.281 2.478-4.972 3.091-5.031.256.015.731.27 1.265.646-1.11 1.171-2.275 2.915-2.352 5.125-.133.546-.398.858-.783 1.313M12 22c-.901 0-1.954-.693-2-1 0-.654.475-1.236 1-1.602V20a1 1 0 1 0 2 0v-.602c.524.365 1 .947 1 1.602-.046.307-1.099 1-2 1m3-3.48v.02a4.752 4.752 0 0 0-1.262-1.02c1.092-.516 2.239-1.334 2.239-2.217 0-1.842-1.781-2.195-3.977-2.195-2.196 0-3.978.354-3.978 2.195 0 .883 1.148 1.701 2.238 2.217A4.8 4.8 0 0 0 9 18.539v-.025c-1-.076-2.182-.281-2.973-.842-1.301-.92-1.838-3.045-1.853-6.478l.023-.041c.496-.826 1.49-1.45 1.804-3.102 0-2.047 1.357-3.631 2.362-4.522C9.37 3.178 10.555 3 11.948 3c1.447 0 2.685.192 3.733.57 1 .9 2.316 2.465 2.316 4.48.313 1.651 1.307 2.275 1.803 3.102.035.058.068.117.102.178-.059 5.967-1.949 7.01-4.902 7.19m6.628-8.202c-.037-.065-.074-.13-.113-.195a7.587 7.587 0 0 0-.739-.987c-.385-.455-.648-.768-.782-1.313-.076-2.209-1.241-3.954-2.353-5.124.531-.376 1.004-.63 1.261-.647.636.071 3.044 1.764 3.096 5.031.027 1.81-.347 3.218-.37 3.235"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1599,11 +1593,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0a9 9 0 0 0-5 16.482V21s2.035 3 5 3 5-3 5-3v-4.518A9 9 0 0 0 12 0zm0 2c3.86 0 7 3.141 7 7s-3.14 7-7 7-7-3.141-7-7 3.14-7 7-7zM9 17.477c.94.332 1.946.523 3 .523s2.06-.19 3-.523v.834c-.91.436-1.925.689-3 .689a6.924 6.924 0 0 1-3-.69v-.833zm.236 3.07A8.854 8.854 0 0 0 12 21c.965 0 1.888-.167 2.758-.451C14.155 21.173 13.153 22 12 22c-1.102 0-2.117-.789-2.764-1.453z"
-      }),
+          d: "M12 0a9 9 0 0 0-5 16.482V21s2.035 3 5 3 5-3 5-3v-4.518A9 9 0 0 0 12 0zm0 2c3.86 0 7 3.141 7 7s-3.14 7-7 7-7-3.141-7-7 3.14-7 7-7zM9 17.477c.94.332 1.946.523 3 .523s2.06-.19 3-.523v.834c-.91.436-1.925.689-3 .689a6.924 6.924 0 0 1-3-.69v-.833zm.236 3.07A8.854 8.854 0 0 0 12 21c.965 0 1.888-.167 2.758-.451C14.155 21.173 13.153 22 12 22c-1.102 0-2.117-.789-2.764-1.453z"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M14.745 12.449h-.004c-.852-.024-1.188-.858-1.577-1.824-.421-1.061-.703-1.561-1.182-1.566h-.009c-.481 0-.783.497-1.235 1.537-.436.982-.801 1.811-1.636 1.791l-.276-.043c-.565-.171-.853-.691-1.284-1.794-.125-.313-.202-.632-.27-.913-.051-.213-.127-.53-.195-.634C7.067 9.004 7.039 9 6.99 9A1 1 0 0 1 7 7h.01c1.662.017 2.015 1.373 2.198 2.134.486-.981 1.304-2.058 2.797-2.075 1.531.018 2.28 1.153 2.731 2.141l.002-.008C14.944 8.424 15.327 7 16.979 7h.032A1 1 0 1 1 17 9h-.011c-.149.076-.256.474-.319.709a6.484 6.484 0 0 1-.311.951c-.429.973-.79 1.789-1.614 1.789"
-      })
+          d: "M14.745 12.449h-.004c-.852-.024-1.188-.858-1.577-1.824-.421-1.061-.703-1.561-1.182-1.566h-.009c-.481 0-.783.497-1.235 1.537-.436.982-.801 1.811-1.636 1.791l-.276-.043c-.565-.171-.853-.691-1.284-1.794-.125-.313-.202-.632-.27-.913-.051-.213-.127-.53-.195-.634C7.067 9.004 7.039 9 6.99 9A1 1 0 0 1 7 7h.01c1.662.017 2.015 1.373 2.198 2.134.486-.981 1.304-2.058 2.797-2.075 1.531.018 2.28 1.153 2.731 2.141l.002-.008C14.944 8.424 15.327 7 16.979 7h.032A1 1 0 1 1 17 9h-.011c-.149.076-.256.474-.319.709a6.484 6.484 0 0 1-.311.951c-.429.973-.79 1.789-1.614 1.789"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1620,11 +1614,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
-      }),
+          d: "M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0m0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M8 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 8 7M16 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 16 7M15.232 15c-.693 1.195-1.87 2-3.349 2-1.477 0-2.655-.805-3.347-2H15m3-2H6a6 6 0 1 0 12 0"
-      })
+          d: "M8 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 8 7M16 7a2 2 0 1 0-.001 3.999A2 2 0 0 0 16 7M15.232 15c-.693 1.195-1.87 2-3.349 2-1.477 0-2.655-.805-3.347-2H15m3-2H6a6 6 0 1 0 12 0"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1641,11 +1635,11 @@ var $fcccfb36ed0cde68$var$categories = {
       viewBox: "0 0 24 24",
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M6.5 12C5.122 12 4 13.121 4 14.5S5.122 17 6.5 17 9 15.879 9 14.5 7.878 12 6.5 12m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5M17.5 12c-1.378 0-2.5 1.121-2.5 2.5s1.122 2.5 2.5 2.5 2.5-1.121 2.5-2.5-1.122-2.5-2.5-2.5m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5"
-      }),
+          d: "M6.5 12C5.122 12 4 13.121 4 14.5S5.122 17 6.5 17 9 15.879 9 14.5 7.878 12 6.5 12m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5M17.5 12c-1.378 0-2.5 1.121-2.5 2.5s1.122 2.5 2.5 2.5 2.5-1.121 2.5-2.5-1.122-2.5-2.5-2.5m0 3c-.275 0-.5-.225-.5-.5s.225-.5.5-.5.5.225.5.5-.225.5-.5.5"
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("path", {
-        d: "M22.482 9.494l-1.039-.346L21.4 9h.6c.552 0 1-.439 1-.992 0-.006-.003-.008-.003-.008H23c0-1-.889-2-1.984-2h-.642l-.731-1.717C19.262 3.012 18.091 2 16.764 2H7.236C5.909 2 4.738 3.012 4.357 4.283L3.626 6h-.642C1.889 6 1 7 1 8h.003S1 8.002 1 8.008C1 8.561 1.448 9 2 9h.6l-.043.148-1.039.346a2.001 2.001 0 0 0-1.359 2.097l.751 7.508a1 1 0 0 0 .994.901H3v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h6v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h1.096a.999.999 0 0 0 .994-.901l.751-7.508a2.001 2.001 0 0 0-1.359-2.097M6.273 4.857C6.402 4.43 6.788 4 7.236 4h9.527c.448 0 .834.43.963.857L19.313 9H4.688l1.585-4.143zM7 21H5v-1h2v1zm12 0h-2v-1h2v1zm2.189-3H2.811l-.662-6.607L3 11h18l.852.393L21.189 18z"
-      })
+          d: "M22.482 9.494l-1.039-.346L21.4 9h.6c.552 0 1-.439 1-.992 0-.006-.003-.008-.003-.008H23c0-1-.889-2-1.984-2h-.642l-.731-1.717C19.262 3.012 18.091 2 16.764 2H7.236C5.909 2 4.738 3.012 4.357 4.283L3.626 6h-.642C1.889 6 1 7 1 8h.003S1 8.002 1 8.008C1 8.561 1.448 9 2 9h.6l-.043.148-1.039.346a2.001 2.001 0 0 0-1.359 2.097l.751 7.508a1 1 0 0 0 .994.901H3v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h6v1c0 1.103.896 2 2 2h2c1.104 0 2-.897 2-2v-1h1.096a.999.999 0 0 0 .994-.901l.751-7.508a2.001 2.001 0 0 0-1.359-2.097M6.273 4.857C6.402 4.43 6.788 4 7.236 4h9.527c.448 0 .834.43.963.857L19.313 9H4.688l1.585-4.143zM7 21H5v-1h2v1zm12 0h-2v-1h2v1zm2.189-3H2.811l-.662-6.607L3 11h18l.852.393L21.189 18z"
+        })
       ]
     }),
     solid: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("svg", {
@@ -1815,7 +1809,7 @@ var $331b4160623139bf$export$2e2bcd8739ae039 = class extends (0, $6f57cc9cd54c5a
     };
     await (0, $7adb23b0109cc36a$export$2cd8252107eb640b)();
     if (this.disconnected) return;
-    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */(0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
+    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
       ...props
     }), this);
   }
@@ -1836,45 +1830,45 @@ var $1a9a8ef576b7773d$var$a = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c
 var $1a9a8ef576b7773d$var$v = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount;
 function $1a9a8ef576b7773d$var$x() {
   var t6;
-  for ($1a9a8ef576b7773d$var$i.sort(function (n11, t7) {
+  for ($1a9a8ef576b7773d$var$i.sort(function(n11, t7) {
     return n11.__v.__b - t7.__v.__b;
-  }); t6 = $1a9a8ef576b7773d$var$i.pop();) if (t6.__P) try {
+  }); t6 = $1a9a8ef576b7773d$var$i.pop(); ) if (t6.__P) try {
     t6.__H.__h.forEach($1a9a8ef576b7773d$var$g), t6.__H.__h.forEach($1a9a8ef576b7773d$var$j), t6.__H.__h = [];
   } catch (u4) {
     t6.__H.__h = [], (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e(u4, t6.__v);
   }
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function (n12) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function(n12) {
   $1a9a8ef576b7773d$var$u = null, $1a9a8ef576b7773d$var$c && $1a9a8ef576b7773d$var$c(n12);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function (n13) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function(n13) {
   $1a9a8ef576b7773d$var$f && $1a9a8ef576b7773d$var$f(n13), $1a9a8ef576b7773d$var$t = 0;
   var r8 = ($1a9a8ef576b7773d$var$u = n13.__c).__H;
   r8 && (r8.__h.forEach($1a9a8ef576b7773d$var$g), r8.__h.forEach($1a9a8ef576b7773d$var$j), r8.__h = []);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).diffed = function (t8) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).diffed = function(t8) {
   $1a9a8ef576b7773d$var$e && $1a9a8ef576b7773d$var$e(t8);
   var o6 = t8.__c;
-  o6 && o6.__H && o6.__H.__h.length && (1 !== $1a9a8ef576b7773d$var$i.push(o6) && $1a9a8ef576b7773d$var$r === (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame || (($1a9a8ef576b7773d$var$r = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame) || function (n14) {
-    var t9, u5 = function () {
+  o6 && o6.__H && o6.__H.__h.length && (1 !== $1a9a8ef576b7773d$var$i.push(o6) && $1a9a8ef576b7773d$var$r === (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame || (($1a9a8ef576b7773d$var$r = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).requestAnimationFrame) || function(n14) {
+    var t9, u5 = function() {
       clearTimeout(r9), $1a9a8ef576b7773d$var$b && cancelAnimationFrame(t9), setTimeout(n14);
     }, r9 = setTimeout(u5, 100);
     $1a9a8ef576b7773d$var$b && (t9 = requestAnimationFrame(u5));
   })($1a9a8ef576b7773d$var$x)), $1a9a8ef576b7773d$var$u = null;
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c = function (t10, u6) {
-  u6.some(function (t11) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__c = function(t10, u6) {
+  u6.some(function(t11) {
     try {
-      t11.__h.forEach($1a9a8ef576b7773d$var$g), t11.__h = t11.__h.filter(function (n15) {
+      t11.__h.forEach($1a9a8ef576b7773d$var$g), t11.__h = t11.__h.filter(function(n15) {
         return !n15.__ || $1a9a8ef576b7773d$var$j(n15);
       });
     } catch (r10) {
-      u6.some(function (n16) {
+      u6.some(function(n16) {
         n16.__h && (n16.__h = []);
       }), u6 = [], (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e(r10, t11.__v);
     }
   }), $1a9a8ef576b7773d$var$a && $1a9a8ef576b7773d$var$a(t10, u6);
-}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function (t12) {
+}, (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function(t12) {
   $1a9a8ef576b7773d$var$v && $1a9a8ef576b7773d$var$v(t12);
   var u7, r11 = t12.__c;
-  r11 && r11.__H && (r11.__H.__.forEach(function (n17) {
+  r11 && r11.__H && (r11.__H.__.forEach(function(n17) {
     try {
       $1a9a8ef576b7773d$var$g(n17);
     } catch (n18) {
@@ -1903,18 +1897,18 @@ function $dc040a17866866fa$var$C(n22, t22) {
 function $dc040a17866866fa$export$221d75b3f55bb0bd(n32) {
   this.props = n32;
 }
-($dc040a17866866fa$export$221d75b3f55bb0bd.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).isPureReactComponent = true, $dc040a17866866fa$export$221d75b3f55bb0bd.prototype.shouldComponentUpdate = function (n6, t5) {
+($dc040a17866866fa$export$221d75b3f55bb0bd.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).isPureReactComponent = true, $dc040a17866866fa$export$221d75b3f55bb0bd.prototype.shouldComponentUpdate = function(n6, t5) {
   return $dc040a17866866fa$var$C(this.props, n6) || $dc040a17866866fa$var$C(this.state, t5);
 };
 var $dc040a17866866fa$var$w = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function (n7) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__b = function(n7) {
   n7.type && n7.type.__f && n7.ref && (n7.props.ref = n7.ref, n7.ref = null), $dc040a17866866fa$var$w && $dc040a17866866fa$var$w(n7);
 };
 var $dc040a17866866fa$var$R = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.forward_ref") || 3911;
 var $dc040a17866866fa$var$A = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e = function (n12, t10, e6) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__e = function(n12, t10, e6) {
   if (n12.then) {
-    for (var r5, u1 = t10; u1 = u1.__;) if ((r5 = u1.__c) && r5.__c) return null == t10.__e && (t10.__e = e6.__e, t10.__k = e6.__k), r5.__c(n12, t10);
+    for (var r5, u1 = t10; u1 = u1.__; ) if ((r5 = u1.__c) && r5.__c) return null == t10.__e && (t10.__e = e6.__e, t10.__k = e6.__k), r5.__c(n12, t10);
   }
   $dc040a17866866fa$var$A(n12, t10, e6);
 };
@@ -1929,22 +1923,22 @@ function $dc040a17866866fa$var$U(n13) {
 function $dc040a17866866fa$export$998bcd577473dd93() {
   this.u = null, this.o = null;
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function (n17) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).unmount = function(n17) {
   var t13 = n17.__c;
   t13 && t13.__R && t13.__R(), t13 && true === n17.__h && (n17.type = null), $dc040a17866866fa$var$O && $dc040a17866866fa$var$O(n17);
-}, ($dc040a17866866fa$export$74bf444e3cd11ea5.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__c = function (n18, t14) {
+}, ($dc040a17866866fa$export$74bf444e3cd11ea5.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__c = function(n18, t14) {
   var e8 = t14.__c, r7 = this;
   null == r7.t && (r7.t = []), r7.t.push(e8);
-  var u4 = $dc040a17866866fa$var$U(r7.__v), o1 = false, i1 = function () {
+  var u4 = $dc040a17866866fa$var$U(r7.__v), o1 = false, i1 = function() {
     o1 || (o1 = true, e8.__R = null, u4 ? u4(l1) : l1());
   };
   e8.__R = i1;
-  var l1 = function () {
+  var l1 = function() {
     if (!--r7.__u) {
       if (r7.state.__e) {
         var n19 = r7.state.__e;
         r7.__v.__k[0] = function n22(t17, e9, r8) {
-          return t17 && (t17.__v = null, t17.__k = t17.__k && t17.__k.map(function (t18) {
+          return t17 && (t17.__v = null, t17.__k = t17.__k && t17.__k.map(function(t18) {
             return n22(t18, e9, r8);
           }), t17.__c && t17.__c.__P === e9 && (t17.__e && r8.insertBefore(t17.__e, t17.__d), t17.__c.__e = true, t17.__c.__P = r8)), t17;
         }(n19, n19.__c.__P, n19.__c.__O);
@@ -1952,22 +1946,22 @@ function $dc040a17866866fa$export$998bcd577473dd93() {
       var t15;
       for (r7.setState({
         __e: r7.__b = null
-      }); t15 = r7.t.pop();) t15.forceUpdate();
+      }); t15 = r7.t.pop(); ) t15.forceUpdate();
     }
   }, c1 = true === t14.__h;
   r7.__u++ || c1 || r7.setState({
     __e: r7.__b = r7.__v.__k[0]
   }), n18.then(i1, i1);
-}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.componentWillUnmount = function () {
+}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.componentWillUnmount = function() {
   this.t = [];
-}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.render = function (n23, t19) {
+}, $dc040a17866866fa$export$74bf444e3cd11ea5.prototype.render = function(n23, t19) {
   if (this.__b) {
     if (this.__v.__k) {
       var e10 = document.createElement("div"), r9 = this.__v.__k[0].__c;
       this.__v.__k[0] = function n24(t20, e13, r12) {
-        return t20 && (t20.__c && t20.__c.__H && (t20.__c.__H.__.forEach(function (n25) {
+        return t20 && (t20.__c && t20.__c.__H && (t20.__c.__H.__.forEach(function(n25) {
           "function" == typeof n25.__c && n25.__c();
-        }), t20.__c.__H = null), null != (t20 = $dc040a17866866fa$var$S({}, t20)).__c && (t20.__c.__P === r12 && (t20.__c.__P = e13), t20.__c = null), t20.__k = t20.__k && t20.__k.map(function (t21) {
+        }), t20.__c.__H = null), null != (t20 = $dc040a17866866fa$var$S({}, t20)).__c && (t20.__c.__P === r12 && (t20.__c.__P = e13), t20.__c = null), t20.__k = t20.__k && t20.__k.map(function(t21) {
           return n24(t21, e13, r12);
         })), t20;
       }(this.__b, e10, r9.__O = r9.__P);
@@ -1980,54 +1974,54 @@ function $dc040a17866866fa$export$998bcd577473dd93() {
     u5
   ];
 };
-var $dc040a17866866fa$var$T = function (n26, t22, e14) {
-  if (++e14[1] === e14[0] && n26.o.delete(t22), n26.props.revealOrder && ("t" !== n26.props.revealOrder[0] || !n26.o.size)) for (e14 = n26.u; e14;) {
-    for (; e14.length > 3;) e14.pop()();
+var $dc040a17866866fa$var$T = function(n26, t22, e14) {
+  if (++e14[1] === e14[0] && n26.o.delete(t22), n26.props.revealOrder && ("t" !== n26.props.revealOrder[0] || !n26.o.size)) for (e14 = n26.u; e14; ) {
+    for (; e14.length > 3; ) e14.pop()();
     if (e14[1] < e14[0]) break;
     n26.u = e14 = e14[2];
   }
 };
-($dc040a17866866fa$export$998bcd577473dd93.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__e = function (n33) {
+($dc040a17866866fa$export$998bcd577473dd93.prototype = new (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8)()).__e = function(n33) {
   var t25 = this, e16 = $dc040a17866866fa$var$U(t25.__v), r13 = t25.o.get(n33);
-  return r13[0]++, function (u6) {
-    var o22 = function () {
+  return r13[0]++, function(u6) {
+    var o22 = function() {
       t25.props.revealOrder ? (r13.push(u6), $dc040a17866866fa$var$T(t25, n33, r13)) : u6();
     };
     e16 ? e16(o22) : o22();
   };
-}, $dc040a17866866fa$export$998bcd577473dd93.prototype.render = function (n34) {
+}, $dc040a17866866fa$export$998bcd577473dd93.prototype.render = function(n34) {
   this.u = null, this.o = /* @__PURE__ */ new Map();
   var t26 = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(n34.children);
   n34.revealOrder && "b" === n34.revealOrder[0] && t26.reverse();
-  for (var e17 = t26.length; e17--;) this.o.set(t26[e17], this.u = [
+  for (var e17 = t26.length; e17--; ) this.o.set(t26[e17], this.u = [
     1,
     0,
     this.u
   ]);
   return n34.children;
-}, $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidUpdate = $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidMount = function () {
+}, $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidUpdate = $dc040a17866866fa$export$998bcd577473dd93.prototype.componentDidMount = function() {
   var n35 = this;
-  this.o.forEach(function (t27, e18) {
+  this.o.forEach(function(t27, e18) {
     $dc040a17866866fa$var$T(n35, e18, t27);
   });
 };
 var $dc040a17866866fa$var$j = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.element") || 60103;
 var $dc040a17866866fa$var$P = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|marker(?!H|W|U)|overline|paint|stop|strikethrough|stroke|text(?!L)|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/;
 var $dc040a17866866fa$var$V = "undefined" != typeof document;
-var $dc040a17866866fa$var$z = function (n36) {
+var $dc040a17866866fa$var$z = function(n36) {
   return ("undefined" != typeof Symbol && "symbol" == typeof Symbol() ? /fil|che|rad/i : /fil|che|ra/i).test(n36);
 };
 (0, $fb96b826c0c5f37a$export$16fa2f45be04daa8).prototype.isReactComponent = {}, [
   "componentWillMount",
   "componentWillReceiveProps",
   "componentWillUpdate"
-].forEach(function (n39) {
+].forEach(function(n39) {
   Object.defineProperty((0, $fb96b826c0c5f37a$export$16fa2f45be04daa8).prototype, n39, {
     configurable: true,
-    get: function () {
+    get: function() {
       return this["UNSAFE_" + n39];
     },
-    set: function (t30) {
+    set: function(t30) {
       Object.defineProperty(this, n39, {
         configurable: true,
         writable: true,
@@ -2045,18 +2039,18 @@ function $dc040a17866866fa$var$Y() {
 function $dc040a17866866fa$var$q() {
   return this.defaultPrevented;
 }
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).event = function (n40) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).event = function(n40) {
   return $dc040a17866866fa$var$H && (n40 = $dc040a17866866fa$var$H(n40)), n40.persist = $dc040a17866866fa$var$Z, n40.isPropagationStopped = $dc040a17866866fa$var$Y, n40.isDefaultPrevented = $dc040a17866866fa$var$q, n40.nativeEvent = n40;
 };
 var $dc040a17866866fa$var$G;
 var $dc040a17866866fa$var$J = {
   configurable: true,
-  get: function () {
+  get: function() {
     return this.class;
   }
 };
 var $dc040a17866866fa$var$K = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode = function (n41) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vnode = function(n41) {
   var t31 = n41.type, e21 = n41.props, r14 = e21;
   if ("string" == typeof t31) {
     var u7 = -1 === t31.indexOf("-");
@@ -2064,16 +2058,16 @@ var $dc040a17866866fa$var$K = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).vno
       var i22 = e21[o32];
       $dc040a17866866fa$var$V && "children" === o32 && "noscript" === t31 || "value" === o32 && "defaultValue" in e21 && null == i22 || ("defaultValue" === o32 && "value" in e21 && null == e21.value ? o32 = "value" : "download" === o32 && true === i22 ? i22 = "" : /ondoubleclick/i.test(o32) ? o32 = "ondblclick" : /^onchange(textarea|input)/i.test(o32 + t31) && !$dc040a17866866fa$var$z(e21.type) ? o32 = "oninput" : /^onfocus$/i.test(o32) ? o32 = "onfocusin" : /^onblur$/i.test(o32) ? o32 = "onfocusout" : /^on(Ani|Tra|Tou|BeforeInp)/.test(o32) ? o32 = o32.toLowerCase() : u7 && $dc040a17866866fa$var$P.test(o32) ? o32 = o32.replace(/[A-Z0-9]/, "-$&").toLowerCase() : null === i22 && (i22 = void 0), r14[o32] = i22);
     }
-    "select" == t31 && r14.multiple && Array.isArray(r14.value) && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function (n42) {
+    "select" == t31 && r14.multiple && Array.isArray(r14.value) && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function(n42) {
       n42.props.selected = -1 != r14.value.indexOf(n42.props.value);
-    })), "select" == t31 && null != r14.defaultValue && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function (n43) {
+    })), "select" == t31 && null != r14.defaultValue && (r14.value = (0, $fb96b826c0c5f37a$export$47e4c5b300681277)(e21.children).forEach(function(n43) {
       n43.props.selected = r14.multiple ? -1 != r14.defaultValue.indexOf(n43.props.value) : r14.defaultValue == n43.props.value;
     })), n41.props = r14, e21.class != e21.className && ($dc040a17866866fa$var$J.enumerable = "className" in e21, null != e21.className && (r14.class = e21.className), Object.defineProperty(r14, "className", $dc040a17866866fa$var$J));
   }
   n41.$$typeof = $dc040a17866866fa$var$j, $dc040a17866866fa$var$K && $dc040a17866866fa$var$K(n41);
 };
 var $dc040a17866866fa$var$Q = (0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r;
-(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function (n44) {
+(0, $fb96b826c0c5f37a$export$41c562ebe57d11e2).__r = function(n44) {
   $dc040a17866866fa$var$Q && $dc040a17866866fa$var$Q(n44), $dc040a17866866fa$var$G = n44.__c;
 };
 var $ec8c39fdad15601a$var$THEME_ICONS = {
@@ -2559,45 +2553,45 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
       "data-position": this.props.previewPosition,
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "flex flex-middle flex-grow",
-        children: [
+          class: "flex flex-middle flex-grow",
+          children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: "flex flex-auto flex-middle flex-center",
-          style: {
-            height: this.props.emojiButtonSize,
-            fontSize: this.props.emojiButtonSize
-          },
-          children: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
-            emoji,
-            id: noSearchResults ? this.props.noResultsEmoji || "cry" : this.props.previewEmoji || (this.props.previewPosition == "top" ? "point_down" : "point_up"),
-            set: this.props.set,
-            size: this.props.emojiButtonSize,
-            skin: this.state.tempSkin || this.state.skin,
-            spritesheet: true,
-            getSpritesheetURL: this.props.getSpritesheetURL
-          })
-        }),
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: `margin-${this.dir[0]}`,
-          children: emoji || noSearchResults ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: `padding-${this.dir[2]} align-${this.dir[0]}`,
-            children: [
-                  /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-              class: "preview-title ellipsis",
-              children: emoji ? emoji.name : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_1
+              class: "flex flex-auto flex-middle flex-center",
+              style: {
+                height: this.props.emojiButtonSize,
+                fontSize: this.props.emojiButtonSize
+              },
+              children: /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
+                emoji,
+                id: noSearchResults ? this.props.noResultsEmoji || "cry" : this.props.previewEmoji || (this.props.previewPosition == "top" ? "point_down" : "point_up"),
+                set: this.props.set,
+                size: this.props.emojiButtonSize,
+                skin: this.state.tempSkin || this.state.skin,
+                spritesheet: true,
+                getSpritesheetURL: this.props.getSpritesheetURL
+              })
             }),
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: `margin-${this.dir[0]}`,
+              children: emoji || noSearchResults ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                class: `padding-${this.dir[2]} align-${this.dir[0]}`,
+                children: [
                   /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-              class: "preview-subtitle ellipsis color-c",
-              children: emoji ? emoji.skins[0].shortcodes : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_2
+                    class: "preview-title ellipsis",
+                    children: emoji ? emoji.name : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_1
+                  }),
+                  /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                    class: "preview-subtitle ellipsis color-c",
+                    children: emoji ? emoji.skins[0].shortcodes : (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search_no_results_2
+                  })
+                ]
+              }) : /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                class: "preview-placeholder color-c",
+                children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).pick
+              })
             })
-            ]
-          }) : /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "preview-placeholder color-c",
-            children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).pick
-          })
-        })
-        ]
-      }),
+          ]
+        }),
         !emoji && this.props.skinTonePosition == "preview" && this.renderSkinToneButton()
       ]
     });
@@ -2637,21 +2631,21 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
         },
         children: [
           /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          "aria-hidden": "true",
-          class: "background",
-          style: {
-            borderRadius: this.props.emojiButtonRadius,
-            backgroundColor: this.props.emojiButtonColors ? this.props.emojiButtonColors[(posinset - 1) % this.props.emojiButtonColors.length] : void 0
-          }
-        }),
+            "aria-hidden": "true",
+            class: "background",
+            style: {
+              borderRadius: this.props.emojiButtonRadius,
+              backgroundColor: this.props.emojiButtonColors ? this.props.emojiButtonColors[(posinset - 1) % this.props.emojiButtonColors.length] : void 0
+            }
+          }),
           /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $254755d3f438722f$export$2e2bcd8739ae039), {
-          emoji,
-          set: this.props.set,
-          size: this.props.emojiSize,
-          skin,
-          spritesheet: true,
-          getSpritesheetURL: this.props.getSpritesheetURL
-        })
+            emoji,
+            set: this.props.set,
+            size: this.props.emojiSize,
+            skin,
+            spritesheet: true,
+            getSpritesheetURL: this.props.getSpritesheetURL
+          })
         ]
       })
     }, key);
@@ -2661,41 +2655,41 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
     return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "spacer"
-      }),
-        /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: "flex flex-middle",
-        children: [
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: "search relative flex-grow",
-          children: [
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
-            type: "search",
-            ref: this.refs.searchInput,
-            placeholder: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search,
-            onClick: this.handleSearchClick,
-            onInput: this.handleSearchInput,
-            onKeyDown: this.handleSearchKeyDown,
-            autoComplete: "off"
-          }),
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-            class: "icon loupe flex",
-            children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.loupe
-          }),
-            this.state.searchResults && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
-              title: "Clear",
-              "aria-label": "Clear",
-              type: "button",
-              class: "icon delete flex",
-              onClick: this.clearSearch,
-              onMouseDown: this.preventDefault,
-              children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.delete
-            })
-          ]
+          class: "spacer"
         }),
-          renderSkinTone && this.renderSkinToneButton()
-        ]
-      })
+        /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+          class: "flex flex-middle",
+          children: [
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: "search relative flex-grow",
+              children: [
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
+                  type: "search",
+                  ref: this.refs.searchInput,
+                  placeholder: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).search,
+                  onClick: this.handleSearchClick,
+                  onInput: this.handleSearchInput,
+                  onKeyDown: this.handleSearchKeyDown,
+                  autoComplete: "off"
+                }),
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
+                  class: "icon loupe flex",
+                  children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.loupe
+                }),
+                this.state.searchResults && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
+                  title: "Clear",
+                  "aria-label": "Clear",
+                  type: "button",
+                  class: "icon delete flex",
+                  onClick: this.clearSearch,
+                  onMouseDown: this.preventDefault,
+                  children: (0, $fcccfb36ed0cde68$export$2e2bcd8739ae039).search.delete
+                })
+              ]
+            }),
+            renderSkinTone && this.renderSkinToneButton()
+          ]
+        })
       ]
     });
   }
@@ -2707,32 +2701,32 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
       ref: this.refs.search,
       children: [
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        class: `sticky padding-small align-${this.dir[0]}`,
-        children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories.search
-      }),
+          class: `sticky padding-small align-${this.dir[0]}`,
+          children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories.search
+        }),
         /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-        children: !searchResults.length ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-          class: `padding-small align-${this.dir[0]}`,
-          children: this.props.onAddCustomEmoji && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("a", {
-            onClick: this.props.onAddCustomEmoji,
-            children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).add_custom
-          })
-        }) : searchResults.map((row, i5) => {
-          return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "flex",
-            children: row.map((emoji, ii) => {
-              return this.renderEmojiButton(emoji, {
-                pos: [
-                  i5,
-                  ii
-                ],
-                posinset: i5 * this.props.perLine + ii + 1,
-                grid: searchResults
-              });
+          children: !searchResults.length ? /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+            class: `padding-small align-${this.dir[0]}`,
+            children: this.props.onAddCustomEmoji && /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("a", {
+              onClick: this.props.onAddCustomEmoji,
+              children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).add_custom
             })
-          });
+          }) : searchResults.map((row, i5) => {
+            return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+              class: "flex",
+              children: row.map((emoji, ii) => {
+                return this.renderEmojiButton(emoji, {
+                  pos: [
+                    i5,
+                    ii
+                  ],
+                  posinset: i5 * this.props.perLine + ii + 1,
+                  grid: searchResults
+                });
+              })
+            });
+          })
         })
-      })
       ]
     });
   }
@@ -2754,50 +2748,50 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
           ref: root,
           children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: `sticky padding-small align-${this.dir[0]}`,
-            children: category.name || (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories[category.id]
-          }),
+              class: `sticky padding-small align-${this.dir[0]}`,
+              children: category.name || (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).categories[category.id]
+            }),
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-            class: "relative",
-            style: {
-              height: rows.length * this.props.emojiButtonSize
-            },
-            children: rows.map((row, i5) => {
-              const targetRow = row.index - row.index % $89bd6bb200cc8fef$var$Performance.rowsPerRender;
-              const visible = this.state.visibleRows[targetRow];
-              const ref = "current" in row ? row : void 0;
-              if (!visible && !ref) return null;
-              const start = i5 * perLine;
-              const end = start + perLine;
-              const emojiIds = category.emojis.slice(start, end);
-              if (emojiIds.length < perLine) emojiIds.push(...new Array(perLine - emojiIds.length));
-              return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-                "data-index": row.index,
-                ref,
-                class: "flex row",
-                style: {
-                  top: i5 * this.props.emojiButtonSize
-                },
-                children: visible && emojiIds.map((emojiId, ii) => {
-                  if (!emojiId) return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
-                    style: {
-                      width: this.props.emojiButtonSize,
-                      height: this.props.emojiButtonSize
-                    }
-                  });
-                  const emoji = (0, $c4d155af13ad4d4b$export$2e2bcd8739ae039).get(emojiId);
-                  return this.renderEmojiButton(emoji, {
-                    pos: [
-                      row.index,
-                      ii
-                    ],
-                    posinset: row.posinset + ii,
-                    grid: this.grid
-                  });
-                })
-              }, row.index);
+              class: "relative",
+              style: {
+                height: rows.length * this.props.emojiButtonSize
+              },
+              children: rows.map((row, i5) => {
+                const targetRow = row.index - row.index % $89bd6bb200cc8fef$var$Performance.rowsPerRender;
+                const visible = this.state.visibleRows[targetRow];
+                const ref = "current" in row ? row : void 0;
+                if (!visible && !ref) return null;
+                const start = i5 * perLine;
+                const end = start + perLine;
+                const emojiIds = category.emojis.slice(start, end);
+                if (emojiIds.length < perLine) emojiIds.push(...new Array(perLine - emojiIds.length));
+                return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                  "data-index": row.index,
+                  ref,
+                  class: "flex row",
+                  style: {
+                    top: i5 * this.props.emojiButtonSize
+                  },
+                  children: visible && emojiIds.map((emojiId, ii) => {
+                    if (!emojiId) return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
+                      style: {
+                        width: this.props.emojiButtonSize,
+                        height: this.props.emojiButtonSize
+                      }
+                    });
+                    const emoji = (0, $c4d155af13ad4d4b$export$2e2bcd8739ae039).get(emojiId);
+                    return this.renderEmojiButton(emoji, {
+                      pos: [
+                        row.index,
+                        ii
+                      ],
+                      posinset: row.posinset + ii,
+                      grid: this.grid
+                    });
+                  })
+                }, row.index);
+              })
             })
-          })
           ]
         });
       })
@@ -2867,37 +2861,37 @@ var $89bd6bb200cc8fef$export$2e2bcd8739ae039 = class extends (0, $fb96b826c0c5f3
         return /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("div", {
           children: [
             /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("input", {
-            type: "radio",
-            name: "skin-tone",
-            value: skin,
-            "aria-label": (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin],
-            ref: checked ? this.refs.skinToneRadio : null,
-            defaultChecked: checked,
-            onChange: () => this.handleSkinMouseOver(skin),
-            onKeyDown: (e4) => {
-              if (e4.code == "Enter" || e4.code == "Space" || e4.code == "Tab") {
-                e4.preventDefault();
-                this.handleSkinClick(skin);
+              type: "radio",
+              name: "skin-tone",
+              value: skin,
+              "aria-label": (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin],
+              ref: checked ? this.refs.skinToneRadio : null,
+              defaultChecked: checked,
+              onChange: () => this.handleSkinMouseOver(skin),
+              onKeyDown: (e4) => {
+                if (e4.code == "Enter" || e4.code == "Space" || e4.code == "Tab") {
+                  e4.preventDefault();
+                  this.handleSkinClick(skin);
+                }
               }
-            }
-          }),
-            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
-            "aria-hidden": "true",
-            tabindex: "-1",
-            onClick: () => this.handleSkinClick(skin),
-            onMouseEnter: () => this.handleSkinMouseOver(skin),
-            onMouseLeave: () => this.handleSkinMouseOver(),
-            class: "option flex flex-grow flex-middle",
-            children: [
-                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-              class: `skin-tone skin-tone-${skin}`
             }),
+            /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("button", {
+              "aria-hidden": "true",
+              tabindex: "-1",
+              onClick: () => this.handleSkinClick(skin),
+              onMouseEnter: () => this.handleSkinMouseOver(skin),
+              onMouseLeave: () => this.handleSkinMouseOver(),
+              class: "option flex flex-grow flex-middle",
+              children: [
                 /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
-              class: "margin-small-lr",
-              children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin]
+                  class: `skin-tone skin-tone-${skin}`
+                }),
+                /* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)("span", {
+                  class: "margin-small-lr",
+                  children: (0, $7adb23b0109cc36a$export$dbe3113d60765c1a).skins[skin]
+                })
+              ]
             })
-            ]
-          })
           ]
         });
       })
@@ -3126,7 +3120,7 @@ var $efa000751917694d$export$2e2bcd8739ae039 = class extends (0, $26f27c338a96b1
     };
     await (0, $7adb23b0109cc36a$export$2cd8252107eb640b)(props);
     if (this.disconnected) return;
-    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */(0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $89bd6bb200cc8fef$export$2e2bcd8739ae039), {
+    (0, $fb96b826c0c5f37a$export$b3890eb0ae9dca99)(/* @__PURE__ */ (0, $bd9dd35321b03dd4$export$34b9dba7ce09269b)((0, $89bd6bb200cc8fef$export$2e2bcd8739ae039), {
       ...props
     }), this.shadowRoot);
   }
@@ -3321,123 +3315,39 @@ function cacheChoreEmoji(chore) {
   }
 }
 function cacheChoreEmojis(data) {
-  for (const chore of [...data.chores || [], ...data.pool || []]) cacheChoreEmoji(chore);
+  for (const chore of data.chores || []) cacheChoreEmoji(chore);
   return data;
 }
 
 // src/translations.js
 var TRANSLATIONS = {
   en: {
-    available_chores: "Available Chores",
+    waiting_for_integration: "Waiting for the Chore Tracker Lite integration\u2026",
     admin_console: "Admin Console",
     back: "Back",
     enter_admin_password: "Enter Admin Password",
     password: "Password",
     unlock: "Unlock",
     incorrect_password: "Incorrect password.",
+    close: "Close",
     chores: "Chores",
     members: "Members",
     add_chore: "Add Chore",
-    drag_chore: "Drag to reorder chore",
-    move_chore_up: "Move chore up",
-    move_chore_down: "Move chore down",
     edit_chore: "Edit Chore",
     add_member: "Add Member",
     edit_member: "Edit Member",
-    add_available_chore: "Add Available Chore",
-    edit_available_chore: "Edit Available Chore",
     title: "Title",
     chore_name: "Chore name",
     emoji_override: "Emoji (optional override)",
-    emoji_optional: "Emoji (optional)",
     pick_emoji: "Pick emoji",
-    points: "Points",
-    dollar_value: "Dollar Value ($)",
     recurrence: "Recurrence",
     recur_none: "One-time / No reset",
     recur_daily: "Daily (resets every day)",
     recur_weekdays: "Weekdays (Mon\u2013Fri)",
     recur_weekly: "Only on chosen days",
-    daily: "Daily",
-    weekdays: "Weekdays",
-    weekly: "Weekly",
-    assign_to: "Assign To",
-    require_approval: "Requires admin approval",
-    approval_forced: "Approval is required for all chores (set in the card configuration).",
-    add_members_first: "Add members first.",
-    name: "Name",
-    avatar: "Avatar (emoji or initials)",
-    save: "Save",
-    cancel: "Cancel",
-    delete: "Delete",
-    confirm: "Confirm?",
-    reset_earnings: "Reset Earnings to $0",
-    balance_money: "Money ($)",
-    adjustment: "Adjustment",
-    streak_field: "Streak (days)",
-    streak_adjusted: "Streak set to {to} (was {from})",
-    streak_hint: "Set the streak if a day was missed because chores weren\u2019t approved in time. This credits the skipped days but does not pay the bonus \u2014 add those points above if it was owed.",
-    adjust_hint: "Edit the values above to correct a balance \u2014 the change is logged in the member\u2019s recent activity.",
-    reset_completion: "Reset completion",
-    unclaim: "Unclaim",
-    no_chores_assigned: "No chores assigned yet!",
-    nothing_due_today: "\u{1F389} Nothing due today!",
-    member_not_found: "Member not found.",
-    all_done_banner: "\u{1F389} All done! Claim bonus chores from Available Chores \u2192",
-    can_claim: "{names} can claim!",
-    complete_all_to_claim: "Complete all assigned chores to claim pool chores.",
-    no_pool_chores: "No chores available in the pool.",
-    already_claimed: "Already Claimed",
-    claimed_by: "Claimed by {name}",
-    claim: "Claim",
-    no_eligible: "No members have completed their chores yet",
-    assign: "Assign",
-    who_claiming: "Who is claiming this chore?",
-    unknown: "unknown",
-    no_chores_yet: "No chores yet.",
-    no_members_yet: "No members yet.",
-    no_pool_yet: "No pool chores yet.",
-    unassigned: "Unassigned",
-    available: "Available",
-    once_a_week: "Once a week",
-    done_this_week: "Done this week",
-    once_a_week_help: "Once claimed and finished, it can't be claimed again until Saturday morning.",
-    of_done: "{done} of {total} done",
-    pts: "pts",
-    sync_failed: "Sync failed \u2014 changes saved on this device only.",
-    card_not_found: "Card not found in dashboard config \u2014 changes saved on this device only.",
-    pending_approval: "Pending Approval",
-    no_pending: "Nothing waiting for approval. When a member marks a chore done, it will appear here.",
-    waiting_approval: "Waiting for approval",
-    who_reset: "Select who to reset for this chore:",
-    reset_selected: "Reset selected ({n})",
-    reset_nothing: "No one has completed or requested this chore, so there is nothing to reset.",
-    close: "Close",
-    totals: "Family Totals",
-    rewards: "Rewards",
-    redeem_points: "Redeem Points",
-    cash_out: "Cash Out",
-    cash_out_do: "Cash out ${amount}",
-    cash_out_confirm: "Hand {name} their ${amount} and clear the balance?",
-    balance_points: "{name} has {points} points to spend",
-    earned: "earned",
-    no_rewards: "No rewards set up yet.",
-    add_reward: "Add Reward",
-    edit_reward: "Edit Reward",
-    reward_name: "Reward name",
-    cost_points: "Cost (points)",
-    redemption_history: "Recent Redemptions",
-    no_history: "Nothing redeemed yet.",
-    recent_activity: "Recent",
-    pick_reward: "{name} \u2014 earn points or money for this chore?",
-    streak_days: "{days} day streak",
-    streak_to_go: "{n} more for +{points} pts",
-    streak_none: "Finish all chores {days} days straight for +{points} pts",
-    approve: "Approve",
-    reject: "Reject",
-    days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     recur_biweekly: "Every 2 weeks",
     recur_monthly: "Monthly",
+    biweek_on: "On",
     first_due: "Starting",
     monthly_on: "On the",
     week_0: "Day of Month",
@@ -3446,444 +3356,322 @@ var TRANSLATIONS = {
     week_3: "Third",
     week_4: "Fourth",
     week_5: "Last",
-    biweek_on: "On"
+    daily: "Daily",
+    weekdays: "Weekdays",
+    weekly: "Weekly",
+    assign_to: "Assign To",
+    add_members_first: "Add members first.",
+    unassigned: "Unassigned",
+    name: "Name",
+    avatar: "Avatar (emoji or initials)",
+    save: "Save",
+    cancel: "Cancel",
+    delete: "Delete",
+    confirm: "Confirm?",
+    no_chores_assigned: "No chores assigned yet!",
+    nothing_due_today: "\u{1F389} Nothing due today!",
+    member_not_found: "Member not found.",
+    no_chores_yet: "No chores yet.",
+    no_members_yet: "No members yet.",
+    action_failed: "Something went wrong \u2014 please try again.",
+    reset_completion: "Reset completion",
+    who_reset: "Select who to reset for this chore:",
+    reset_selected: "Reset selected ({n})",
+    reset_nothing: "No one has completed or requested this chore, so there is nothing to reset.",
+    drag_chore: "Drag to reorder",
+    require_global_approval: "Require approval for all chores",
+    require_chore_approval: "Require approval for this chore",
+    global_approval_hint: "Approval is required for all chores. This chore\u2019s setting is preserved.",
+    pending_approval: "Pending approval",
+    cancel_pending: "Cancel approval request",
+    mark_complete: "Mark complete",
+    mark_incomplete: "Mark incomplete",
+    pending_requests: "Pending requests",
+    no_pending: "Nothing waiting for approval. When a member marks a chore done, it will appear here.",
+    approve: "Approve",
+    reject: "Reject",
+    days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   },
   es: {
-    available_chores: "Tareas Disponibles",
+    waiting_for_integration: "Esperando la integraci\xF3n de Chore Tracker Lite\u2026",
     admin_console: "Consola de Administraci\xF3n",
     back: "Atr\xE1s",
     enter_admin_password: "Introduce la contrase\xF1a de administrador",
     password: "Contrase\xF1a",
     unlock: "Desbloquear",
     incorrect_password: "Contrase\xF1a incorrecta.",
+    close: "Cerrar",
     chores: "Tareas",
     members: "Miembros",
     add_chore: "A\xF1adir Tarea",
-    drag_chore: "Arrastra para reordenar la tarea",
-    move_chore_up: "Mover tarea hacia arriba",
-    move_chore_down: "Mover tarea hacia abajo",
     edit_chore: "Editar Tarea",
     add_member: "A\xF1adir Miembro",
     edit_member: "Editar Miembro",
-    add_available_chore: "A\xF1adir Tarea Disponible",
-    edit_available_chore: "Editar Tarea Disponible",
     title: "T\xEDtulo",
     chore_name: "Nombre de la tarea",
     emoji_override: "Emoji (opcional)",
-    emoji_optional: "Emoji (opcional)",
     pick_emoji: "Elegir emoji",
-    points: "Puntos",
-    dollar_value: "Valor ($)",
     recurrence: "Repetici\xF3n",
     recur_none: "Una vez / Sin reinicio",
     recur_daily: "Diaria (se reinicia cada d\xEDa)",
     recur_weekdays: "Entre semana (Lun\u2013Vie)",
     recur_weekly: "Solo en los d\xEDas elegidos",
+    recur_biweekly: "Cada 2 semanas",
+    recur_monthly: "Mensual",
+    biweek_on: "El",
+    first_due: "A partir de",
+    monthly_on: "El",
+    week_0: "D\xEDa del mes",
+    week_1: "Primer",
+    week_2: "Segundo",
+    week_3: "Tercer",
+    week_4: "Cuarto",
+    week_5: "\xDAltimo",
     daily: "Diaria",
     weekdays: "Entre semana",
     weekly: "Semanal",
     assign_to: "Asignar a",
-    require_approval: "Requiere aprobaci\xF3n del administrador",
-    approval_forced: "Todas las tareas requieren aprobaci\xF3n (configurado en la tarjeta).",
     add_members_first: "A\xF1ade miembros primero.",
+    unassigned: "Sin asignar",
     name: "Nombre",
     avatar: "Avatar (emoji o iniciales)",
     save: "Guardar",
     cancel: "Cancelar",
     delete: "Eliminar",
     confirm: "\xBFConfirmar?",
-    reset_earnings: "Restablecer ganancias a $0",
-    balance_money: "Dinero ($)",
-    adjustment: "Ajuste",
-    streak_field: "Racha (d\xEDas)",
-    streak_adjusted: "Racha ajustada a {to} (antes {from})",
-    streak_hint: "Ajusta la racha si se perdi\xF3 un d\xEDa porque no se aprobaron las tareas a tiempo. Acredita los d\xEDas omitidos pero no paga el bono; a\xF1ade esos puntos arriba si correspond\xEDa.",
-    adjust_hint: "Edita los valores de arriba para corregir un saldo; el cambio queda registrado en la actividad reciente del miembro.",
-    reset_completion: "Restablecer estado",
-    unclaim: "Liberar",
     no_chores_assigned: "\xA1A\xFAn no hay tareas asignadas!",
-    nothing_due_today: "\u{1F389} \xA1Nada para hoy!",
+    nothing_due_today: "\u{1F389} \xA1Nada pendiente hoy!",
     member_not_found: "Miembro no encontrado.",
-    all_done_banner: "\u{1F389} \xA1Todo hecho! Reclama tareas extra en Tareas Disponibles \u2192",
-    can_claim: "\xA1{names} pueden reclamar!",
-    complete_all_to_claim: "Completa todas tus tareas para reclamar tareas extra.",
-    no_pool_chores: "No hay tareas disponibles.",
-    already_claimed: "Ya reclamadas",
-    claimed_by: "Reclamada por {name}",
-    claim: "Reclamar",
-    no_eligible: "Ning\xFAn miembro ha completado sus tareas todav\xEDa",
-    assign: "Asignar",
-    who_claiming: "\xBFQui\xE9n reclama esta tarea?",
-    unknown: "desconocido",
-    no_chores_yet: "A\xFAn no hay tareas.",
-    no_members_yet: "A\xFAn no hay miembros.",
-    no_pool_yet: "A\xFAn no hay tareas extra.",
-    unassigned: "Sin asignar",
-    available: "Disponible",
-    once_a_week: "Una vez por semana",
-    done_this_week: "Hecho esta semana",
-    once_a_week_help: "Una vez reclamada y terminada, no se puede volver a reclamar hasta el s\xE1bado por la ma\xF1ana.",
-    of_done: "{done} de {total} hechas",
-    pts: "pts",
-    sync_failed: "Error de sincronizaci\xF3n \u2014 cambios guardados solo en este dispositivo.",
-    card_not_found: "Tarjeta no encontrada en el panel \u2014 cambios guardados solo en este dispositivo.",
-    pending_approval: "Pendientes de aprobaci\xF3n",
-    no_pending: "Nada pendiente de aprobaci\xF3n. Cuando un miembro marque una tarea, aparecer\xE1 aqu\xED.",
-    waiting_approval: "Esperando aprobaci\xF3n",
+    no_chores_yet: "Todav\xEDa no hay tareas.",
+    no_members_yet: "Todav\xEDa no hay miembros.",
+    action_failed: "Algo sali\xF3 mal \u2014 int\xE9ntalo de nuevo.",
+    reset_completion: "Restablecer estado",
     who_reset: "Selecciona a qui\xE9n restablecer en esta tarea:",
     reset_selected: "Restablecer selecci\xF3n ({n})",
     reset_nothing: "Nadie ha completado ni solicitado esta tarea, as\xED que no hay nada que restablecer.",
-    close: "Cerrar",
-    totals: "Totales Familiares",
-    rewards: "Recompensas",
-    redeem_points: "Canjear puntos",
-    cash_out: "Cobrar",
-    cash_out_do: "Cobrar ${amount}",
-    cash_out_confirm: "\xBFEntregar a {name} sus ${amount} y poner el saldo a cero?",
-    balance_points: "{name} tiene {points} puntos para gastar",
-    earned: "ganado",
-    no_rewards: "A\xFAn no hay recompensas configuradas.",
-    add_reward: "A\xF1adir recompensa",
-    edit_reward: "Editar recompensa",
-    reward_name: "Nombre de la recompensa",
-    cost_points: "Coste (puntos)",
-    redemption_history: "Canjes recientes",
-    no_history: "A\xFAn no se ha canjeado nada.",
-    recent_activity: "Reciente",
-    pick_reward: "{name}: \xBFganar puntos o dinero por esta tarea?",
-    streak_days: "racha de {days} d\xEDas",
-    streak_to_go: "{n} m\xE1s para +{points} pts",
-    streak_none: "Termina todas tus tareas {days} d\xEDas seguidos para +{points} pts",
+    drag_chore: "Arrastra para reordenar",
+    require_global_approval: "Exigir aprobaci\xF3n para todas las tareas",
+    require_chore_approval: "Exigir aprobaci\xF3n para esta tarea",
+    global_approval_hint: "Todas las tareas requieren aprobaci\xF3n. Se conserva el ajuste de esta tarea.",
+    pending_approval: "Pendiente de aprobaci\xF3n",
+    cancel_pending: "Cancelar solicitud de aprobaci\xF3n",
+    mark_complete: "Marcar como completada",
+    mark_incomplete: "Marcar como no completada",
+    pending_requests: "Solicitudes pendientes",
+    no_pending: "Nada pendiente de aprobaci\xF3n. Cuando un miembro marque una tarea, aparecer\xE1 aqu\xED.",
     approve: "Aprobar",
     reject: "Rechazar",
     days: ["Dom", "Lun", "Mar", "Mi\xE9", "Jue", "Vie", "S\xE1b"]
   },
   de: {
-    available_chores: "Verf\xFCgbare Aufgaben",
+    waiting_for_integration: "Warte auf die Chore-Tracker-Lite-Integration\u2026",
     admin_console: "Admin-Konsole",
     back: "Zur\xFCck",
     enter_admin_password: "Admin-Passwort eingeben",
     password: "Passwort",
     unlock: "Entsperren",
     incorrect_password: "Falsches Passwort.",
+    close: "Schlie\xDFen",
     chores: "Aufgaben",
     members: "Mitglieder",
     add_chore: "Aufgabe hinzuf\xFCgen",
-    drag_chore: "Aufgabe zum Sortieren ziehen",
-    move_chore_up: "Aufgabe nach oben verschieben",
-    move_chore_down: "Aufgabe nach unten verschieben",
     edit_chore: "Aufgabe bearbeiten",
     add_member: "Mitglied hinzuf\xFCgen",
     edit_member: "Mitglied bearbeiten",
-    add_available_chore: "Verf\xFCgbare Aufgabe hinzuf\xFCgen",
-    edit_available_chore: "Verf\xFCgbare Aufgabe bearbeiten",
     title: "Titel",
     chore_name: "Name der Aufgabe",
-    emoji_override: "Emoji (optional)",
-    emoji_optional: "Emoji (optional)",
-    pick_emoji: "Emoji ausw\xE4hlen",
-    points: "Punkte",
-    dollar_value: "Geldwert ($)",
+    emoji_override: "Emoji (optional, \xFCberschreibt Auto-Erkennung)",
+    pick_emoji: "Emoji w\xE4hlen",
     recurrence: "Wiederholung",
-    recur_none: "Einmalig / Kein Zur\xFCcksetzen",
-    recur_daily: "T\xE4glich (wird jeden Tag zur\xFCckgesetzt)",
+    recur_none: "Einmalig / Kein Reset",
+    recur_daily: "T\xE4glich (jeden Tag zur\xFCckgesetzt)",
     recur_weekdays: "Wochentags (Mo\u2013Fr)",
     recur_weekly: "Nur an gew\xE4hlten Tagen",
+    recur_biweekly: "Alle 2 Wochen",
+    recur_monthly: "Monatlich",
+    biweek_on: "Am",
+    first_due: "Ab",
+    monthly_on: "Am",
+    week_0: "Tag des Monats",
+    week_1: "Erster",
+    week_2: "Zweiter",
+    week_3: "Dritter",
+    week_4: "Vierter",
+    week_5: "Letzter",
     daily: "T\xE4glich",
     weekdays: "Wochentags",
     weekly: "W\xF6chentlich",
     assign_to: "Zuweisen an",
-    require_approval: "Erfordert Admin-Freigabe",
-    approval_forced: "F\xFCr alle Aufgaben ist eine Freigabe erforderlich (in der Kartenkonfiguration festgelegt).",
     add_members_first: "Zuerst Mitglieder hinzuf\xFCgen.",
+    unassigned: "Nicht zugewiesen",
     name: "Name",
     avatar: "Avatar (Emoji oder Initialen)",
     save: "Speichern",
     cancel: "Abbrechen",
     delete: "L\xF6schen",
     confirm: "Best\xE4tigen?",
-    reset_earnings: "Verdienst auf $0 zur\xFCcksetzen",
-    balance_money: "Geld ($)",
-    adjustment: "Anpassung",
-    streak_field: "Serie (Tage)",
-    streak_adjusted: "Serie auf {to} gesetzt (vorher {from})",
-    streak_hint: "Setze die Serie, wenn ein Tag fehlt, weil Aufgaben nicht rechtzeitig freigegeben wurden. Die \xFCbersprungenen Tage werden gutgeschrieben, der Bonus aber nicht ausgezahlt \u2014 f\xFCge die Punkte oben hinzu, falls er zustand.",
-    adjust_hint: "Werte oben bearbeiten, um ein Guthaben zu korrigieren \u2014 die \xC4nderung wird in den letzten Aktivit\xE4ten des Mitglieds protokolliert.",
-    reset_completion: "Status zur\xFCcksetzen",
-    unclaim: "Freigeben",
     no_chores_assigned: "Noch keine Aufgaben zugewiesen!",
-    nothing_due_today: "\u{1F389} Heute nichts zu tun!",
+    nothing_due_today: "\u{1F389} Heute nichts f\xE4llig!",
     member_not_found: "Mitglied nicht gefunden.",
-    all_done_banner: "\u{1F389} Alles erledigt! Hol dir Bonus-Aufgaben bei Verf\xFCgbare Aufgaben \u2192",
-    can_claim: "{names} k\xF6nnen Aufgaben \xFCbernehmen!",
-    complete_all_to_claim: "Erledige alle Aufgaben, um Bonus-Aufgaben zu \xFCbernehmen.",
-    no_pool_chores: "Keine Aufgaben verf\xFCgbar.",
-    already_claimed: "Bereits \xFCbernommen",
-    claimed_by: "\xDCbernommen von {name}",
-    claim: "\xDCbernehmen",
-    no_eligible: "Noch kein Mitglied hat alle Aufgaben erledigt",
-    assign: "Zuweisen",
-    who_claiming: "Wer \xFCbernimmt diese Aufgabe?",
-    unknown: "unbekannt",
     no_chores_yet: "Noch keine Aufgaben.",
     no_members_yet: "Noch keine Mitglieder.",
-    no_pool_yet: "Noch keine Bonus-Aufgaben.",
-    unassigned: "Nicht zugewiesen",
-    available: "Verf\xFCgbar",
-    once_a_week: "Einmal pro Woche",
-    done_this_week: "Diese Woche erledigt",
-    once_a_week_help: "Nach dem Erledigen erst am Samstagmorgen wieder verf\xFCgbar.",
-    of_done: "{done} von {total} erledigt",
-    pts: "Pkt.",
-    sync_failed: "Synchronisierung fehlgeschlagen \u2014 \xC4nderungen nur auf diesem Ger\xE4t gespeichert.",
-    card_not_found: "Karte nicht in der Dashboard-Konfiguration gefunden \u2014 \xC4nderungen nur auf diesem Ger\xE4t gespeichert.",
-    pending_approval: "Ausstehende Freigaben",
-    no_pending: "Nichts wartet auf Freigabe. Sobald ein Mitglied eine Aufgabe abhakt, erscheint sie hier.",
-    waiting_approval: "Wartet auf Freigabe",
+    action_failed: "Etwas ist schiefgelaufen \u2014 bitte erneut versuchen.",
+    reset_completion: "Status zur\xFCcksetzen",
     who_reset: "W\xE4hle aus, f\xFCr wen diese Aufgabe zur\xFCckgesetzt werden soll:",
     reset_selected: "Auswahl zur\xFCcksetzen ({n})",
     reset_nothing: "Niemand hat diese Aufgabe erledigt oder angefragt \u2013 es gibt nichts zur\xFCckzusetzen.",
-    close: "Schlie\xDFen",
-    totals: "Familien-Gesamtstand",
-    rewards: "Belohnungen",
-    redeem_points: "Punkte einl\xF6sen",
-    cash_out: "Auszahlen",
-    cash_out_do: "${amount} auszahlen",
-    cash_out_confirm: "{name} die ${amount} geben und Guthaben zur\xFCcksetzen?",
-    balance_points: "{name} hat {points} Punkte zum Ausgeben",
-    earned: "verdient",
-    no_rewards: "Noch keine Belohnungen eingerichtet.",
-    add_reward: "Belohnung hinzuf\xFCgen",
-    edit_reward: "Belohnung bearbeiten",
-    reward_name: "Name der Belohnung",
-    cost_points: "Kosten (Punkte)",
-    redemption_history: "Letzte Einl\xF6sungen",
-    no_history: "Noch nichts eingel\xF6st.",
-    recent_activity: "Zuletzt",
-    pick_reward: "{name} \u2014 Punkte oder Geld f\xFCr diese Aufgabe?",
-    streak_days: "{days} Tage in Folge",
-    streak_to_go: "noch {n} f\xFCr +{points} Pkt.",
-    streak_none: "Alle Aufgaben {days} Tage in Folge erledigen f\xFCr +{points} Pkt.",
-    approve: "Freigeben",
+    drag_chore: "Zum Neuanordnen ziehen",
+    require_global_approval: "Genehmigung f\xFCr alle Aufgaben erforderlich",
+    require_chore_approval: "Genehmigung f\xFCr diese Aufgabe erforderlich",
+    global_approval_hint: "Alle Aufgaben erfordern eine Genehmigung. Die Einstellung dieser Aufgabe bleibt erhalten.",
+    pending_approval: "Genehmigung ausstehend",
+    cancel_pending: "Genehmigungsanfrage zur\xFCckziehen",
+    mark_complete: "Als erledigt markieren",
+    mark_incomplete: "Als unerledigt markieren",
+    pending_requests: "Ausstehende Anfragen",
+    no_pending: "Nichts wartet auf Freigabe. Sobald ein Mitglied eine Aufgabe abhakt, erscheint sie hier.",
+    approve: "Genehmigen",
     reject: "Ablehnen",
     days: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
   },
   fr: {
-    available_chores: "T\xE2ches Disponibles",
-    admin_console: "Console d\u2019administration",
+    waiting_for_integration: "En attente de l'int\xE9gration Chore Tracker Lite\u2026",
+    admin_console: "Console admin",
     back: "Retour",
-    enter_admin_password: "Entrez le mot de passe administrateur",
+    enter_admin_password: "Entrez le mot de passe admin",
     password: "Mot de passe",
     unlock: "D\xE9verrouiller",
     incorrect_password: "Mot de passe incorrect.",
+    close: "Fermer",
     chores: "T\xE2ches",
     members: "Membres",
     add_chore: "Ajouter une t\xE2che",
-    drag_chore: "Faire glisser pour r\xE9organiser la t\xE2che",
-    move_chore_up: "D\xE9placer la t\xE2che vers le haut",
-    move_chore_down: "D\xE9placer la t\xE2che vers le bas",
     edit_chore: "Modifier la t\xE2che",
     add_member: "Ajouter un membre",
     edit_member: "Modifier le membre",
-    add_available_chore: "Ajouter une t\xE2che disponible",
-    edit_available_chore: "Modifier la t\xE2che disponible",
     title: "Titre",
     chore_name: "Nom de la t\xE2che",
-    emoji_override: "Emoji (facultatif)",
-    emoji_optional: "Emoji (facultatif)",
+    emoji_override: "Emoji (optionnel)",
     pick_emoji: "Choisir un emoji",
-    points: "Points",
-    dollar_value: "Valeur ($)",
     recurrence: "R\xE9currence",
-    recur_none: "Une fois / Pas de r\xE9initialisation",
-    recur_daily: "Quotidienne (r\xE9initialis\xE9e chaque jour)",
+    recur_none: "Unique / Pas de r\xE9initialisation",
+    recur_daily: "Quotidien (r\xE9initialis\xE9 chaque jour)",
     recur_weekdays: "Jours ouvr\xE9s (Lun\u2013Ven)",
-    recur_weekly: "Uniquement les jours choisis",
-    daily: "Quotidienne",
+    recur_weekly: "Seulement les jours choisis",
+    recur_biweekly: "Toutes les 2 semaines",
+    recur_monthly: "Mensuel",
+    biweek_on: "Le",
+    first_due: "\xC0 partir du",
+    monthly_on: "Le",
+    week_0: "Jour du mois",
+    week_1: "Premier",
+    week_2: "Deuxi\xE8me",
+    week_3: "Troisi\xE8me",
+    week_4: "Quatri\xE8me",
+    week_5: "Dernier",
+    daily: "Quotidien",
     weekdays: "Jours ouvr\xE9s",
     weekly: "Hebdomadaire",
     assign_to: "Assigner \xE0",
-    require_approval: "N\xE9cessite l\u2019approbation d\u2019un administrateur",
-    approval_forced: "L\u2019approbation est requise pour toutes les t\xE2ches (d\xE9fini dans la configuration de la carte).",
-    add_members_first: "Ajoutez d\u2019abord des membres.",
+    add_members_first: "Ajoutez d'abord des membres.",
+    unassigned: "Non assign\xE9",
     name: "Nom",
     avatar: "Avatar (emoji ou initiales)",
     save: "Enregistrer",
     cancel: "Annuler",
     delete: "Supprimer",
     confirm: "Confirmer ?",
-    reset_earnings: "Remettre les gains \xE0 0 $",
-    balance_money: "Argent ($)",
-    adjustment: "Ajustement",
-    streak_field: "S\xE9rie (jours)",
-    streak_adjusted: "S\xE9rie r\xE9gl\xE9e sur {to} (avant {from})",
-    streak_hint: "R\xE9glez la s\xE9rie si un jour a \xE9t\xE9 manqu\xE9 faute d\u2019approbation \xE0 temps. Les jours saut\xE9s sont cr\xE9dit\xE9s mais le bonus n\u2019est pas vers\xE9 \u2014 ajoutez ces points ci-dessus s\u2019il \xE9tait d\xFB.",
-    adjust_hint: "Modifiez les valeurs ci-dessus pour corriger un solde \u2014 le changement est enregistr\xE9 dans l\u2019activit\xE9 r\xE9cente du membre.",
-    reset_completion: "R\xE9initialiser l\u2019\xE9tat",
-    unclaim: "Lib\xE9rer",
-    no_chores_assigned: "Aucune t\xE2che assign\xE9e pour l\u2019instant !",
-    nothing_due_today: "\u{1F389} Rien \xE0 faire aujourd\u2019hui !",
+    no_chores_assigned: "Aucune t\xE2che assign\xE9e pour le moment !",
+    nothing_due_today: "\u{1F389} Rien \xE0 faire aujourd'hui !",
     member_not_found: "Membre introuvable.",
-    all_done_banner: "\u{1F389} Tout est fait ! R\xE9clamez des t\xE2ches bonus dans T\xE2ches Disponibles \u2192",
-    can_claim: "{names} peuvent r\xE9clamer !",
-    complete_all_to_claim: "Terminez toutes vos t\xE2ches pour r\xE9clamer des t\xE2ches bonus.",
-    no_pool_chores: "Aucune t\xE2che disponible.",
-    already_claimed: "D\xE9j\xE0 r\xE9clam\xE9es",
-    claimed_by: "R\xE9clam\xE9e par {name}",
-    claim: "R\xE9clamer",
-    no_eligible: "Aucun membre n\u2019a encore termin\xE9 ses t\xE2ches",
-    assign: "Assigner",
-    who_claiming: "Qui r\xE9clame cette t\xE2che ?",
-    unknown: "inconnu",
-    no_chores_yet: "Pas encore de t\xE2ches.",
-    no_members_yet: "Pas encore de membres.",
-    no_pool_yet: "Pas encore de t\xE2ches bonus.",
-    unassigned: "Non assign\xE9e",
-    available: "Disponible",
-    once_a_week: "Une fois par semaine",
-    done_this_week: "Fait cette semaine",
-    once_a_week_help: "Une fois r\xE9clam\xE9e et termin\xE9e, elle ne peut plus \xEAtre r\xE9clam\xE9e avant samedi matin.",
-    of_done: "{done} sur {total} faites",
-    pts: "pts",
-    sync_failed: "\xC9chec de la synchronisation \u2014 modifications enregistr\xE9es uniquement sur cet appareil.",
-    card_not_found: "Carte introuvable dans la configuration du tableau de bord \u2014 modifications enregistr\xE9es uniquement sur cet appareil.",
-    pending_approval: "En attente d\u2019approbation",
-    no_pending: "Rien en attente d\u2019approbation. Quand un membre marque une t\xE2che, elle appara\xEEtra ici.",
-    waiting_approval: "En attente d\u2019approbation",
+    no_chores_yet: "Aucune t\xE2che pour le moment.",
+    no_members_yet: "Aucun membre pour le moment.",
+    action_failed: "Une erreur est survenue \u2014 veuillez r\xE9essayer.",
+    reset_completion: "R\xE9initialiser l\u2019\xE9tat",
     who_reset: "S\xE9lectionnez les membres \xE0 r\xE9initialiser pour cette t\xE2che :",
     reset_selected: "R\xE9initialiser la s\xE9lection ({n})",
     reset_nothing: "Personne n\u2019a termin\xE9 ni demand\xE9 cette t\xE2che, il n\u2019y a rien \xE0 r\xE9initialiser.",
-    close: "Fermer",
-    totals: "Totaux de la famille",
-    rewards: "R\xE9compenses",
-    redeem_points: "\xC9changer des points",
-    cash_out: "Encaisser",
-    cash_out_do: "Encaisser {amount} $",
-    cash_out_confirm: "Remettre \xE0 {name} ses {amount} $ et remettre le solde \xE0 z\xE9ro ?",
-    balance_points: "{name} a {points} points \xE0 d\xE9penser",
-    earned: "gagn\xE9",
-    no_rewards: "Aucune r\xE9compense configur\xE9e.",
-    add_reward: "Ajouter une r\xE9compense",
-    edit_reward: "Modifier la r\xE9compense",
-    reward_name: "Nom de la r\xE9compense",
-    cost_points: "Co\xFBt (points)",
-    redemption_history: "\xC9changes r\xE9cents",
-    no_history: "Rien d\u2019\xE9chang\xE9 pour l\u2019instant.",
-    recent_activity: "R\xE9cent",
-    pick_reward: "{name} \u2014 des points ou de l\u2019argent pour cette t\xE2che ?",
-    streak_days: "s\xE9rie de {days} jours",
-    streak_to_go: "encore {n} pour +{points} pts",
-    streak_none: "Termine toutes tes t\xE2ches {days} jours d\u2019affil\xE9e pour +{points} pts",
+    drag_chore: "Faire glisser pour r\xE9organiser",
+    require_global_approval: "Exiger une approbation pour toutes les t\xE2ches",
+    require_chore_approval: "Exiger une approbation pour cette t\xE2che",
+    global_approval_hint: "Toutes les t\xE2ches n\xE9cessitent une approbation. Le r\xE9glage de cette t\xE2che est conserv\xE9.",
+    pending_approval: "En attente d\u2019approbation",
+    cancel_pending: "Annuler la demande d\u2019approbation",
+    mark_complete: "Marquer comme termin\xE9e",
+    mark_incomplete: "Marquer comme non termin\xE9e",
+    pending_requests: "Demandes en attente",
+    no_pending: "Rien en attente d\u2019approbation. Quand un membre marque une t\xE2che, elle appara\xEEtra ici.",
     approve: "Approuver",
     reject: "Rejeter",
     days: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
   },
   nl: {
-    available_chores: "Beschikbare Klusjes",
+    waiting_for_integration: "Wachten op de Chore Tracker Lite-integratie\u2026",
     admin_console: "Beheerconsole",
     back: "Terug",
     enter_admin_password: "Voer beheerderswachtwoord in",
     password: "Wachtwoord",
     unlock: "Ontgrendelen",
     incorrect_password: "Onjuist wachtwoord.",
+    close: "Sluiten",
     chores: "Klusjes",
     members: "Leden",
     add_chore: "Klusje toevoegen",
-    drag_chore: "Sleep om het klusje te verplaatsen",
-    move_chore_up: "Klusje omhoog verplaatsen",
-    move_chore_down: "Klusje omlaag verplaatsen",
     edit_chore: "Klusje bewerken",
     add_member: "Lid toevoegen",
     edit_member: "Lid bewerken",
-    add_available_chore: "Beschikbaar klusje toevoegen",
-    edit_available_chore: "Beschikbaar klusje bewerken",
     title: "Titel",
-    chore_name: "Naam van het klusje",
+    chore_name: "Naam klusje",
     emoji_override: "Emoji (optioneel)",
-    emoji_optional: "Emoji (optioneel)",
-    pick_emoji: "Emoji kiezen",
-    points: "Punten",
-    dollar_value: "Waarde ($)",
+    pick_emoji: "Kies emoji",
     recurrence: "Herhaling",
     recur_none: "Eenmalig / Geen reset",
-    recur_daily: "Dagelijks (reset elke dag)",
-    recur_weekdays: "Doordeweeks (Ma\u2013Vr)",
+    recur_daily: "Dagelijks (elke dag gereset)",
+    recur_weekdays: "Doordeweeks (ma\u2013vr)",
     recur_weekly: "Alleen op gekozen dagen",
+    recur_biweekly: "Elke 2 weken",
+    recur_monthly: "Maandelijks",
+    biweek_on: "Op",
+    first_due: "Vanaf",
+    monthly_on: "Op de",
+    week_0: "Dag van de maand",
+    week_1: "Eerste",
+    week_2: "Tweede",
+    week_3: "Derde",
+    week_4: "Vierde",
+    week_5: "Laatste",
     daily: "Dagelijks",
     weekdays: "Doordeweeks",
     weekly: "Wekelijks",
     assign_to: "Toewijzen aan",
-    require_approval: "Vereist goedkeuring van beheerder",
-    approval_forced: "Goedkeuring is vereist voor alle taken (ingesteld in de kaartconfiguratie).",
     add_members_first: "Voeg eerst leden toe.",
+    unassigned: "Niet toegewezen",
     name: "Naam",
     avatar: "Avatar (emoji of initialen)",
     save: "Opslaan",
     cancel: "Annuleren",
     delete: "Verwijderen",
     confirm: "Bevestigen?",
-    reset_earnings: "Verdiensten terugzetten naar $0",
-    balance_money: "Geld ($)",
-    adjustment: "Aanpassing",
-    streak_field: "Reeks (dagen)",
-    streak_adjusted: "Reeks ingesteld op {to} (was {from})",
-    streak_hint: "Stel de reeks in als een dag is gemist doordat klusjes niet op tijd zijn goedgekeurd. De overgeslagen dagen worden gecrediteerd maar de bonus wordt niet uitbetaald \u2014 voeg die punten hierboven toe als die verschuldigd was.",
-    adjust_hint: "Pas de waarden hierboven aan om een saldo te corrigeren \u2014 de wijziging wordt vastgelegd in de recente activiteit van het lid.",
-    reset_completion: "Status resetten",
-    unclaim: "Vrijgeven",
     no_chores_assigned: "Nog geen klusjes toegewezen!",
-    nothing_due_today: "\u{1F389} Vandaag niets te doen!",
+    nothing_due_today: "\u{1F389} Niets te doen vandaag!",
     member_not_found: "Lid niet gevonden.",
-    all_done_banner: "\u{1F389} Alles klaar! Claim bonusklusjes bij Beschikbare Klusjes \u2192",
-    can_claim: "{names} kunnen claimen!",
-    complete_all_to_claim: "Maak al je klusjes af om bonusklusjes te claimen.",
-    no_pool_chores: "Geen klusjes beschikbaar.",
-    already_claimed: "Al geclaimd",
-    claimed_by: "Geclaimd door {name}",
-    claim: "Claimen",
-    no_eligible: "Nog geen lid heeft alle klusjes af",
-    assign: "Toewijzen",
-    who_claiming: "Wie claimt dit klusje?",
-    unknown: "onbekend",
     no_chores_yet: "Nog geen klusjes.",
     no_members_yet: "Nog geen leden.",
-    no_pool_yet: "Nog geen bonusklusjes.",
-    unassigned: "Niet toegewezen",
-    available: "Beschikbaar",
-    once_a_week: "E\xE9n keer per week",
-    done_this_week: "Deze week gedaan",
-    once_a_week_help: "Na afronden pas zaterdagochtend weer te claimen.",
-    of_done: "{done} van {total} klaar",
-    pts: "ptn",
-    sync_failed: "Synchronisatie mislukt \u2014 wijzigingen alleen op dit apparaat opgeslagen.",
-    card_not_found: "Kaart niet gevonden in dashboardconfiguratie \u2014 wijzigingen alleen op dit apparaat opgeslagen.",
-    pending_approval: "Wacht op goedkeuring",
-    no_pending: "Niets wacht op goedkeuring. Zodra een lid een klusje afvinkt, verschijnt het hier.",
-    waiting_approval: "Wacht op goedkeuring",
+    action_failed: "Er ging iets mis \u2014 probeer het opnieuw.",
+    reset_completion: "Status resetten",
     who_reset: "Selecteer wie je voor deze taak wilt resetten:",
     reset_selected: "Selectie resetten ({n})",
     reset_nothing: "Niemand heeft deze taak voltooid of aangevraagd, er valt niets te resetten.",
-    close: "Sluiten",
-    totals: "Gezinstotalen",
-    rewards: "Beloningen",
-    redeem_points: "Punten inwisselen",
-    cash_out: "Uitbetalen",
-    cash_out_do: "${amount} uitbetalen",
-    cash_out_confirm: "{name} zijn/haar ${amount} geven en het saldo wissen?",
-    balance_points: "{name} heeft {points} punten te besteden",
-    earned: "verdiend",
-    no_rewards: "Nog geen beloningen ingesteld.",
-    add_reward: "Beloning toevoegen",
-    edit_reward: "Beloning bewerken",
-    reward_name: "Naam van de beloning",
-    cost_points: "Kosten (punten)",
-    redemption_history: "Recent ingewisseld",
-    no_history: "Nog niets ingewisseld.",
-    recent_activity: "Recent",
-    pick_reward: "{name} \u2014 punten of geld voor dit klusje?",
-    streak_days: "{days} dagen op rij",
-    streak_to_go: "nog {n} voor +{points} ptn",
-    streak_none: "Maak {days} dagen op rij al je klusjes af voor +{points} ptn",
+    drag_chore: "Sleep om te herschikken",
+    require_global_approval: "Goedkeuring vereist voor alle klusjes",
+    require_chore_approval: "Goedkeuring vereist voor dit klusje",
+    global_approval_hint: "Alle klusjes vereisen goedkeuring. De instelling van dit klusje blijft behouden.",
+    pending_approval: "Wacht op goedkeuring",
+    cancel_pending: "Goedkeuringsverzoek annuleren",
+    mark_complete: "Markeren als voltooid",
+    mark_incomplete: "Markeren als niet voltooid",
+    pending_requests: "Openstaande verzoeken",
+    no_pending: "Niets wacht op goedkeuring. Zodra een lid een klusje afvinkt, verschijnt het hier.",
     approve: "Goedkeuren",
     reject: "Afwijzen",
     days: ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"]
@@ -3904,105 +3692,42 @@ function makeLocalizer(lang) {
   };
 }
 
-// src/chore-tracker-card.js
-var CARD_VERSION = "2.2.12";
+// src/chore-tracker-lite-card.js
+var CARD_VERSION = "3.0.0";
 console.info(
-  `%c CHORE-TRACKER-CARD %c v${CARD_VERSION} `,
+  `%c CHORE-TRACKER-LITE %c v${CARD_VERSION} `,
   "color: white; background: #003366; font-weight: 700;",
   "color: #003366; background: #4FC3F7; font-weight: 700;"
 );
 var EMOJI_PICKER_I18N = { de: de_default, es: es_default, fr: fr_default, nl: nl_default };
-function todayStr() {
+var INTEGRATION_ENTITY = "sensor.chore_tracker_lite_data";
+var DEFAULT_CONFIG = {
+  title: "Chore Tracker Lite",
+  admin_password: "1234"
+};
+var UI_STATE = /* @__PURE__ */ new Map();
+var WIDE_TAB_LIMIT = 4;
+function todayFallback() {
   const d3 = /* @__PURE__ */ new Date();
   const mm = String(d3.getMonth() + 1).padStart(2, "0");
   const dd = String(d3.getDate()).padStart(2, "0");
   return `${d3.getFullYear()}-${mm}-${dd}`;
 }
-function num(v2) {
-  const n4 = typeof v2 === "number" ? v2 : parseFloat(v2);
-  return Number.isFinite(n4) ? n4 : 0;
+function utcDate(key) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key || "")) return null;
+  const date = /* @__PURE__ */ new Date(`${key}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== key ? null : date;
 }
-function round2(v2) {
-  return Math.round(num(v2) * 100) / 100;
+function biweeklyChoices(today, day) {
+  const date = utcDate(today) || utcDate(todayFallback());
+  date.setUTCDate(date.getUTCDate() + (day - date.getUTCDay() + 7) % 7);
+  return [0, 7].map((offset) => new Date(date.getTime() + offset * 864e5).toISOString().slice(0, 10));
 }
-function lsGet(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch (_2) {
-    return null;
-  }
+function sameBiweeklyPattern(anchor, picked) {
+  const oldDate = utcDate(anchor);
+  const newDate = utcDate(picked);
+  return !!oldDate && !!newDate && (newDate - oldDate) % (14 * 864e5) === 0;
 }
-function lsSet(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch (_2) {
-  }
-}
-function isChoreDueOn(chore, date) {
-  const dow = date.getDay();
-  const r4 = chore.recurrence;
-  if (r4 === "weekdays") return dow >= 1 && dow <= 5;
-  if (r4 === "weekly") {
-    const days = chore.recurrenceDays || [];
-    return days.length === 0 || days.includes(dow);
-  }
-  if (r4 === "biweekly") {
-    const [y3, m2, d3] = String(chore.recurrenceStart || "").split("-").map(Number);
-    if (!y3 || !m2 || !d3) return false;
-    const diff = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(y3, m2 - 1, d3)) / 864e5);
-    return diff >= 0 && diff % 14 === 0;
-  }
-  if (r4 === "monthly") {
-    const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-    const week = chore.monthlyWeek || 0;
-    const day = chore.monthlyDay ?? 1;
-    if (week === 0) return date.getDate() === Math.min(day, last);
-    if (dow !== day) return false;
-    return week === 5 ? date.getDate() + 7 > last : Math.ceil(date.getDate() / 7) === week;
-  }
-  return true;
-}
-function dateKey(d3) {
-  const mm = String(d3.getMonth() + 1).padStart(2, "0");
-  const dd = String(d3.getDate()).padStart(2, "0");
-  return `${d3.getFullYear()}-${mm}-${dd}`;
-}
-function weekStartKey(key) {
-  const [y3, m2, d3] = String(key || "").split("-").map(Number);
-  if (!y3 || !m2 || !d3) return "";
-  const dt = new Date(y3, m2 - 1, d3);
-  dt.setDate(dt.getDate() - (dt.getDay() + 1) % 7);
-  return dateKey(dt);
-}
-var DEFAULT_REWARDS = [
-  { label: "Pick the music in the car", emoji: "\u{1F3B5}", cost: 10 },
-  { label: "Soda with dinner", emoji: "\u{1F964}", cost: 15 },
-  { label: "Extra snack of choice", emoji: "\u{1F37F}", cost: 15 },
-  { label: "30 min extra tablet time", emoji: "\u{1F4F1}", cost: 20 },
-  { label: "30 min extra video games", emoji: "\u{1F3AE}", cost: 20 },
-  { label: "Extra dessert", emoji: "\u{1F9C1}", cost: 30 },
-  { label: "20 minutes with Mom or Dad", emoji: "\u{1F49B}", cost: 30 },
-  { label: "Pick family game night game", emoji: "\u{1F3B2}", cost: 35 },
-  { label: "Choose dinner", emoji: "\u{1F37D}\uFE0F", cost: 40 },
-  { label: "Pick the family movie", emoji: "\u{1F3AC}", cost: 40 },
-  { label: "Stay up 30 minutes late", emoji: "\u{1F319}", cost: 45 },
-  { label: "Skip one chore (free pass)", emoji: "\u{1F39F}\uFE0F", cost: 50 },
-  { label: "Pizza / takeout pick", emoji: "\u{1F355}", cost: 75 },
-  { label: "Ice cream or park outing", emoji: "\u{1F366}", cost: 120 },
-  { label: "Small toy or $5 store trip", emoji: "\u{1F381}", cost: 150 },
-  { label: "Friend sleepover", emoji: "\u{1F3D5}\uFE0F", cost: 175 },
-  { label: "Big day out (movies, mini golf, zoo)", emoji: "\u{1F3A2}", cost: 200 }
-];
-var STREAK_DAYS = 7;
-var WIDE_TAB_LIMIT = 4;
-var STREAK_BONUS_POINTS = 5;
-var DEFAULT_CONFIG = {
-  title: "Chore Tracker",
-  admin_password: "1234"
-};
-var UI_STATE = /* @__PURE__ */ new Map();
-var INTEGRATION_ENTITY = "sensor.chore_tracker_data";
-var SCROLL_STATE = /* @__PURE__ */ new Map();
 function findScrollContainer(el) {
   let node = el;
   while (node) {
@@ -4014,103 +3739,95 @@ function findScrollContainer(el) {
   }
   return document.scrollingElement || document.documentElement;
 }
-var ChoreTrackerCard = class extends i4 {
+var ChoreTrackerLiteCard = class extends i4 {
   constructor() {
     super();
-    this._state = {
+    this._uiState = {
+      view: "main",
+      // main | admin
       activeTab: null,
-      // member id or 'pool'
+      // member id
       adminUnlocked: false,
       adminTab: "chores",
-      // chores | members | pool
+      // chores | members
       editingChore: null,
       editingMember: null,
-      claimingChore: null,
-      // pool chore id being claimed — shows member picker
-      claimingMember: null,
-      // member picked, choosing points vs money
+      confirmKey: null,
       resettingChore: null,
-      // chore id being reset — shows per-member picker
-      walletMember: null,
-      // member id whose wallet modal is open
-      walletView: "menu",
-      // menu | rewards | cash
-      editingReward: null,
-      view: "main"
-      // main | admin
+      resetSelected: []
     };
-    this._initialRenderDone = false;
-    this._syncError = null;
-    this._confirmKey = null;
     this._loginError = "";
-    this._editRecurrence = null;
+    this._toast = "";
+    this._editChoreDraft = null;
+    this._optimistic = null;
   }
   set hass(hass) {
     this._hass = hass;
-    if (!this._integrationEntity()) this._subscribeToUpdates();
-    if (!this._initialRenderDone && this._config) {
-      this._initialRenderDone = true;
-      this._loadData();
-      this.requestUpdate();
-      return;
+    const entity = this._entity();
+    if (entity && entity !== this._lastEntity) {
+      this._lastEntity = entity;
+      this._optimistic = null;
     }
-    this._followIntegration();
-    if (this._data && this._resetDay !== todayStr()) {
-      this._resetDay = todayStr();
-      this._checkRecurrenceResets();
-      this.requestUpdate();
-    }
-  }
-  // ─── INTEGRATION MODE ───────────────────────────────────────────────────
-  // With the Chore Tracker integration installed, data lives in
-  // sensor.chore_tracker_data and saves go through a service. Nothing is
-  // written to the dashboard, so Home Assistant never rebuilds the view.
-  // Without it, the card falls back to the original dashboard storage.
-  _integrationEntity() {
-    return this._hass?.states?.[INTEGRATION_ENTITY] || null;
-  }
-  _dataFromEntity(entity) {
-    const a3 = JSON.parse(JSON.stringify(entity.attributes || {}));
-    return cacheChoreEmojis({
-      members: a3.members || [],
-      chores: a3.chores || [],
-      pool: a3.pool || [],
-      rewards: a3.rewards || [],
-      history: a3.history || [],
-      settings: a3.settings || {}
-    });
-  }
-  // Home Assistant pushes the entity to every device whenever it changes —
-  // that's the live sync. Adopt it unless this device has unsaved changes.
-  _followIntegration() {
-    const entity = this._integrationEntity();
-    if (!entity || entity === this._lastEntity) return;
-    this._lastEntity = entity;
-    if (this._intSaveTimer || this._intSaving) return;
-    const fresh = this._dataFromEntity(entity);
-    if (JSON.stringify(fresh) === JSON.stringify(this._data)) return;
-    const active = this.shadowRoot?.activeElement;
-    if (active && (active.tagName === "INPUT" || active.tagName === "SELECT")) return;
-    this._data = fresh;
     this.requestUpdate();
-  }
-  get _requireApproval() {
-    return !!(this._config?.require_approval || this._data?.settings?.require_approval);
-  }
-  // Simple mode turns the card into a plain checklist: no points, money,
-  // streaks, rewards or extra chores.
-  get _simple() {
-    return !!this._config?.simple_mode;
-  }
-  // The global setting forces approval on every chore; when it's off,
-  // each chore decides for itself.
-  _choreNeedsApproval(chore) {
-    return this._requireApproval || chore?.requireApproval === true;
   }
   get hass() {
     return this._hass;
   }
-  // Translator for the configured/user language, cached until it changes
+  setConfig(config) {
+    this._config = { ...DEFAULT_CONFIG, ...config };
+    const key = this._config.title || "default";
+    if (UI_STATE.has(key)) this._uiState = UI_STATE.get(key);
+    else UI_STATE.set(key, this._uiState);
+    this.requestUpdate();
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this._onLocation = this._onLocation || (() => this._applyDeepLink());
+    window.addEventListener("location-changed", this._onLocation);
+    this._applyDeepLink();
+  }
+  disconnectedCallback() {
+    this._endChoreDrag(false);
+    window.removeEventListener("location-changed", this._onLocation);
+    super.disconnectedCallback();
+  }
+  _applyDeepLink() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("chore_tracker_lite_admin") !== "1") return;
+    url.searchParams.delete("chore_tracker_lite_admin");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    this._setState({ view: "admin", adminTab: "chores", editingChore: null, editingMember: null });
+  }
+  _entity() {
+    return this._hass?.states?.[INTEGRATION_ENTITY] || null;
+  }
+  // Fresh data read on every render, cloned so emoji caching and the
+  // optimistic patch never mutate the entity object hass gave us.
+  get _data() {
+    const entity = this._entity();
+    if (!entity || entity.state === "unavailable" || entity.state === "unknown") return null;
+    const a3 = entity.attributes || {};
+    if (!Array.isArray(a3.due_chore_ids)) return null;
+    const data = cacheChoreEmojis({
+      members: JSON.parse(JSON.stringify(a3.members || [])),
+      chores: JSON.parse(JSON.stringify(a3.chores || [])),
+      settings: a3.settings || {},
+      today: a3.today || todayFallback(),
+      dueChoreIds: a3.due_chore_ids
+    });
+    if (this._optimistic) {
+      const chore = data.chores.find((c4) => c4.id === this._optimistic.choreId);
+      if (chore) {
+        chore.memberStates = chore.memberStates || {};
+        chore.memberStates[this._optimistic.memberId] = {
+          ...chore.memberStates[this._optimistic.memberId],
+          completed: this._optimistic.completed
+        };
+      }
+    }
+    return data;
+  }
+  // Translator for the configured/user language, cached until it changes.
   get _t() {
     const lang = this._config?.language || this._hass?.locale?.language || this._hass?.language || "en";
     if (lang !== this._tLang) {
@@ -4133,580 +3850,80 @@ var ChoreTrackerCard = class extends i4 {
     }
     return "";
   }
-  setConfig(config) {
-    this._config = { ...DEFAULT_CONFIG, ...config };
-    const uiKeys = [this._config.storage_key, this._config.title || "default"].filter(Boolean);
-    const existing = uiKeys.find((k2) => UI_STATE.has(k2));
-    if (existing) this._state = UI_STATE.get(existing);
-    uiKeys.forEach((k2) => UI_STATE.set(k2, this._state));
-    this._loadData();
+  _setState(patch) {
+    Object.assign(this._uiState, patch);
     this.requestUpdate();
   }
-  _uiKey() {
-    return this._config.storage_key || this._config.title || "default";
-  }
-  // Restore scroll after HA rebuilt the view because of our own save.
-  // Re-applied a few times because the view renders progressively.
-  firstUpdated() {
-    const entry = SCROLL_STATE.get(this._uiKey());
-    if (!entry || Date.now() - entry.t > 8e3) return;
-    SCROLL_STATE.delete(this._uiKey());
-    const restore = () => {
-      const sc = findScrollContainer(this);
-      sc.scrollTop = entry.top;
-    };
-    restore();
-    setTimeout(restore, 120);
-    setTimeout(restore, 400);
-  }
-  _storageKey() {
-    return `chore_tracker_${(this._config.title || "default").replace(/\s+/g, "_")}`;
-  }
-  // Synchronous: reads from config.data (written by _saveData via lovelace/config/save).
-  // Falls back to localStorage for pre-v1.2 migration.
-  _loadData() {
-    const entity = this._integrationEntity();
-    if (entity) {
-      this._lastEntity = entity;
-      this._data = this._dataFromEntity(entity);
-      const legacy = this._config.data;
-      const hasLegacy = legacy && typeof legacy === "object" && (legacy.members || []).length;
-      if (!this._data.members.length && hasLegacy && !this._importRequested) {
-        this._importRequested = true;
-        this._data = cacheChoreEmojis(JSON.parse(JSON.stringify({ ...legacy, settings: {} })));
-        this._hass.callService("chore_tracker", "import_data", { data: legacy }).then(() => console.info(`ChoreTracker v${CARD_VERSION}: imported dashboard data into the integration`)).catch((e4) => console.warn("ChoreTracker: import failed \u2014", e4?.message || e4));
-      }
-      console.info(`ChoreTracker v${CARD_VERSION}: using the Chore Tracker integration (no dashboard writes)`);
-      this._seedRewards();
-      this._checkRecurrenceResets();
-      return;
-    }
-    if (this._config.data && typeof this._config.data === "object") {
-      const d3 = JSON.parse(JSON.stringify(this._config.data));
-      this._data = cacheChoreEmojis({
-        members: d3.members || [],
-        chores: d3.chores || [],
-        pool: d3.pool || [],
-        rewards: d3.rewards || [],
-        history: d3.history || []
-      });
-      console.info(`ChoreTracker v${CARD_VERSION}: loaded data from dashboard config (synced)`);
-      this._seedRewards();
-      this._checkRecurrenceResets();
-      return;
-    }
-    try {
-      const raw = lsGet(this._storageKey());
-      if (raw) {
-        this._data = cacheChoreEmojis(JSON.parse(raw));
-        console.info(`ChoreTracker v${CARD_VERSION}: migrating localStorage data to dashboard config\u2026`);
-        this._seedRewards();
-        this._checkRecurrenceResets();
-        this._saveData();
-        return;
-      }
-    } catch (_2) {
-    }
-    this._data = { members: [], chores: [], pool: [], rewards: [], history: [] };
-    this._seedRewards();
-  }
-  // Give new installs a starter reward catalog. Only ever runs when the
-  // rewards list is missing entirely — an empty list the user cleared on
-  // purpose stays empty.
-  _seedRewards() {
-    if (!this._data.history) this._data.history = [];
-    if (Array.isArray(this._data.rewards)) return;
-    this._data.rewards = DEFAULT_REWARDS.map((r4) => ({ id: this._uid(), ...r4 }));
-  }
-  // Public save entry point. Writes localStorage immediately, then debounces
-  // the (expensive, whole-dashboard) lovelace write so rapid toggles collapse
-  // into a single save — this also shrinks the window for two devices
-  // overwriting each other.
-  _saveData() {
-    lsSet(this._storageKey(), JSON.stringify(this._data));
-    if (!this._hass) return;
-    if (this._integrationEntity()) {
-      clearTimeout(this._intSaveTimer);
-      this._intSaveTimer = setTimeout(() => this._flushIntegrationSave(), 300);
-      return;
-    }
-    clearTimeout(this._saveTimer);
-    const delay = Math.max(1, num(this._config.sync_delay_seconds) || 8) * 1e3;
-    this._saveTimer = setTimeout(() => {
-      this._saveTimer = null;
-      this._flushSave();
-    }, delay);
-  }
-  async _flushIntegrationSave() {
-    clearTimeout(this._intSaveTimer);
-    this._intSaveTimer = null;
-    if (!this._hass) return;
-    this._intSaving = true;
-    try {
-      const data = JSON.parse(JSON.stringify(this._data));
-      data.settings = { ...data.settings || {}, require_approval: !!this._config.require_approval };
-      await this._hass.callService("chore_tracker", "save_data", { data });
-      this._setSyncError(null);
-    } catch (e4) {
-      this._setSyncError("sync_failed");
-      console.warn("ChoreTracker: integration save failed \u2014", e4?.message || e4);
-    } finally {
-      this._intSaving = false;
-    }
-  }
-  _applyDeepLink() {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("chore_admin") !== "1") return;
-    url.searchParams.delete("chore_admin");
-    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-    this._setState({ view: "admin", adminTab: "chores", editingChore: null, editingMember: null });
-  }
-  // Don't strand a deferred save if the tab is backgrounded or closed.
-  connectedCallback() {
-    super.connectedCallback();
-    this._onLocation ||= () => this._applyDeepLink();
-    window.addEventListener("location-changed", this._onLocation);
-    this._applyDeepLink();
-    if (!this._flushOnHide) {
-      this._flushOnHide = () => {
-        if (this._intSaveTimer) this._flushIntegrationSave();
-        if (this._saveTimer) {
-          clearTimeout(this._saveTimer);
-          this._saveTimer = null;
-          this._flushSave();
-        }
-      };
-    }
-    window.addEventListener("pagehide", this._flushOnHide);
-    document.addEventListener("visibilitychange", this._onVisibility ||= () => {
-      if (document.visibilityState === "hidden") this._flushOnHide();
-    });
-  }
-  // Serialize lovelace writes: never two in flight, and a save requested
-  // while one is running re-runs after it finishes (with the latest data).
-  async _flushSave() {
-    if (this._saving) {
-      this._savePending = true;
-      return;
-    }
-    this._saving = true;
-    try {
-      await this._writeToLovelace();
-    } finally {
-      this._saving = false;
-      if (this._savePending) {
-        this._savePending = false;
-        this._flushSave();
-      }
-    }
-  }
-  _callWS(msg) {
-    if (typeof this._hass.callWS === "function") return this._hass.callWS(msg);
-    if (this._hass.connection?.sendMessagePromise) return this._hass.connection.sendMessagePromise(msg);
-    throw new Error("No WS API");
-  }
-  // Fetch the config of the dashboard this card lives on. Explicit config
-  // wins, otherwise derive it from the page URL (first path segment).
-  // The default dashboard ("lovelace") must be requested as url_path null.
-  async _fetchDashboardConfig() {
-    let urlPath = this._config.lovelace_url_path;
-    if (!urlPath) {
-      const seg = window.location.pathname.split("/")[1] || "";
-      urlPath = seg;
-    }
-    if (!urlPath || urlPath === "lovelace") urlPath = null;
-    try {
-      const cfg = await this._callWS({ type: "lovelace/config", url_path: urlPath });
-      return { cfg, urlPath };
-    } catch (err) {
-      const dashboards = await this._callWS({ type: "lovelace/dashboards/list" });
-      for (const dash of [{ url_path: null }, ...dashboards || []]) {
-        if (dash.mode && dash.mode !== "storage") continue;
-        const p3 = dash.url_path === "lovelace" ? null : dash.url_path;
-        if (p3 === urlPath) continue;
-        try {
-          const cfg = await this._callWS({ type: "lovelace/config", url_path: p3 });
-          if (JSON.stringify(cfg).includes("custom:chore-tracker-card")) {
-            return { cfg, urlPath: p3 };
-          }
-        } catch (_2) {
-        }
-      }
-      throw err;
-    }
-  }
-  // Find this card's node inside a dashboard config tree, using the same
-  // identity rules as saving: storage_key first, then legacy title match.
-  _findCardNode(cfg) {
-    const myKey = this._config.storage_key || null;
-    const matches = (node) => {
-      if (node.type !== "custom:chore-tracker-card") return false;
-      if (myKey) return node.storage_key === myKey;
-      return !node.storage_key && (node.title || "") === (this._config.title || "Chore Tracker");
-    };
-    let result = null;
-    const walk = (nodes) => {
-      if (!Array.isArray(nodes) || result) return;
-      for (const node of nodes) {
-        if (!node || typeof node !== "object") continue;
-        if (matches(node)) {
-          result = node;
-          return;
-        }
-        walk(node.cards);
-        if (node.card) walk([node.card]);
-      }
-    };
-    for (const view of cfg.views || []) {
-      walk(view.cards);
-      for (const section of view.sections || []) {
-        walk(section.cards);
-      }
-    }
-    return result;
-  }
-  // Writes data into the card's own lovelace dashboard config entry so it is
-  // shared across ALL HA users and devices, not just the current browser.
-  // The config is re-fetched immediately before every save so we patch the
-  // freshest version of the dashboard.
-  async _writeToLovelace() {
-    if (!this._hass) return;
-    try {
-      const fetched = await this._fetchDashboardConfig();
-      const cfg = JSON.parse(JSON.stringify(fetched.cfg));
-      const node = this._findCardNode(cfg);
-      if (node) {
-        node.data = JSON.parse(JSON.stringify(this._data));
-        if (!node.storage_key) {
-          node.storage_key = this._config.storage_key || this._uid();
-          this._config = { ...this._config, storage_key: node.storage_key };
-        }
-        const sc = findScrollContainer(this);
-        SCROLL_STATE.set(this._uiKey(), { top: sc.scrollTop, t: Date.now() });
-        await this._callWS({
-          type: "lovelace/config/save",
-          url_path: fetched.urlPath,
-          config: cfg
-        });
-        this._lastLocalSave = Date.now();
-        this._setSyncError(null);
-        console.info(`ChoreTracker v${CARD_VERSION}: data saved to dashboard config (synced to all devices)`);
-      } else {
-        this._setSyncError("card_not_found");
-        console.warn("ChoreTracker: could not find card in lovelace config \u2014 data saved to localStorage only");
-      }
-    } catch (e4) {
-      this._setSyncError("sync_failed");
-      console.warn("ChoreTracker: lovelace save failed \u2014", e4.message || e4);
-    }
-  }
-  // Surface sync failures in the card instead of only the console. With lit's
-  // diffed rendering this is safe to do mid-edit — unrelated DOM is untouched.
-  _setSyncError(message) {
-    this._syncError = message || null;
-    this.requestUpdate();
-  }
-  // ─── LIVE REFRESH ───────────────────────────────────────────────────────
-  // HA fires lovelace_updated whenever any client saves the dashboard.
-  // Pull the fresh data so this device updates without a page reload —
-  // but never while the user is in the middle of something.
-  _subscribeToUpdates() {
-    if (this._updatesSubscribed || !this._hass?.connection?.subscribeEvents) return;
-    this._updatesSubscribed = true;
-    this._hass.connection.subscribeEvents(() => {
-      clearTimeout(this._refreshTimer);
-      this._refreshTimer = setTimeout(() => this._refreshFromServer(), 400);
-    }, "lovelace_updated");
-  }
-  _isUserBusy() {
-    if (this._state.view === "admin") return true;
-    if (this._state.claimingChore) return true;
-    const active = this.shadowRoot?.activeElement;
-    return !!(active && (active.tagName === "INPUT" || active.tagName === "SELECT"));
-  }
-  async _refreshFromServer() {
-    if (this._integrationEntity()) return;
-    if (this._saving || this._saveTimer || Date.now() - (this._lastLocalSave || 0) < 2e3) return;
-    if (this._isUserBusy()) return;
-    try {
-      const { cfg } = await this._fetchDashboardConfig();
-      const node = this._findCardNode(cfg);
-      if (!node || !node.data) return;
-      const fresh = cacheChoreEmojis(JSON.parse(JSON.stringify(node.data)));
-      if (JSON.stringify(fresh) === JSON.stringify(this._data)) return;
-      this._data = fresh;
-      lsSet(this._storageKey(), JSON.stringify(fresh));
-      this._checkRecurrenceResets();
+  _showToast(key) {
+    this._toast = this._t(key);
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      this._toast = "";
       this.requestUpdate();
-      console.info(`ChoreTracker v${CARD_VERSION}: refreshed data from another device`);
-    } catch (_2) {
+    }, 4e3);
+    this.requestUpdate();
+  }
+  async _callService(service, data) {
+    try {
+      await this.hass.callService("chore_tracker_lite", service, data);
+      return true;
+    } catch (err) {
+      this._showToast("action_failed");
+      return false;
     }
   }
-  _uid() {
-    return Math.random().toString(36).slice(2, 10);
+  _memberChoresAll(memberId) {
+    return (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(memberId) && !c4.memberStates?.[memberId]?.archived);
   }
-  // Don't lose a debounced save if the card is removed (dashboard switch,
-  // edit mode, etc.) before the timer fires.
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this._endChoreDrag(false);
-    if (this._onLocation) window.removeEventListener("location-changed", this._onLocation);
-    if (this._flushOnHide) window.removeEventListener("pagehide", this._flushOnHide);
-    if (this._onVisibility) document.removeEventListener("visibilitychange", this._onVisibility);
-    if (this._saveTimer) {
-      clearTimeout(this._saveTimer);
-      this._saveTimer = null;
-      this._flushSave();
-    }
-  }
-  // One-time chores (including ones claimed from the Available Chores pool)
-  // have no recurrence, so they were never cleared and piled up on the list
-  // forever. Once the day they were completed has passed they drop off, and
-  // a chore every assigned member has finished is removed outright.
-  _retireFinishedOneOffs(today) {
-    const chores = this._data.chores || [];
-    const keep = [];
-    let changed = false;
-    chores.forEach((chore) => {
-      const oneOff = !chore.recurrence || chore.recurrence === "none";
-      if (!oneOff) {
-        keep.push(chore);
-        return;
-      }
-      const states = chore.memberStates || {};
-      const assigned = chore.assignedTo || [];
-      assigned.forEach((memberId) => {
-        const st = states[memberId];
-        if (!st || !st.completed || st.archived) return;
-        if (st.completedDate !== today) {
-          st.archived = true;
-          changed = true;
-        }
-      });
-      const everyoneDone = assigned.length > 0 && assigned.every((memberId) => (states[memberId] || {}).archived);
-      if (everyoneDone) changed = true;
-      else keep.push(chore);
-    });
-    if (keep.length !== chores.length) this._data.chores = keep;
-    return changed;
-  }
-  // A claimed Available Chore goes back in the pool once the member's copy
-  // has been retired (the day after it was finished), so it can be claimed
-  // again every day. "Once a week" chores remember when they were finished
-  // and stay hidden until next week; if one was claimed but not finished by
-  // the end of the day, it goes back so anyone can claim it again.
-  // Runs before one-off retirement so finished copies are still visible.
-  _releaseFinishedClaims(today) {
-    let changed = false;
-    const chores = this._data.chores || [];
-    (this._data.pool || []).forEach((p3) => {
-      if (!p3.claimedBy) return;
-      const copy = chores.find((c4) => c4._poolRef === p3.id);
-      if (!copy) {
-        p3.claimedBy = null;
-        changed = true;
-        return;
-      }
-      const st = (copy.memberStates || {})[p3.claimedBy] || {};
-      if (st.completed && st.completedDate && st.completedDate !== today && p3.doneDate !== st.completedDate) {
-        p3.doneDate = st.completedDate;
-        changed = true;
-      }
-      const claimedBefore = copy.claimedDate && copy.claimedDate !== today;
-      if (p3.weekly && claimedBefore && !st.completed && !st.pending) {
-        this._data.chores = (this._data.chores || []).filter((c4) => c4 !== copy);
-        p3.claimedBy = null;
-        changed = true;
-      }
-    });
-    if (changed) {
-      const live = new Set((this._data.chores || []).map((c4) => c4._poolRef).filter(Boolean));
-      (this._data.pool || []).forEach((p3) => {
-        if (p3.claimedBy && !live.has(p3.id)) p3.claimedBy = null;
-      });
-    }
-    return changed;
-  }
-  _doneThisWeek(poolChore, today = todayStr()) {
-    return !!(poolChore.weekly && poolChore.doneDate && weekStartKey(poolChore.doneDate) === weekStartKey(today));
-  }
-  // Auto-reset chores based on recurrence schedule
-  _checkRecurrenceResets() {
-    const today = todayStr();
-    let changed = this._releaseFinishedClaims(today);
-    changed = this._retireFinishedOneOffs(today) || changed;
-    if (changed) {
-      const live = new Set((this._data.chores || []).map((c4) => c4._poolRef).filter(Boolean));
-      (this._data.pool || []).forEach((p3) => {
-        if (p3.claimedBy && !live.has(p3.id)) p3.claimedBy = null;
-      });
-    }
-    (this._data.chores || []).forEach((chore) => {
-      if (!chore.recurrence || chore.recurrence === "none") return;
-      (chore.assignedTo || []).forEach((memberId) => {
-        if (!chore.memberStates) chore.memberStates = {};
-        if (!chore.memberStates[memberId]) chore.memberStates[memberId] = {};
-        const state = chore.memberStates[memberId];
-        const lastReset = state.lastResetDate || "";
-        if (lastReset === today) return;
-        if (isChoreDueOn(chore, /* @__PURE__ */ new Date())) {
-          chore.memberStates[memberId] = { completed: false, lastResetDate: today };
-          changed = true;
-        }
-      });
-    });
-    if (changed) this._saveData();
-  }
-  // Every chore assigned to a member, regardless of which day it falls on.
-  _getMemberChoresAll(memberId) {
-    return (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(memberId)).filter((c4) => !((c4.memberStates || {})[memberId] || {}).archived);
-  }
-  // Chores a member should actually see today — a chore set for Tue/Wed
-  // doesn't appear on Monday.
-  _getMemberChores(memberId) {
-    return (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(memberId)).filter((c4) => isChoreDueOn(c4, /* @__PURE__ */ new Date())).filter((c4) => !((c4.memberStates || {})[memberId] || {}).archived).map((c4) => {
-      const ms = (c4.memberStates || {})[memberId] || {};
-      return {
-        ...c4,
-        completed: ms.completed || false,
-        // Only meaningful while the chore requires approval — ignore stale flags
-        pending: this._choreNeedsApproval(c4) && ms.pending && !ms.completed || false
-      };
-    });
-  }
-  _allChoresDone(memberId) {
-    const chores = this._getMemberChores(memberId);
-    return chores.length > 0 && chores.every((c4) => c4.completed);
-  }
-  // Main chores = assigned chores, excluding ones claimed from the pool.
-  // Only these count toward the weekly streak bonus.
-  _getMainChores(memberId) {
-    return this._getMemberChores(memberId).filter((c4) => !c4._poolRef);
-  }
-  _allMainChoresDone(memberId) {
-    const chores = this._getMainChores(memberId);
-    return chores.length > 0 && chores.every((c4) => c4.completed);
-  }
-  // Length of the run of consecutive perfect days ending on the most recent
-  // one, plus the date that run started. Returns { length, start }.
-  // Walk back from today counting consecutive good days. A day where nothing
-  // was scheduled keeps the chain alive (nothing was asked, nothing failed),
-  // and today never breaks a streak because the day isn't over yet.
-  _streakRun(member) {
-    const perfect = new Set(member.perfectDays || []);
-    const main = this._getMemberChoresAll(member.id).filter((c4) => !c4._poolRef);
-    if (!main.length) return { length: 0, start: null };
-    let length = 0;
-    let start = null;
-    const today = /* @__PURE__ */ new Date();
-    for (let i5 = 0; i5 < 120; i5++) {
-      const day = new Date(today);
-      day.setDate(today.getDate() - i5);
-      const key = dateKey(day);
-      const scheduled = main.some((c4) => isChoreDueOn(c4, day));
-      if (!scheduled || perfect.has(key)) {
-        length++;
-        start = key;
-        continue;
-      }
-      if (i5 === 0) continue;
-      break;
-    }
-    return { length, start };
-  }
-  _streakInfo(member) {
-    const run = this._streakRun(member);
-    return { length: run.length, toGo: STREAK_DAYS - run.length % STREAK_DAYS };
-  }
-  // Called whenever a member's completions change. Records today as a perfect
-  // day once all main chores are done, and pays the bonus every STREAK_DAYS
-  // consecutive perfect days.
-  _updateStreak(memberId) {
-    if (this._simple) return;
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member) return;
-    const today = todayStr();
-    if (!Array.isArray(member.perfectDays)) member.perfectDays = [];
-    if (this._allMainChoresDone(memberId)) {
-      if (!member.perfectDays.includes(today)) member.perfectDays.push(today);
-    } else {
-      member.perfectDays = member.perfectDays.filter((d3) => d3 !== today);
-    }
-    member.perfectDays = [...new Set(member.perfectDays)].sort().slice(-120);
-    const run = this._streakRun(member);
-    const streak = member.streak || { start: null, awarded: 0 };
-    if (streak.start !== run.start) {
-      streak.start = run.start;
-      streak.awarded = 0;
-    }
-    const due = Math.floor(run.length / STREAK_DAYS);
-    if (due > streak.awarded) {
-      const bonus = (due - streak.awarded) * STREAK_BONUS_POINTS;
-      member.points = num(member.points) + bonus;
-      streak.awarded = due;
-      this._fireHAEvent("chore_tracker_streak_bonus", {
-        member: member.name,
-        days: run.length,
-        points: bonus
-      });
-    } else if (due < streak.awarded) {
-      streak.awarded = due;
-    }
-    member.streak = streak;
-  }
-  _getPoolChores() {
-    return (this._data.pool || []).filter((c4) => !c4.claimedBy && !this._doneThisWeek(c4));
-  }
-  _eligibleClaimers() {
-    return (this._data.members || []).filter((m2) => this._allChoresDone(m2.id));
+  _memberChoresToday(memberId) {
+    const due = new Set(this._data.dueChoreIds);
+    return this._memberChoresAll(memberId).filter((c4) => due.has(c4.id));
   }
   // ─── RENDER ──────────────────────────────────────────────────────────────
   render() {
-    if (!this._config || !this._data) return A;
-    if (!this._state.activeTab || this._simple && this._state.activeTab === "pool") {
-      const first = (this._data.members || [])[0];
-      this._state.activeTab = first ? first.id : this._simple ? null : "pool";
+    if (!this._config) return A;
+    if (!this._data) {
+      return b2`
+        <ha-card>
+          <div class="header"><span class="header-title">${this._config.title || "Chore Tracker Lite"}</span></div>
+          <div class="empty">${this._t("waiting_for_integration")}</div>
+        </ha-card>
+      `;
+    }
+    if (!this._uiState.activeTab || !this._data.members.some((m2) => m2.id === this._uiState.activeTab)) {
+      this._uiState.activeTab = (this._data.members[0] || {}).id || null;
     }
     return b2`
       <ha-card>
-        ${this._syncError ? b2`<div class="sync-banner">⚠️ ${this._t(this._syncError)}</div>` : A}
-        ${this._state.view === "admin" ? this._renderAdmin() : this._renderMain()}
+        ${this._uiState.view === "admin" ? this._renderAdmin() : this._renderMain()}
+        ${this._toast ? b2`<div class="toast">${this._toast}</div>` : A}
       </ha-card>
     `;
   }
-  _setState(patch) {
-    Object.assign(this._state, patch);
-    this.requestUpdate();
-  }
   _renderMain() {
     const members = this._data.members || [];
-    const poolCount = this._getPoolChores().length;
-    const activeTab = this._state.activeTab;
-    const wide = members.length + (this._simple ? 0 : 1) <= WIDE_TAB_LIMIT;
+    const activeTab = this._uiState.activeTab;
+    const wide = members.length <= WIDE_TAB_LIMIT;
     return b2`
       <div class="header">
-        <span class="header-title">${this._config.title || "Chore Tracker"}</span>
-        <button class="icon-btn" title="Admin"
+        <span class="header-title">${this._config.title || "Chore Tracker Lite"}</span>
+        <button class="icon-btn" title=${this._t("admin_console")}
           @click=${() => this._setState({ view: "admin", editingChore: null, editingMember: null })}>⚙️</button>
       </div>
       <div class="tab-bar ${wide ? "wide" : ""}">
         ${members.map((m2) => {
-      const chores = this._getMemberChores(m2.id);
-      const done = chores.filter((c4) => c4.completed).length;
+      const chores = this._memberChoresToday(m2.id);
+      const done = chores.filter((c4) => c4.memberStates?.[m2.id]?.completed && !c4.memberStates?.[m2.id]?.pending).length;
       const total = chores.length;
       const allDone = total > 0 && done === total;
       const pct = total ? Math.round(done / total * 100) : 0;
-      const streak = !this._simple && wide ? this._streakInfo(m2).length : 0;
       return b2`
             <button class="member-tab ${activeTab === m2.id ? "active" : ""}"
-              @click=${() => this._setState({ activeTab: m2.id, claimingChore: null, claimingMember: null })}>
+              @click=${() => this._setState({ activeTab: m2.id })}>
               <span class="tab-avatar ${allDone ? "done" : ""}">${m2.avatar || m2.name[0].toUpperCase()}</span>
               ${wide ? b2`
                 <span class="tab-info">
-                  <span class="tab-name-row">
-                    <span class="tab-name">${m2.name}</span>
-                    ${streak > 0 ? b2`<span class="stat-chip streak-chip">🔥 ${streak}</span>` : A}
-                  </span>
+                  <span class="tab-name">${m2.name}</span>
                   <span class="tab-progress-row">
                     <span class="tab-progress ${allDone ? "done" : ""}"><span style="width:${pct}%"></span></span>
                     <span class="tab-count">${done}/${total}</span>
@@ -4719,683 +3936,44 @@ var ChoreTrackerCard = class extends i4 {
             </button>
           `;
     })}
-        ${this._simple ? A : b2`<button class="member-tab ${activeTab === "pool" ? "active" : ""}"
-          @click=${() => this._setState({ activeTab: "pool", claimingChore: null, claimingMember: null })}>
-          <span class="tab-avatar pool-icon">📋</span>
-          ${wide ? b2`<span class="tab-info"><span class="tab-name">${this._t("available_chores")}</span></span>` : b2`<span class="tab-name">${this._t("available_chores")}</span>`}
-          ${poolCount > 0 ? b2`<span class="tab-badge">${poolCount}</span>` : A}
-        </button>`}
       </div>
       <div class="tab-content">
-        ${activeTab === "pool" ? this._renderPool() : this._renderMemberPanel(activeTab)}
-      </div>
-      ${this._simple ? A : this._renderTotalsFooter()}
-      ${this._state.claimingChore && !this._simple ? this._renderClaimModal() : A}
-      ${this._state.walletMember && !this._simple ? this._renderWalletModal() : A}
-    `;
-  }
-  // Totals pinned to the bottom of the card. By default this shows ONLY the
-  // member whose tab is open — siblings can't compare balances at a glance.
-  // Set show_family_totals: true to opt into an everyone-at-once scoreboard.
-  _renderTotalsFooter() {
-    const members = this._data.members || [];
-    if (!members.length) return A;
-    const showAll = !!this._config.show_family_totals;
-    const shown = showAll ? members : members.filter((m2) => m2.id === this._state.activeTab);
-    if (!shown.length) return A;
-    return b2`
-      <div class="totals-footer">
-        ${showAll ? b2`<div class="totals-label">${this._t("totals")}</div>` : A}
-        <div class="totals-row">
-          ${shown.map((m2) => b2`
-            <button class="total-chip ${showAll ? "" : "solo"}"
-              @click=${() => this._setState({ walletMember: m2.id, walletView: "menu" })}>
-              <span class="total-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
-              <span class="total-name">${m2.name}</span>
-              <span class="total-vals">
-                <span class="total-pts">⭐ ${num(m2.points)}</span>
-                <span class="total-money">💵 $${num(m2.dollars).toFixed(2)}</span>
-              </span>
-              ${showAll ? A : b2`<span class="total-cta">🎁 ${this._t("rewards")}</span>`}
-            </button>
-          `)}
-        </div>
+        ${this._renderMemberPanel(activeTab)}
       </div>
     `;
-  }
-  _renderWalletModal() {
-    const m2 = (this._data.members || []).find((x2) => x2.id === this._state.walletMember);
-    if (!m2) return A;
-    const close = () => this._setState({ walletMember: null, walletView: "menu" });
-    const view = this._state.walletView || "menu";
-    const points = num(m2.points);
-    const dollars = num(m2.dollars);
-    if (view === "rewards") {
-      const rewards = this._data.rewards || [];
-      return b2`
-        <div class="modal-overlay" @click=${close}>
-          <div class="modal wide-modal" @click=${(e4) => e4.stopPropagation()}>
-            <div class="modal-title">🎁 ${this._t("redeem_points")}</div>
-            <div class="modal-subtitle">${this._t("balance_points", { name: m2.name, points })}</div>
-            <div class="rewards-list">
-              ${rewards.length ? rewards.map((r4) => {
-        const afford = points >= num(r4.cost);
-        return b2`
-                  <button class="reward-row ${afford ? "" : "locked"}" ?disabled=${!afford}
-                    @click=${() => this._redeemReward(m2.id, r4.id)}>
-                    <span class="reward-emoji">${r4.emoji || "\u{1F381}"}</span>
-                    <span class="reward-label">${r4.label}</span>
-                    <span class="reward-cost">⭐ ${num(r4.cost)}</span>
-                  </button>
-                `;
-      }) : b2`<div class="empty">${this._t("no_rewards")}</div>`}
-            </div>
-            <button class="secondary-btn" @click=${() => this._setState({ walletView: "menu" })}>${this._t("back")}</button>
-          </div>
-        </div>
-      `;
-    }
-    if (view === "cash") {
-      return b2`
-        <div class="modal-overlay" @click=${close}>
-          <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-            <div class="modal-title">💵 ${this._t("cash_out")}</div>
-            <div class="modal-subtitle">${this._t("cash_out_confirm", { name: m2.name, amount: dollars.toFixed(2) })}</div>
-            <div class="form-actions">
-              <button class="primary-btn" ?disabled=${dollars <= 0}
-                @click=${() => this._cashOut(m2.id)}>${this._t("cash_out_do", { amount: dollars.toFixed(2) })}</button>
-              <button class="secondary-btn" @click=${() => this._setState({ walletView: "menu" })}>${this._t("back")}</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-    const streak = this._streakInfo(m2);
-    return b2`
-      <div class="modal-overlay" @click=${close}>
-        <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-          <div class="modal-title">
-            <span class="modal-avatar inline-av">${m2.avatar || m2.name[0].toUpperCase()}</span> ${m2.name}
-          </div>
-          <div class="wallet-balances">
-            <div class="wallet-bal"><div class="wallet-num">⭐ ${points}</div><div class="wallet-cap">${this._t("pts")}</div></div>
-            <div class="wallet-bal"><div class="wallet-num">💵 $${dollars.toFixed(2)}</div><div class="wallet-cap">${this._t("earned")}</div></div>
-          </div>
-          <div class="streak-line">
-            ${streak.length > 0 ? b2`🔥 ${this._t("streak_days", { days: streak.length })} · ${this._t("streak_to_go", { n: streak.toGo, points: STREAK_BONUS_POINTS })}` : b2`🔥 ${this._t("streak_none", { days: STREAK_DAYS, points: STREAK_BONUS_POINTS })}`}
-          </div>
-          <div class="modal-members">
-            <button class="modal-member-btn" @click=${() => this._setState({ walletView: "rewards" })}>
-              <span class="modal-avatar points-av">🎁</span>
-              <span class="modal-member-name">${this._t("redeem_points")}</span>
-            </button>
-            <button class="modal-member-btn" ?disabled=${dollars <= 0} @click=${() => this._setState({ walletView: "cash" })}>
-              <span class="modal-avatar money-av">💵</span>
-              <span class="modal-member-name">${this._t("cash_out")}</span>
-            </button>
-          </div>
-          ${this._renderMemberHistory(m2.id)}
-          <button class="secondary-btn" @click=${close}>${this._t("cancel")}</button>
-        </div>
-      </div>
-    `;
-  }
-  _renderMemberHistory(memberId) {
-    const rows = (this._data.history || []).filter((h3) => h3.memberId === memberId).slice(-5).reverse();
-    if (!rows.length) return A;
-    return b2`
-      <div class="history-block">
-        <div class="section-label">${this._t("recent_activity")}</div>
-        ${rows.map((h3) => b2`
-          <div class="history-row">
-            <span>${h3.emoji || (h3.type === "cash" ? "\u{1F4B5}" : "\u{1F381}")} ${h3.label}</span>
-            <span class="history-cost">${this._historyAmount(h3)}</span>
-          </div>
-        `)}
-      </div>
-    `;
-  }
-  // Redemptions and cash-outs are always deductions; manual adjustments can go
-  // either way, so they're shown signed.
-  _historyAmount(entry) {
-    if (entry.type === "adjust") {
-      const parts = [];
-      const points = num(entry.points);
-      const dollars = num(entry.dollars);
-      if (points) parts.push(`${points > 0 ? "+" : ""}${points}\u2B50`);
-      if (dollars) parts.push(`${dollars > 0 ? "+" : "-"}$${Math.abs(dollars).toFixed(2)}`);
-      return parts.join(" ") || "\u2014";
-    }
-    if (entry.type === "streak") return "\u{1F525}";
-    if (entry.type === "cash") return `-$${num(entry.dollars).toFixed(2)}`;
-    return `-\u2B50${num(entry.points)}`;
-  }
-  _logHistory(entry) {
-    if (!Array.isArray(this._data.history)) this._data.history = [];
-    this._data.history.push({ id: this._uid(), date: todayStr(), ...entry });
-    if (this._data.history.length > 200) {
-      this._data.history = this._data.history.slice(-200);
-    }
-  }
-  _redeemReward(memberId, rewardId) {
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    const reward = (this._data.rewards || []).find((r4) => r4.id === rewardId);
-    if (!member || !reward) return;
-    const cost = num(reward.cost);
-    if (num(member.points) < cost) return;
-    member.points = num(member.points) - cost;
-    this._logHistory({
-      memberId,
-      type: "reward",
-      label: reward.label,
-      emoji: reward.emoji,
-      points: cost
-    });
-    this._fireHAEvent("chore_tracker_reward_redeemed", {
-      member: member.name,
-      reward: reward.label,
-      points: cost,
-      points_remaining: num(member.points)
-    });
-    this._saveData();
-    this._setState({ walletView: "menu" });
-  }
-  _cashOut(memberId) {
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!member) return;
-    const amount = round2(member.dollars);
-    if (amount <= 0) return;
-    member.dollars = 0;
-    this._logHistory({
-      memberId,
-      type: "cash",
-      label: this._t("cash_out"),
-      emoji: "\u{1F4B5}",
-      dollars: amount
-    });
-    this._fireHAEvent("chore_tracker_cash_out", { member: member.name, amount });
-    this._saveData();
-    this._setState({ walletView: "menu" });
   }
   _renderMemberPanel(memberId) {
     const m2 = (this._data.members || []).find((x2) => x2.id === memberId);
     if (!m2) return b2`<div class="empty">${this._t("member_not_found")}</div>`;
-    const chores = this._getMemberChores(m2.id);
-    const allDone = chores.length > 0 && chores.every((c4) => c4.completed);
-    const poolAvailable = this._getPoolChores().length > 0;
+    const chores = this._memberChoresToday(m2.id);
     return b2`
       <div class="chores-list">
-        ${chores.length ? chores.map((c4) => b2`
-          <div class="chore-item ${c4.completed ? "completed" : ""} ${c4.pending ? "pending" : ""}">
-            <button class="chore-check ${c4.completed ? "checked" : ""} ${c4.pending ? "pending" : ""}"
-              @click=${() => this._toggleChore(c4.id, m2.id)}>
-              ${c4.completed ? "\u2714" : c4.pending ? "\u23F3" : ""}
-            </button>
+        ${chores.length ? chores.map((c4) => {
+      const pending = !!c4.memberStates?.[m2.id]?.pending;
+      const completed = !!c4.memberStates?.[m2.id]?.completed && !pending;
+      return b2`
+          <div class="chore-item ${pending ? "pending" : completed ? "completed" : ""}">
+            <button class="chore-check ${pending ? "pending" : completed ? "checked" : ""}"
+              aria-label=${pending ? this._t("cancel_pending") : completed ? this._t("mark_incomplete") : this._t("mark_complete")}
+              @click=${() => this._toggleChore(c4.id, m2.id)}>${pending ? "\u23F3" : completed ? "\u2714" : ""}</button>
             <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
-            <div class="chore-body">
-              <span class="chore-title">${c4.title}</span>
-            </div>
-            <div class="chore-rewards">
-              ${!this._simple && c4.points ? b2`<span class="reward-badge points">⭐${c4.points}</span>` : A}
-              ${!this._simple && c4.dollars ? b2`<span class="reward-badge dollars">💵$${num(c4.dollars).toFixed(2)}</span>` : A}
-            </div>
+            <div class="chore-body"><span class="chore-title">${c4.title}</span></div>
           </div>
-        `) : b2`<div class="empty">${this._getMemberChoresAll(m2.id).length ? this._t("nothing_due_today") : this._t("no_chores_assigned")}</div>`}
-      </div>
-      ${allDone && poolAvailable && !this._simple ? b2`
-        <div class="claim-banner" @click=${() => this._setState({ activeTab: "pool" })}>
-          ${this._t("all_done_banner")}
-        </div>
-      ` : A}
-    `;
-  }
-  _renderPool() {
-    const pool = this._getPoolChores();
-    const eligibles = this._eligibleClaimers();
-    const claimed = (this._data.pool || []).filter((c4) => c4.claimedBy);
-    return b2`
-      <div class="pool-header">
-        <div class="pool-info">
-          ${eligibles.length > 0 ? b2`<span class="pool-eligible">✅ ${this._t("can_claim", { names: eligibles.map((m2) => m2.name).join(", ") })}</span>` : b2`<span class="pool-none">${this._t("complete_all_to_claim")}</span>`}
-        </div>
-      </div>
-      <div class="chores-list">
-        ${pool.length ? pool.map((c4) => b2`
-          <div class="chore-item">
-            <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
-            <div class="chore-body">
-              <span class="chore-title">${c4.title}</span>
-            </div>
-            <div class="chore-rewards">
-              ${c4.points ? b2`<span class="reward-badge points">⭐${c4.points}</span>` : A}
-              ${c4.dollars ? b2`<span class="reward-badge dollars">💵$${num(c4.dollars).toFixed(2)}</span>` : A}
-            </div>
-            <button class="claim-btn ${eligibles.length === 0 ? "disabled" : ""}"
-              ?disabled=${eligibles.length === 0}
-              title=${eligibles.length === 0 ? this._t("no_eligible") : ""}
-              @click=${() => this._setState({ claimingChore: c4.id })}>
-              ${this._t("claim")}
-            </button>
-          </div>
-        `) : b2`<div class="empty">${this._t("no_pool_chores")}</div>`}
-      </div>
-      ${claimed.length > 0 ? b2`
-        <div class="section-label">${this._t("already_claimed")}</div>
-        <div class="chores-list claimed-list">
-          ${claimed.map((c4) => {
-      const claimer = (this._data.members || []).find((m2) => m2.id === c4.claimedBy);
-      return b2`
-              <div class="chore-item claimed">
-                <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
-                <div class="chore-body">
-                  <span class="chore-title">${c4.title}</span>
-                  <span class="chore-recur">${this._t("claimed_by", { name: claimer ? claimer.name : this._t("unknown") })}</span>
-                </div>
-              </div>
-            `;
-    })}
-        </div>
-      ` : A}
-    `;
-  }
-  _renderClaimModal() {
-    const choreId = this._state.claimingChore;
-    const chore = (this._data.pool || []).find((c4) => c4.id === choreId);
-    if (!chore) return A;
-    const close = () => this._setState({ claimingChore: null, claimingMember: null });
-    const memberId = this._state.claimingMember;
-    if (memberId) {
-      const m2 = (this._data.members || []).find((x2) => x2.id === memberId);
-      return b2`
-        <div class="modal-overlay" @click=${close}>
-          <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-            <div class="modal-title">${chore.emoji || chore.autoEmoji} ${chore.title}</div>
-            <div class="modal-subtitle">${this._t("pick_reward", { name: m2 ? m2.name : "" })}</div>
-            <div class="modal-members">
-              <button class="modal-member-btn reward-choice" @click=${() => this._claimChore(choreId, memberId, "points")}>
-                <span class="modal-avatar points-av">⭐</span>
-                <span class="modal-member-name">${num(chore.points)} ${this._t("pts")}</span>
-              </button>
-              <button class="modal-member-btn reward-choice" @click=${() => this._claimChore(choreId, memberId, "dollars")}>
-                <span class="modal-avatar money-av">💵</span>
-                <span class="modal-member-name">$${num(chore.dollars).toFixed(2)}</span>
-              </button>
-            </div>
-            <button class="secondary-btn" @click=${() => this._setState({ claimingMember: null })}>${this._t("back")}</button>
-          </div>
-        </div>
-      `;
-    }
-    const eligibles = this._eligibleClaimers();
-    return b2`
-      <div class="modal-overlay" @click=${close}>
-        <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-          <div class="modal-title">${this._t("assign")} "${chore.emoji || chore.autoEmoji} ${chore.title}"</div>
-          <div class="modal-subtitle">${this._t("who_claiming")}</div>
-          <div class="modal-members">
-            ${eligibles.map((m2) => b2`
-              <button class="modal-member-btn" @click=${() => this._claimChore(choreId, m2.id)}>
-                <span class="modal-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
-                <span>${m2.name}</span>
-              </button>
-            `)}
-          </div>
-          <button class="secondary-btn" @click=${close}>${this._t("cancel")}</button>
-        </div>
+        `;
+    }) : b2`<div class="empty">${this._memberChoresAll(m2.id).length ? this._t("nothing_due_today") : this._t("no_chores_assigned")}</div>`}
       </div>
     `;
   }
-  // ─── ADMIN ────────────────────────────────────────────────────────────────
-  _renderAdmin() {
-    if (!this._state.adminUnlocked && this._adminPassword !== "") return this._renderAdminLogin();
-    const tab = this._state.adminTab;
-    return b2`
-      <div class="header">
-        <span class="header-title">${this._t("admin_console")}</span>
-        <button class="icon-btn" title=${this._adminPassword === "" ? this._t("close") : "Lock"}
-          @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>${this._adminPassword === "" ? "\u2715" : "\u{1F512}"}</button>
-      </div>
-      <div class="tab-bar admin-tabs">
-        ${(this._simple ? ["chores", "members"] : ["chores", "members", "pool", "rewards"]).map((t3) => b2`
-          <button class="member-tab ${tab === t3 ? "active" : ""}"
-            @click=${() => this._setState({ adminTab: t3, editingChore: null, editingMember: null, resettingChore: null, editingReward: null })}>
-            ${t3 === "chores" ? this._t("chores") : t3 === "members" ? this._t("members") : t3 === "pool" ? this._t("available_chores") : this._t("rewards")}
-          </button>
-        `)}
-      </div>
-      <div class="tab-content">
-        ${tab === "chores" ? this._renderAdminChores() : A}
-        ${tab === "members" ? this._renderAdminMembers() : A}
-        ${tab === "pool" ? this._renderAdminPool() : A}
-        ${tab === "rewards" ? this._renderAdminRewards() : A}
-      </div>
-      ${this._state.resettingChore ? this._renderResetModal() : A}
-    `;
-  }
-  // Per-member reset picker: shows each assigned member with their current
-  // status; tapping resets just that member. "Reset for all" clears everyone.
-  _renderResetModal() {
-    const chore = (this._data.chores || []).find((c4) => c4.id === this._state.resettingChore);
-    if (!chore) return A;
-    const members = (chore.assignedTo || []).map((id) => (this._data.members || []).find((m2) => m2.id === id)).filter(Boolean);
-    const resettable = members.filter((m2) => {
-      const st = (chore.memberStates || {})[m2.id] || {};
-      return st.completed || st.pending && this._choreNeedsApproval(chore);
-    });
-    const close = () => this._setState({ resettingChore: null, resetSelected: [] });
-    const selected = (this._state.resetSelected || []).filter((id) => resettable.some((m2) => m2.id === id));
-    const toggle = (id) => {
-      const next = selected.includes(id) ? selected.filter((x2) => x2 !== id) : [...selected, id];
-      this._setState({ resetSelected: next });
-    };
-    return b2`
-      <div class="modal-overlay" @click=${close}>
-        <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-          <div class="modal-title">🔄 ${this._t("reset_completion")}: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
-          <div class="modal-subtitle">${resettable.length ? this._t("who_reset") : this._t("reset_nothing")}</div>
-          <div class="modal-members">
-            ${resettable.map((m2) => b2`
-              <label class="modal-member-btn reset-row ${selected.includes(m2.id) ? "selected" : ""}">
-                <input type="checkbox" .checked=${selected.includes(m2.id)} @change=${() => toggle(m2.id)} />
-                <span class="modal-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
-                <span class="modal-member-name">${m2.name}</span>
-              </label>
-            `)}
-          </div>
-          <div class="form-actions">
-            <button class="danger-btn" ?disabled=${!selected.length}
-              @click=${() => {
-        this._resetChoreForMembers(chore.id, selected);
-        close();
-      }}>
-              ${this._t("reset_selected", { n: selected.length })}
-            </button>
-            <button class="secondary-btn" @click=${close}>${this._t("close")}</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-  // Reset the chosen members' completion of a chore (deducting earnings for
-  // any that were completed) and save once.
-  _resetChoreForMembers(choreId, memberIds) {
-    const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    if (!chore) return;
-    memberIds.forEach((memberId) => {
-      const st = (chore.memberStates || {})[memberId];
-      if (!st) return;
-      if (st.completed) {
-        const member = (this._data.members || []).find((m2) => m2.id === memberId);
-        if (member) {
-          member.points = Math.max(0, num(member.points) - num(chore.points));
-          member.dollars = Math.max(0, round2(num(member.dollars) - num(chore.dollars)));
-        }
-      }
-      delete chore.memberStates[memberId];
-    });
-    this._saveData();
+  async _toggleChore(choreId, memberId) {
+    const data = this._data;
+    const chore = (data.chores || []).find((c4) => c4.id === choreId);
+    const was = !!chore?.memberStates?.[memberId]?.completed;
+    const needsApproval = data.settings.require_approval || chore?.requireApproval || chore?.memberStates?.[memberId]?.pending;
+    this._optimistic = needsApproval ? null : { choreId, memberId, completed: !was };
     this.requestUpdate();
-  }
-  _renderAdminLogin() {
-    return b2`
-      <div class="header">
-        <button class="back-btn" @click=${() => this._setState({ view: "main" })}>← ${this._t("back")}</button>
-        <span class="header-title">${this._t("admin_console")}</span>
-      </div>
-      <div class="admin-login">
-        <div class="login-icon">🔐</div>
-        <div class="login-title">${this._t("enter_admin_password")}</div>
-        <input class="admin-input" id="admin-password" type="password" placeholder=${this._t("password")}
-          @keydown=${(e4) => {
-        if (e4.key === "Enter") this._adminLogin();
-      }} />
-        <div class="login-error">${this._loginError}</div>
-        <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t("unlock")}</button>
-      </div>
-    `;
-  }
-  // Two-tap confirmation for destructive actions: first tap arms the button
-  // (turns red / shows "Confirm?"), second tap within 3s executes.
-  _confirmThen(key, fn) {
-    if (this._confirmKey === key) {
-      this._confirmKey = null;
-      clearTimeout(this._confirmTimer);
-      fn();
-      return;
-    }
-    this._confirmKey = key;
-    clearTimeout(this._confirmTimer);
-    this._confirmTimer = setTimeout(() => {
-      this._confirmKey = null;
-      this.requestUpdate();
-    }, 3e3);
+    const ok = await this._callService("toggle_chore", { chore_id: choreId, member_id: memberId });
+    if (!ok) this._optimistic = null;
     this.requestUpdate();
-  }
-  _dangerBtn(key, label, fn) {
-    const armed = this._confirmKey === key;
-    return b2`
-      <button class="danger-btn ${armed ? "armed" : ""}" @click=${() => this._confirmThen(key, fn)}>
-        ${armed ? this._t("confirm") : label}
-      </button>
-    `;
-  }
-  _dangerIconBtn(key, icon, title, fn) {
-    const armed = this._confirmKey === key;
-    return b2`
-      <button class="icon-btn dark ${armed ? "armed" : ""}" title=${title}
-        @click=${() => this._confirmThen(key, fn)}>
-        ${armed ? "\u2757" : icon}
-      </button>
-    `;
-  }
-  _emojiInput(id, value) {
-    return b2`
-      <div class="emoji-field">
-        <div class="emoji-input-row">
-          <input class="form-input" id=${id} .value=${value || ""} />
-          <button type="button" class="secondary-btn" aria-expanded="false"
-            @click=${(e4) => this._toggleEmojiPicker(e4, id)}>${this._t("pick_emoji")}</button>
-        </div>
-        <div class="emoji-picker" hidden></div>
-      </div>
-    `;
-  }
-  _toggleEmojiPicker(event, id) {
-    const button = event.currentTarget;
-    const container = button.closest(".emoji-field").querySelector(".emoji-picker");
-    container.hidden = !container.hidden;
-    if (!container.hidden && !container.firstChild) {
-      const language = String(this._tLang || "en").toLowerCase().split("-")[0];
-      container.appendChild(new $efa000751917694d$export$2e2bcd8739ae039({
-        data: native_default,
-        i18n: EMOJI_PICKER_I18N[language],
-        dynamicWidth: true,
-        previewPosition: "none",
-        onEmojiSelect: (emoji) => {
-          this._getInput(id).value = emoji.native;
-          container.hidden = true;
-          button.setAttribute("aria-expanded", "false");
-          button.focus();
-        }
-      }));
-    }
-    button.setAttribute("aria-expanded", String(!container.hidden));
-  }
-  _renderAdminChores() {
-    const members = this._data.members || [];
-    const chores = this._data.chores || [];
-    const editing = this._state.editingChore;
-    if (editing !== null) {
-      const isNew = editing === "new";
-      const chore = isNew ? { title: "", emoji: "", points: 0, dollars: 0, assignedTo: [], recurrence: "none" } : chores.find((c4) => c4.id === editing) || {};
-      const recurrence = this._editRecurrence ?? (chore.recurrence || "none");
-      const monthlyWeek = this._editMonthlyWeek ?? (chore.monthlyWeek || 0);
-      const oldStart = chore.recurrenceStart ? /* @__PURE__ */ new Date(`${chore.recurrenceStart}T00:00`) : null;
-      const biweekDay = this._editBiweekDay ?? (oldStart ? oldStart.getDay() : 6);
-      const nextDay = /* @__PURE__ */ new Date();
-      nextDay.setHours(0, 0, 0, 0);
-      nextDay.setDate(nextDay.getDate() + (biweekDay - nextDay.getDay() + 7) % 7);
-      const startChoices = [0, 7].map((offset) => {
-        const d3 = new Date(nextDay);
-        d3.setDate(d3.getDate() + offset);
-        return d3;
-      });
-      return b2`
-        <div class="edit-form">
-          <div class="form-title">${isNew ? this._t("add_chore") : this._t("edit_chore")}</div>
-          <label>${this._t("title")}</label>
-          <input class="form-input" id="ec-title" .value=${chore.title || ""} placeholder=${this._t("chore_name")} />
-          <label for="ec-emoji">${this._t("emoji_override")}</label>
-          ${this._emojiInput("ec-emoji", chore.emoji)}
-          ${this._simple ? A : b2`
-            <label>${this._t("points")}</label>
-            <input class="form-input" id="ec-points" type="number" min="0" .value=${String(chore.points || 0)} />
-            <label>${this._t("dollar_value")}</label>
-            <input class="form-input" id="ec-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
-          `}          <label>${this._t("recurrence")}</label>
-            <select class="form-input" id="ec-recurrence" .value=${recurrence}
-            @change=${(e4) => {
-          this._editRecurrence = e4.target.value;
-          this.requestUpdate();
-        }}>
-            <option value="none">${this._t("recur_none")}</option>
-            <option value="daily">🔁 ${this._t("recur_daily")}</option>
-            <option value="weekdays">🔁 ${this._t("recur_weekdays")}</option>
-            <option value="weekly">🔁 ${this._t("recur_weekly")}</option>
-            <option value="biweekly">🔁 ${this._t("recur_biweekly")}</option>
-            <option value="monthly">🔁 ${this._t("recur_monthly")}</option>
-          </select>
-          ${recurrence === "weekly" ? b2`
-            <div class="assign-list">
-              ${this._t("days").map((day, i5) => b2`
-                <label class="assign-item">
-                  <input type="checkbox" id="ec-day-${i5}" .checked=${(chore.recurrenceDays || []).includes(i5)} />
-                  ${day}
-                </label>
-              `)}
-            </div>
-          ` : A}
-          ${recurrence === "biweekly" ? b2`
-            <label>${this._t("biweek_on")}</label>
-            <select class="form-input" id="ec-bday"
-              @change=${(e4) => {
-            this._editBiweekDay = Number(e4.target.value);
-            this.requestUpdate();
-          }}>
-              ${this._t("days").map((name, i5) => b2`
-                <option value=${i5} ?selected=${i5 === biweekDay}>${name}</option>
-              `)}
-            </select>
-            <label>${this._t("first_due")}</label>
-            <select class="form-input" id="ec-start">
-              ${startChoices.map((d3) => b2`
-                <option value=${dateKey(d3)}
-                  ?selected=${!!oldStart && Math.round((d3 - oldStart) / 864e5) % 14 === 0}>
-                  ${d3.toLocaleDateString(this._tLang, { weekday: "short", month: "short", day: "numeric" })}
-                </option>
-              `)}
-            </select>
-          ` : A}
-          ${recurrence === "monthly" ? b2`
-            <label>${this._t("monthly_on")}</label>
-            <div style="display:flex; gap:8px">
-              <select class="form-input" id="ec-mweek"
-                @change=${(e4) => {
-            this._editMonthlyWeek = Number(e4.target.value);
-            this.requestUpdate();
-          }}>
-                ${[0, 1, 2, 3, 4, 5].map((w2) => b2`
-                  <option value=${w2} ?selected=${w2 === monthlyWeek}>${this._t("week_" + w2)}</option>
-                `)}
-              </select>
-              ${monthlyWeek === 0 ? b2`
-                <input class="form-input" id="ec-mdate" type="number" min="1" max="31"
-                  .value=${String(chore.monthlyWeek ? 1 : chore.monthlyDay || 1)} />
-              ` : b2`
-                <select class="form-input" id="ec-mweekday">
-                  ${this._t("days").map((name, i5) => b2`
-                    <option value=${i5} ?selected=${i5 === (chore.monthlyWeek ? chore.monthlyDay : 6)}>${name}</option>
-                  `)}
-                </select>
-              `}
-            </div>
-          ` : A}
-          <label class="assign-item">
-            <input type="checkbox" id="ec-approval" .checked=${this._choreNeedsApproval(chore)}
-              ?disabled=${this._requireApproval} />
-            ${this._t("require_approval")}
-          </label>
-          ${this._requireApproval ? b2`<span class="hint">${this._t("approval_forced")}</span>` : A}
-          <label>${this._t("assign_to")}</label>
-          <div class="assign-list">
-            ${members.length ? members.map((m2) => b2`
-              <label class="assign-item">
-                <input type="checkbox" id="assign-${m2.id}" .checked=${(chore.assignedTo || []).includes(m2.id)} />
-                ${m2.name}
-              </label>
-            `) : b2`<span class="empty-inline">${this._t("add_members_first")}</span>`}
-          </div>
-          <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveChore(editing)}>${this._t("save")}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
-            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, this._t("delete"), () => this._deleteChore(editing)) : A}
-          </div>
-        </div>
-      `;
-    }
-    const pending = this._pendingApprovals();
-    const showPending = pending.length > 0 || chores.some((c4) => this._choreNeedsApproval(c4));
-    return b2`
-      <div class="admin-section">
-        ${showPending ? b2`
-          <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
-          ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
-          ${pending.map(({ chore, member }) => b2`
-            <div class="admin-item pending-item">
-              <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
-              <div class="admin-item-info">
-                <div class="admin-item-title">${chore.title}</div>
-                <div class="admin-item-meta">${member.avatar || ""} ${member.name}${this._simple ? "" : b2` · ⭐${chore.points || 0} · 💵$${num(chore.dollars).toFixed(2)}`}</div>
-              </div>
-              <div class="admin-item-actions">
-                <button class="icon-btn approve" title=${this._t("approve")}
-                  @click=${() => this._approveChore(chore.id, member.id)}>✔</button>
-                <button class="icon-btn reject" title=${this._t("reject")}
-                  @click=${() => this._rejectChore(chore.id, member.id)}>✖</button>
-              </div>
-            </div>
-          `)}
-        ` : A}
-        <button class="primary-btn full-btn" @click=${() => this._startEditChore("new")}>+ ${this._t("add_chore")}</button>
-        <div class="chore-order-list">
-        ${chores.map((c4) => {
-      const assignedNames = (c4.assignedTo || []).map((id) => members.find((m2) => m2.id === id)?.name).filter(Boolean).join(", ");
-      const recurLabel = c4.recurrence && c4.recurrence !== "none" ? ` \xB7 ${this._recurLabel(c4)}` : "";
-      return b2`
-            <div class="admin-item chore-order-item" data-chore-id=${c4.id}>
-              <span class="chore-drag-handle" aria-hidden="true" title=${this._t("drag_chore")}
-                @pointerdown=${(e4) => this._startChoreDrag(e4, c4.id)}
-                @pointermove=${this._moveChoreDrag}
-                @pointerup=${(e4) => this._endChoreDrag(true, e4)}
-                @pointercancel=${(e4) => this._endChoreDrag(false, e4)}
-                @lostpointercapture=${(e4) => this._endChoreDrag(false, e4)}>⋮⋮</span>
-              <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
-              <div class="admin-item-info">
-                <div class="admin-item-title">${c4.title}</div>
-                <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${this._simple ? "" : ` \xB7 \u2B50${c4.points || 0} \xB7 \u{1F4B5}$${num(c4.dollars).toFixed(2)}`}${recurLabel}</div>
-              </div>
-              <div class="admin-item-actions">
-                <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
-                <button class="icon-btn dark" title=${this._t("reset_completion")}
-                  @click=${() => this._setState({ resettingChore: c4.id, resetSelected: [] })}>🔄</button>
-              </div>
-            </div>
-          `;
-    })}
-        </div>
-        ${chores.length === 0 ? b2`<div class="empty">${this._t("no_chores_yet")}</div>` : A}
-      </div>
-    `;
   }
   _startChoreDrag(e4, id) {
     if (!e4.isPrimary || e4.button !== 0 || this._choreDrag) return;
@@ -5461,7 +4039,7 @@ var ChoreTrackerCard = class extends i4 {
       }
     }
   }
-  _endChoreDrag(commit, e4) {
+  async _endChoreDrag(commit, e4) {
     const drag = this._choreDrag;
     if (!drag || e4 && e4.pointerId !== drag.pointerId) return;
     if (commit && e4 && drag.active) {
@@ -5474,42 +4052,431 @@ var ChoreTrackerCard = class extends i4 {
     drag.list.querySelectorAll(".chore-order-item").forEach((row) => row.classList.remove("dragging", "drop-before", "drop-after"));
     if (drag.handle.hasPointerCapture(drag.pointerId)) drag.handle.releasePointerCapture(drag.pointerId);
     if (!commit || !drag.active || !drag.target) return;
-    const chores = this._data.chores || [];
+    const chores = this._data?.chores || [];
     const from = chores.findIndex((chore) => String(chore.id) === String(drag.id));
     const target = chores.findIndex((chore) => String(chore.id) === drag.target.id);
     if (from < 0 || target < 0) return;
-    let to = target + (drag.target.before ? 0 : 1);
-    if (from < to) to--;
-    if (from === to) return;
-    chores.splice(to, 0, chores.splice(from, 1)[0]);
-    this._saveData();
+    let targetIndex = target + (drag.target.before ? 0 : 1);
+    if (from < targetIndex) targetIndex--;
+    if (from === targetIndex) return;
+    await this._callService("reorder_chore", { chore_id: drag.id, target_index: targetIndex });
+  }
+  // ─── ADMIN ───────────────────────────────────────────────────────────────
+  _renderAdmin() {
+    const password = String(this._config.admin_password ?? "1234");
+    if (!this._uiState.adminUnlocked && password !== "") return this._renderAdminLogin();
+    const tab = this._uiState.adminTab;
+    return b2`
+      <div class="header">
+        <span class="header-title">${this._t("admin_console")}</span>
+        <button class="icon-btn" title=${password === "" ? this._t("close") : "Lock"}
+          @click=${() => this._setState({ view: "main", adminUnlocked: false, resettingChore: null })}>${password === "" ? "\u2715" : "\u{1F512}"}</button>
+      </div>
+      <div class="tab-bar admin-tabs">
+        ${["chores", "members"].map((t3) => b2`
+          <button class="member-tab ${tab === t3 ? "active" : ""}"
+            @click=${() => this._setState({ adminTab: t3, editingChore: null, editingMember: null, resettingChore: null })}>
+            ${t3 === "chores" ? this._t("chores") : this._t("members")}
+          </button>
+        `)}
+      </div>
+      <div class="tab-content">
+        ${tab === "chores" ? this._renderAdminChores() : this._renderAdminMembers()}
+      </div>
+      ${this._uiState.resettingChore ? this._renderResetModal() : A}
+    `;
+  }
+  _renderResetModal() {
+    const chore = (this._data.chores || []).find((c4) => c4.id === this._uiState.resettingChore);
+    if (!chore) return A;
+    const resettable = (chore.assignedTo || []).map((id) => (this._data.members || []).find((m2) => m2.id === id)).filter((m2) => m2 && (chore.memberStates?.[m2.id]?.completed || chore.memberStates?.[m2.id]?.pending));
+    const selected = (this._uiState.resetSelected || []).filter((id) => resettable.some((m2) => m2.id === id));
+    const close = () => this._setState({ resettingChore: null, resetSelected: [] });
+    const toggle = (id) => this._setState({ resetSelected: selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id] });
+    return b2`
+      <div class="modal-overlay" @click=${close}>
+        <div class="modal" @click=${(e4) => e4.stopPropagation()}>
+          <div class="modal-title">🔄 ${this._t("reset_completion")}: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
+          <div class="modal-subtitle">${resettable.length ? this._t("who_reset") : this._t("reset_nothing")}</div>
+          <div class="modal-members">
+            ${resettable.map((m2) => b2`
+              <label class="modal-member-btn reset-row ${selected.includes(m2.id) ? "selected" : ""}">
+                <input type="checkbox" .checked=${selected.includes(m2.id)} @change=${() => toggle(m2.id)} />
+                <span class="modal-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
+                <span class="modal-member-name">${m2.name}</span>
+              </label>
+            `)}
+          </div>
+          <div class="form-actions">
+            <button class="danger-btn" ?disabled=${!selected.length}
+              @click=${() => this._resetChoreForMembers(chore.id, selected)}>${this._t("reset_selected", { n: selected.length })}</button>
+            <button class="secondary-btn" @click=${close}>${this._t("close")}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  _renderAdminLogin() {
+    return b2`
+      <div class="header">
+        <button class="back-btn" @click=${() => this._setState({ view: "main" })}>← ${this._t("back")}</button>
+        <span class="header-title">${this._t("admin_console")}</span>
+      </div>
+      <div class="admin-login">
+        <div class="login-icon">🔐</div>
+        <div class="login-title">${this._t("enter_admin_password")}</div>
+        <input class="admin-input" id="admin-password" type="password" placeholder=${this._t("password")}
+          @keydown=${(e4) => {
+      if (e4.key === "Enter") this._adminLogin();
+    }} />
+        <div class="login-error">${this._loginError}</div>
+        <button class="primary-btn" @click=${() => this._adminLogin()}>${this._t("unlock")}</button>
+      </div>
+    `;
+  }
+  _adminLogin() {
+    const input = this.shadowRoot.getElementById("admin-password");
+    if (input?.value === String(this._config.admin_password ?? "1234")) {
+      this._loginError = "";
+      this._setState({ adminUnlocked: true });
+    } else {
+      this._loginError = this._t("incorrect_password");
+      this.requestUpdate();
+    }
+  }
+  // Two-tap confirmation for destructive actions: first tap arms the button
+  // (turns red / shows "Confirm?"), second tap within 3s executes.
+  _confirmThen(key, fn) {
+    if (this._uiState.confirmKey === key) {
+      this._uiState.confirmKey = null;
+      clearTimeout(this._confirmTimer);
+      fn();
+      return;
+    }
+    this._uiState.confirmKey = key;
+    clearTimeout(this._confirmTimer);
+    this._confirmTimer = setTimeout(() => {
+      this._uiState.confirmKey = null;
+      this.requestUpdate();
+    }, 3e3);
     this.requestUpdate();
   }
-  // Move a chore up/down within its list — member panels render in array
-  // order, so this reorders the chore everywhere.
-  _moveItem(arr, id, delta) {
-    const i5 = (arr || []).findIndex((c4) => c4.id === id);
-    const j = i5 + delta;
-    if (i5 < 0 || j < 0 || j >= arr.length) return;
-    [arr[i5], arr[j]] = [arr[j], arr[i5]];
-    this._saveData();
-    this.requestUpdate();
+  _dangerBtn(key, label, fn) {
+    const armed = this._uiState.confirmKey === key;
+    return b2`
+      <button class="danger-btn ${armed ? "armed" : ""}" @click=${() => this._confirmThen(key, fn)}>
+        ${armed ? this._t("confirm") : label}
+      </button>
+    `;
+  }
+  _getInput(id) {
+    return this.shadowRoot.getElementById(id);
+  }
+  _emojiInput(id, value) {
+    return b2`
+      <div class="emoji-field">
+        <div class="emoji-input-row">
+          <input class="form-input" id=${id} .value=${value || ""} />
+          <button type="button" class="secondary-btn" aria-expanded="false"
+            @click=${(e4) => this._toggleEmojiPicker(e4, id)}>${this._t("pick_emoji")}</button>
+        </div>
+        <div class="emoji-picker" hidden></div>
+      </div>
+    `;
+  }
+  _toggleEmojiPicker(event, id) {
+    const button = event.currentTarget;
+    const container = button.closest(".emoji-field").querySelector(".emoji-picker");
+    container.hidden = !container.hidden;
+    if (!container.hidden && !container.firstChild) {
+      const language = String(this._tLang || "en").toLowerCase().split("-")[0];
+      container.appendChild(new $efa000751917694d$export$2e2bcd8739ae039({
+        data: native_default,
+        i18n: EMOJI_PICKER_I18N[language],
+        dynamicWidth: true,
+        previewPosition: "none",
+        onEmojiSelect: (emoji) => {
+          this._getInput(id).value = emoji.native;
+          if (id === "ec-emoji" && this._editChoreDraft) this._editChoreDraft.emoji = emoji.native;
+          container.hidden = true;
+          button.setAttribute("aria-expanded", "false");
+          button.focus();
+        }
+      }));
+    }
+    button.setAttribute("aria-expanded", String(!container.hidden));
   }
   _startEditChore(id) {
-    this._editRecurrence = null;
-    this._editMonthlyWeek = null;
+    this._editChoreDraft = null;
     this._setState({ editingChore: id });
-    this._editBiweekDay = null;
   }
   _cancelEdit() {
-    this._editRecurrence = null;
-    this._editMonthlyWeek = null;
+    this._editChoreDraft = null;
     this._setState({ editingChore: null, editingMember: null });
-    this._editBiweekDay = null;
+  }
+  _makeChoreDraft(chore) {
+    const anchor = chore.recurrence === "biweekly" ? chore.recurrenceStart || "" : "";
+    const biweekDay = utcDate(anchor)?.getUTCDay() ?? 6;
+    const choices = biweeklyChoices(this._data.today, biweekDay);
+    return {
+      title: chore.title || "",
+      emoji: chore.emoji || "",
+      recurrence: chore.recurrence || "none",
+      recurrenceDays: [...chore.recurrenceDays || []],
+      assignedTo: [...chore.assignedTo || []],
+      requireApproval: !!chore.requireApproval,
+      anchor,
+      anchorChanged: false,
+      biweekDay,
+      start: anchor > this._data.today ? anchor : choices.find((date) => sameBiweeklyPattern(anchor, date)) || choices[0],
+      monthlyWeek: Number(chore.monthlyWeek || 0),
+      monthlyDate: chore.monthlyWeek ? 1 : chore.monthlyDay ?? 1,
+      monthlyWeekday: chore.monthlyWeek ? chore.monthlyDay ?? 6 : 6
+    };
+  }
+  _updateChoreDraft(event) {
+    const draft = this._editChoreDraft;
+    const target = event.target;
+    const id = target.id || "";
+    if (id === "ec-title") draft.title = target.value;
+    else if (id === "ec-emoji") draft.emoji = target.value;
+    else if (id === "ec-require-approval") draft.requireApproval = target.checked;
+    else if (id.startsWith("assign-")) {
+      const member = id.slice(7);
+      draft.assignedTo = draft.assignedTo.filter((value) => String(value) !== member);
+      if (target.checked) draft.assignedTo.push(member);
+    } else if (id.startsWith("ec-day-")) {
+      const day = Number(id.slice(7));
+      draft.recurrenceDays = draft.recurrenceDays.filter((value) => value !== day);
+      if (target.checked) draft.recurrenceDays.push(day);
+    } else if (id === "ec-recurrence") {
+      if (draft.recurrence !== target.value) {
+        draft.recurrence = target.value;
+        this.requestUpdate();
+      }
+    } else if (id === "ec-bday") {
+      const day = Number(target.value);
+      if (day !== draft.biweekDay) {
+        draft.biweekDay = day;
+        draft.start = biweeklyChoices(this._data.today, day)[0];
+        draft.anchorChanged = true;
+        this.requestUpdate();
+      }
+    } else if (id === "ec-start") {
+      draft.start = target.value;
+      draft.anchorChanged = true;
+    } else if (id === "ec-mweek") {
+      const week = Number(target.value);
+      if (week !== draft.monthlyWeek) {
+        draft.monthlyWeek = week;
+        this.requestUpdate();
+      }
+    } else if (id === "ec-mdate") draft.monthlyDate = target.value;
+    else if (id === "ec-mweekday") draft.monthlyWeekday = Number(target.value);
+  }
+  _renderAdminChores() {
+    const members = this._data.members || [];
+    const chores = this._data.chores || [];
+    const editing = this._uiState.editingChore;
+    const globalApproval = !!this._data.settings.require_approval;
+    if (editing !== null) {
+      const isNew = editing === "new";
+      const chore = isNew ? { title: "", emoji: "", assignedTo: [], recurrence: "none" } : chores.find((c4) => c4.id === editing) || {};
+      const draft = this._editChoreDraft ||= this._makeChoreDraft(chore);
+      const recurrence = draft.recurrence;
+      const startChoices = biweeklyChoices(this._data.today, draft.biweekDay);
+      if (!startChoices.includes(draft.start)) startChoices.unshift(draft.start);
+      return b2`
+        <div class="edit-form" @input=${this._updateChoreDraft} @change=${this._updateChoreDraft}>
+          <div class="form-title">${isNew ? this._t("add_chore") : this._t("edit_chore")}</div>
+          <label>${this._t("title")}</label>
+          <input class="form-input" id="ec-title" .value=${draft.title} placeholder=${this._t("chore_name")} />
+          <label for="ec-emoji">${this._t("emoji_override")}</label>
+          ${this._emojiInput("ec-emoji", draft.emoji)}
+          <label>${this._t("recurrence")}</label>
+          <select class="form-input" id="ec-recurrence" .value=${recurrence}>
+            <option value="none">${this._t("recur_none")}</option>
+            <option value="daily">🔁 ${this._t("recur_daily")}</option>
+            <option value="weekdays">🔁 ${this._t("recur_weekdays")}</option>
+            <option value="weekly">🔁 ${this._t("recur_weekly")}</option>
+            <option value="biweekly">🔁 ${this._t("recur_biweekly")}</option>
+            <option value="monthly">🔁 ${this._t("recur_monthly")}</option>
+          </select>
+          ${recurrence === "weekly" ? b2`
+            <div class="assign-list">
+              ${this._t("days").map((day, i5) => b2`
+                <label class="assign-item">
+                  <input type="checkbox" id="ec-day-${i5}" .checked=${draft.recurrenceDays.includes(i5)} />
+                  ${day}
+                </label>
+              `)}
+            </div>
+          ` : A}
+          ${recurrence === "biweekly" ? b2`
+            <label>${this._t("biweek_on")}</label>
+            <select class="form-input" id="ec-bday">
+              ${this._t("days").map((name, i5) => b2`
+                <option value=${i5} ?selected=${i5 === draft.biweekDay}>${name}</option>
+              `)}
+            </select>
+            <label>${this._t("first_due")}</label>
+            <select class="form-input" id="ec-start">
+              ${startChoices.map((date) => b2`
+                <option value=${date} ?selected=${date === draft.start}>
+                  ${utcDate(date).toLocaleDateString(this._tLang, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}
+                </option>
+              `)}
+            </select>
+          ` : A}
+          ${recurrence === "monthly" ? b2`
+            <label>${this._t("monthly_on")}</label>
+            <div style="display:flex; gap:8px">
+              <select class="form-input" id="ec-mweek">
+                ${[0, 1, 2, 3, 4, 5].map((week) => b2`
+                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${this._t("week_" + week)}</option>
+                `)}
+              </select>
+              ${draft.monthlyWeek === 0 ? b2`
+                <input class="form-input" id="ec-mdate" type="number" min="1" max="31" .value=${String(draft.monthlyDate)} />
+              ` : b2`
+                <select class="form-input" id="ec-mweekday">
+                  ${this._t("days").map((name, i5) => b2`
+                    <option value=${i5} ?selected=${i5 === draft.monthlyWeekday}>${name}</option>
+                  `)}
+                </select>
+              `}
+            </div>
+          ` : A}
+          <label class="assign-item">
+            <input type="checkbox" id="ec-require-approval" .checked=${draft.requireApproval} ?disabled=${globalApproval} />
+            ${this._t("require_chore_approval")}
+          </label>
+          ${globalApproval ? b2`<span class="form-hint">${this._t("global_approval_hint")}</span>` : A}
+          <label>${this._t("assign_to")}</label>
+          <div class="assign-list">
+            ${members.length ? members.map((m2) => b2`
+              <label class="assign-item">
+                <input type="checkbox" id="assign-${m2.id}" .checked=${draft.assignedTo.includes(m2.id)} />
+                ${m2.name}
+              </label>
+            `) : b2`<span class="empty-inline">${this._t("add_members_first")}</span>`}
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" @click=${() => this._saveChore(editing)}>${this._t("save")}</button>
+            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
+            ${!isNew ? this._dangerBtn(`del-chore:${editing}`, this._t("delete"), () => this._deleteChore(editing)) : A}
+          </div>
+        </div>
+      `;
+    }
+    const pending = chores.flatMap((chore) => Object.entries(chore.memberStates || {}).filter(([, state]) => state?.pending).map(([memberId]) => ({
+      chore,
+      member: members.find((m2) => String(m2.id) === memberId) || { id: memberId, name: memberId }
+    })));
+    const showPending = pending.length > 0 || chores.some((chore) => globalApproval || chore.requireApproval);
+    return b2`
+      <div class="admin-section">
+        <label class="assign-item">
+          <input type="checkbox" .checked=${globalApproval}
+            @change=${(e4) => {
+      const requireApproval = e4.target.checked;
+      e4.target.checked = globalApproval;
+      this._callService("set_settings", { require_approval: requireApproval });
+    }} />
+          ${this._t("require_global_approval")}
+        </label>
+        ${showPending ? b2`
+          <div class="section-label">⏳ ${this._t("pending_approval")} (${pending.length})</div>
+          ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">${this._t("no_pending")}</div>` : A}
+          ${pending.map(({ chore, member }) => b2`
+            <div class="admin-item pending-item">
+              <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
+              <div class="admin-item-info">
+                <div class="admin-item-title">${chore.title}</div>
+                <div class="admin-item-meta">${member.avatar || ""} ${member.name}</div>
+              </div>
+              <div class="admin-item-actions">
+                <button class="icon-btn approve" title=${this._t("approve")} aria-label=${this._t("approve")}
+                  @click=${() => this._callService("approve_chore", { chore_id: chore.id, member_id: member.id })}>✔</button>
+                <button class="icon-btn reject" title=${this._t("reject")} aria-label=${this._t("reject")}
+                  @click=${() => this._callService("reject_chore", { chore_id: chore.id, member_id: member.id })}>✖</button>
+              </div>
+            </div>
+          `)}
+        ` : A}
+        <button class="primary-btn full-btn" @click=${() => this._startEditChore("new")}>+ ${this._t("add_chore")}</button>
+        <div class="chore-order-list">
+          ${chores.map((c4) => {
+      const assignedNames = (c4.assignedTo || []).map((id) => members.find((m2) => m2.id === id)?.name).filter(Boolean).join(", ");
+      const recurLabel = c4.recurrence && c4.recurrence !== "none" ? ` \xB7 ${this._recurLabel(c4)}` : "";
+      return b2`
+              <div class="admin-item chore-order-item" data-chore-id=${c4.id}>
+                <span class="chore-drag-handle" aria-label=${this._t("drag_chore")}
+                  title=${this._t("drag_chore")}
+                  @pointerdown=${(e4) => this._startChoreDrag(e4, c4.id)}
+                  @pointermove=${this._moveChoreDrag}
+                  @pointerup=${(e4) => this._endChoreDrag(true, e4)}
+                  @pointercancel=${(e4) => this._endChoreDrag(false, e4)}
+                  @lostpointercapture=${(e4) => this._endChoreDrag(false, e4)}>⋮⋮</span>
+                <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
+                <div class="admin-item-info">
+                  <div class="admin-item-title">${c4.title}</div>
+                  <div class="admin-item-meta">${assignedNames || this._t("unassigned")}${recurLabel}</div>
+                </div>
+                <div class="admin-item-actions">
+                  <button class="icon-btn dark" @click=${() => this._startEditChore(c4.id)}>✏️</button>
+                  <button class="icon-btn dark" title=${this._t("reset_completion")}
+                    @click=${() => this._setState({ resettingChore: c4.id, resetSelected: [] })}>🔄</button>
+                </div>
+              </div>
+            `;
+    })}
+        </div>
+        ${chores.length === 0 ? b2`<div class="empty">${this._t("no_chores_yet")}</div>` : A}
+      </div>
+    `;
+  }
+  async _resetChoreForMembers(choreId, memberIds) {
+    const ok = await this._callService("reset_chore", { chore_id: choreId, member_ids: memberIds });
+    if (ok) this._setState({ resettingChore: null, resetSelected: [] });
+  }
+  async _saveChore(editing) {
+    const title = this._getInput("ec-title")?.value?.trim();
+    if (!title) return;
+    const emoji = this._getInput("ec-emoji")?.value?.trim() || "";
+    const recurrence = this._getInput("ec-recurrence")?.value || "none";
+    const recurrenceDays = [];
+    for (let i5 = 0; i5 < 7; i5++) {
+      if (this._getInput(`ec-day-${i5}`)?.checked) recurrenceDays.push(i5);
+    }
+    const assignedTo = [];
+    this.shadowRoot.querySelectorAll('[id^="assign-"]').forEach((cb) => {
+      if (cb.checked) assignedTo.push(cb.id.replace("assign-", ""));
+    });
+    const requireApproval = !!this._getInput("ec-require-approval")?.checked;
+    const fields = { title, emoji, recurrence, assigned_to: assignedTo, require_approval: requireApproval };
+    if (recurrence === "weekly") fields.recurrence_days = recurrenceDays;
+    if (recurrence === "biweekly") {
+      const draft = this._editChoreDraft;
+      const picked = this._getInput("ec-start")?.value || draft.start;
+      fields.recurrence_start = utcDate(draft.anchor) && (!draft.anchorChanged || draft.anchor <= picked && sameBiweeklyPattern(draft.anchor, picked)) ? draft.anchor : picked;
+    }
+    if (recurrence === "monthly") {
+      const week = this._editChoreDraft.monthlyWeek;
+      const value = Number(week ? this._getInput("ec-mweekday")?.value : this._getInput("ec-mdate")?.value);
+      fields.monthly_week = week;
+      fields.monthly_day = week ? Number.isInteger(value) && value >= 0 && value <= 6 ? value : 6 : Math.min(31, Math.max(1, Number.isFinite(value) ? Math.round(value) : 1));
+    }
+    const ok = editing === "new" ? await this._callService("add_chore", fields) : await this._callService("update_chore", { chore_id: editing, ...fields });
+    if (ok) this._cancelEdit();
+  }
+  async _deleteChore(id) {
+    const ok = await this._callService("delete_chore", { chore_id: id });
+    if (ok) this._cancelEdit();
   }
   _renderAdminMembers() {
     const members = this._data.members || [];
-    const editing = this._state.editingMember;
+    const editing = this._uiState.editingMember;
     if (editing !== null) {
       const isNew = editing === "new";
       const member = isNew ? { name: "", avatar: "" } : members.find((m2) => m2.id === editing) || {};
@@ -5520,22 +4487,6 @@ var ChoreTrackerCard = class extends i4 {
           <input class="form-input" id="em-name" .value=${member.name || ""} placeholder=${this._t("name")} />
           <label>${this._t("avatar")}</label>
           <input class="form-input" id="em-avatar" .value=${member.avatar || ""} placeholder="e.g. 👦 or JD" />
-          ${this._simple ? A : b2`
-            <label>⭐ ${this._t("points")}</label>
-            <input class="form-input" id="em-points" type="number" min="0" step="1"
-              .value=${String(Math.round(num(member.points)))} />
-            <label>💵 ${this._t("balance_money")}</label>
-            <input class="form-input" id="em-dollars" type="number" min="0" step="0.01"
-              .value=${num(member.dollars).toFixed(2)} />
-          `}
-          ${!isNew && !this._simple ? b2`
-            <label>🔥 ${this._t("streak_field")}</label>
-            <input class="form-input" id="em-streak" type="number" min="0" step="1"
-              .value=${String(this._streakInfo(member).length)} />
-            <span class="empty-inline">${this._t("adjust_hint")}</span>
-            <span class="empty-inline">${this._t("streak_hint")}</span>
-            ${this._dangerBtn(`reset-earn:${editing}`, this._t("reset_earnings"), () => this._resetMemberEarnings(editing))}
-          ` : A}
           <div class="form-actions">
             <button class="primary-btn" @click=${() => this._saveMember(editing)}>${this._t("save")}</button>
             <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
@@ -5550,13 +4501,9 @@ var ChoreTrackerCard = class extends i4 {
         ${members.map((m2) => b2`
           <div class="admin-item">
             <span class="tab-avatar small-avatar">${m2.avatar || m2.name[0].toUpperCase()}</span>
-            <div class="admin-item-info">
-              <div class="admin-item-title">${m2.name}</div>
-              <div class="admin-item-meta">${this._simple ? "" : `\u2B50 ${m2.points || 0} ${this._t("pts")} \xB7 \u{1F4B5} $${num(m2.dollars).toFixed(2)}${this._streakInfo(m2).length ? ` \xB7 \u{1F525} ${this._streakInfo(m2).length}` : ""}`}</div>
-            </div>
+            <div class="admin-item-info"><div class="admin-item-title">${m2.name}</div></div>
             <div class="admin-item-actions">
               <button class="icon-btn dark" @click=${() => this._setState({ editingMember: m2.id })}>✏️</button>
-              ${this._simple ? A : this._dangerIconBtn(`reset-earn:${m2.id}`, "\u{1F4B0}", this._t("reset_earnings"), () => this._resetMemberEarnings(m2.id))}
             </div>
           </div>
         `)}
@@ -5564,512 +4511,17 @@ var ChoreTrackerCard = class extends i4 {
       </div>
     `;
   }
-  _renderAdminPool() {
-    const pool = this._data.pool || [];
-    const members = this._data.members || [];
-    const editing = this._state.editingChore;
-    if (editing !== null && (editing === "new-pool" || pool.find((c4) => c4.id === editing))) {
-      const isNew = editing === "new-pool";
-      const chore = isNew ? { title: "", emoji: "", points: 0, dollars: 0 } : pool.find((c4) => c4.id === editing) || {};
-      return b2`
-        <div class="edit-form">
-          <div class="form-title">${isNew ? this._t("add_available_chore") : this._t("edit_available_chore")}</div>
-          <label>${this._t("title")}</label>
-          <input class="form-input" id="pc-title" .value=${chore.title || ""} placeholder=${this._t("chore_name")} />
-          <label for="pc-emoji">${this._t("emoji_optional")}</label>
-          ${this._emojiInput("pc-emoji", chore.emoji)}
-          <label>${this._t("points")}</label>
-          <input class="form-input" id="pc-points" type="number" min="0" .value=${String(chore.points || 0)} />
-          <label>${this._t("dollar_value")}</label>
-          <input class="form-input" id="pc-dollars" type="number" min="0" step="0.01" .value=${String(chore.dollars || 0)} />
-          <label class="checkbox-row"><input type="checkbox" id="pc-weekly" .checked=${!!chore.weekly} /> 📅 ${this._t("once_a_week")}</label>
-          <div class="form-hint">${this._t("once_a_week_help")}</div>
-          <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._savePoolChore(editing)}>${this._t("save")}</button>
-            <button class="secondary-btn" @click=${() => this._cancelEdit()}>${this._t("cancel")}</button>
-            ${!isNew ? this._dangerBtn(`del-pool:${editing}`, this._t("delete"), () => this._deletePoolChore(editing)) : A}
-          </div>
-        </div>
-      `;
-    }
-    return b2`
-      <div class="admin-section">
-        <button class="primary-btn full-btn" @click=${() => this._setState({ editingChore: "new-pool" })}>+ ${this._t("add_available_chore")}</button>
-        ${pool.map((c4) => {
-      const claimer = c4.claimedBy ? members.find((m2) => m2.id === c4.claimedBy) : null;
-      return b2`
-            <div class="admin-item">
-              <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
-              <div class="admin-item-info">
-                <div class="admin-item-title">${c4.title}</div>
-                <div class="admin-item-meta">${claimer ? this._t("claimed_by", { name: claimer.name }) : this._doneThisWeek(c4) ? `\u2705 ${this._t("done_this_week")}` : this._t("available")}${c4.weekly ? ` \xB7 \u{1F4C5} ${this._t("once_a_week")}` : ""} · ⭐${c4.points || 0} · 💵$${num(c4.dollars).toFixed(2)}</div>
-              </div>
-              <div class="admin-item-actions">
-                <button class="icon-btn dark" @click=${() => this._setState({ editingChore: c4.id })}>✏️</button>
-                ${c4.claimedBy ? b2`<button class="icon-btn dark" title=${this._t("unclaim")} @click=${() => this._unclaimPoolChore(c4.id)}>↩️</button>` : A}
-                ${this._dangerIconBtn(`del-pool:${c4.id}`, "\u{1F5D1}\uFE0F", this._t("delete"), () => this._deletePoolChore(c4.id))}
-              </div>
-            </div>
-          `;
-    })}
-        ${pool.length === 0 ? b2`<div class="empty">${this._t("no_pool_yet")}</div>` : A}
-      </div>
-    `;
-  }
-  _renderAdminRewards() {
-    const rewards = this._data.rewards || [];
-    const editing = this._state.editingReward;
-    if (editing !== null) {
-      const isNew = editing === "new";
-      const r4 = isNew ? { label: "", emoji: "", cost: 10 } : rewards.find((x2) => x2.id === editing) || {};
-      return b2`
-        <div class="edit-form">
-          <div class="form-title">${isNew ? this._t("add_reward") : this._t("edit_reward")}</div>
-          <label>${this._t("title")}</label>
-          <input class="form-input" id="er-label" .value=${r4.label || ""} placeholder=${this._t("reward_name")} />
-          <label for="er-emoji">${this._t("emoji_optional")}</label>
-          ${this._emojiInput("er-emoji", r4.emoji)}
-          <label>${this._t("cost_points")}</label>
-          <input class="form-input" id="er-cost" type="number" min="0" .value=${String(num(r4.cost))} />
-          <div class="form-actions">
-            <button class="primary-btn" @click=${() => this._saveReward(editing)}>${this._t("save")}</button>
-            <button class="secondary-btn" @click=${() => this._setState({ editingReward: null })}>${this._t("cancel")}</button>
-            ${!isNew ? this._dangerBtn(`del-reward:${editing}`, this._t("delete"), () => this._deleteReward(editing)) : A}
-          </div>
-        </div>
-      `;
-    }
-    const history2 = [...this._data.history || []].slice(-15).reverse();
-    return b2`
-      <div class="admin-section">
-        <button class="primary-btn full-btn" @click=${() => this._setState({ editingReward: "new" })}>+ ${this._t("add_reward")}</button>
-        ${rewards.map((r4) => b2`
-          <div class="admin-item">
-            <span class="chore-emoji">${r4.emoji || "\u{1F381}"}</span>
-            <div class="admin-item-info">
-              <div class="admin-item-title">${r4.label}</div>
-              <div class="admin-item-meta">⭐ ${num(r4.cost)} ${this._t("pts")}</div>
-            </div>
-            <div class="admin-item-actions">
-              <button class="icon-btn dark" @click=${() => this._setState({ editingReward: r4.id })}>✏️</button>
-            </div>
-          </div>
-        `)}
-        ${rewards.length === 0 ? b2`<div class="empty">${this._t("no_rewards")}</div>` : A}
-
-        <div class="section-label">${this._t("redemption_history")}</div>
-        ${history2.length ? history2.map((h3) => {
-      const member = (this._data.members || []).find((m2) => m2.id === h3.memberId);
-      return b2`
-            <div class="admin-item">
-              <span class="chore-emoji">${h3.emoji || (h3.type === "cash" ? "\u{1F4B5}" : "\u{1F381}")}</span>
-              <div class="admin-item-info">
-                <div class="admin-item-title">${h3.label}</div>
-                <div class="admin-item-meta">${member ? member.name : this._t("unknown")} · ${h3.date}</div>
-              </div>
-              <span class="reward-cost">${this._historyAmount(h3)}</span>
-            </div>
-          `;
-    }) : b2`<div class="empty-inline pending-empty">${this._t("no_history")}</div>`}
-      </div>
-    `;
-  }
-  _saveReward(editing) {
-    const label = this.shadowRoot.getElementById("er-label")?.value?.trim();
-    if (!label) return;
-    const emoji = this.shadowRoot.getElementById("er-emoji")?.value?.trim() || "";
-    const cost = Math.max(0, Math.round(num(this.shadowRoot.getElementById("er-cost")?.value)));
-    if (!Array.isArray(this._data.rewards)) this._data.rewards = [];
-    if (editing === "new") {
-      this._data.rewards.push({ id: this._uid(), label, emoji, cost });
-    } else {
-      const r4 = this._data.rewards.find((x2) => x2.id === editing);
-      if (r4) Object.assign(r4, { label, emoji, cost });
-    }
-    this._saveData();
-    this._setState({ editingReward: null });
-  }
-  _deleteReward(id) {
-    this._data.rewards = (this._data.rewards || []).filter((r4) => r4.id !== id);
-    this._saveData();
-    this._setState({ editingReward: null });
-  }
-  // Force a member's streak to a given length. The streak is derived from the
-  // log of completed days, so this back-fills that log over the days chores
-  // were actually scheduled — crediting a day an admin forgot to approve —
-  // then breaks the run just past the target so the length lands exactly.
-  //
-  // Deliberately does NOT pay any streak bonus: an admin typing a number
-  // shouldn't silently mint points. Grant the missed bonus with the points
-  // field alongside it if that's what you want.
-  _setMemberStreak(member, target) {
-    const days = new Set(member.perfectDays || []);
-    const scheduled = (this._data.chores || []).filter((c4) => (c4.assignedTo || []).includes(member.id) && !c4._poolRef && !((c4.memberStates || {})[member.id] || {}).archived);
-    const keys = [];
-    const today = /* @__PURE__ */ new Date();
-    for (let offset = 0; offset < 180 && keys.length < target + 12; offset++) {
-      const day = new Date(today);
-      day.setDate(today.getDate() - offset);
-      if (scheduled.some((c4) => isChoreDueOn(c4, day))) keys.push(dateKey(day));
-    }
-    keys.slice(0, target).forEach((key) => days.add(key));
-    member.perfectDays = [...days].sort().slice(-120);
-    for (let i5 = target; i5 < keys.length; i5++) {
-      if (this._streakRun(member).length <= target) break;
-      const remaining = new Set(member.perfectDays);
-      remaining.delete(keys[i5]);
-      member.perfectDays = [...remaining].sort();
-    }
-    const run = this._streakRun(member);
-    member.streak = { start: run.start, awarded: Math.floor(run.length / STREAK_DAYS) };
-  }
-  // ─── DATA MUTATIONS ──────────────────────────────────────────────────────
-  // An empty password means the admin console is open to anyone.
-  get _adminPassword() {
-    return String(this._config?.admin_password ?? "1234");
-  }
-  _adminLogin() {
-    const input = this.shadowRoot.getElementById("admin-password");
-    if (input && input.value === this._adminPassword) {
-      this._loginError = "";
-      this._setState({ adminUnlocked: true });
-    } else {
-      this._loginError = this._t("incorrect_password");
-      this.requestUpdate();
-    }
-  }
-  _toggleChore(choreId, memberId) {
-    const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    if (!chore) return;
-    if (!chore.memberStates) chore.memberStates = {};
-    if (!chore.memberStates[memberId]) chore.memberStates[memberId] = {};
-    const state = chore.memberStates[memberId];
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (this._choreNeedsApproval(chore)) {
-      if (state.completed) return;
-      if (state.pending) {
-        state.pending = false;
-      } else {
-        state.pending = true;
-        this._fireHAEvent("chore_tracker_chore_pending", {
-          member: member ? member.name : "",
-          chore: chore.title
-        });
-      }
-      this._saveData();
-      this.requestUpdate();
-      return;
-    }
-    const wasCompleted = state.completed;
-    state.completed = !wasCompleted;
-    state.pending = false;
-    if (state.completed) state.completedDate = todayStr();
-    else delete state.completedDate;
-    if (member) {
-      const pts = num(chore.points);
-      const dlr = num(chore.dollars);
-      if (!wasCompleted) {
-        member.points = num(member.points) + pts;
-        member.dollars = round2(num(member.dollars) + dlr);
-      } else {
-        member.points = Math.max(0, num(member.points) - pts);
-        member.dollars = Math.max(0, round2(num(member.dollars) - dlr));
-      }
-    }
-    if (member && !wasCompleted) {
-      this._fireHAEvent("chore_tracker_chore_completed", {
-        member: member.name,
-        chore: chore.title,
-        points: num(chore.points),
-        dollars: num(chore.dollars)
-      });
-      if (this._allChoresDone(memberId)) {
-        this._fireHAEvent("chore_tracker_all_done", {
-          member: member.name,
-          total_points: num(member.points),
-          total_dollars: num(member.dollars)
-        });
-      }
-    }
-    this._updateStreak(memberId);
-    this._saveData();
-    this.requestUpdate();
-  }
-  // All (chore, member) pairs waiting for admin approval
-  _pendingApprovals() {
-    const out = [];
-    (this._data.chores || []).forEach((chore) => {
-      Object.entries(chore.memberStates || {}).forEach(([memberId, st]) => {
-        if (st.pending && !st.completed && this._choreNeedsApproval(chore)) {
-          const member = (this._data.members || []).find((m2) => m2.id === memberId);
-          if (member) out.push({ chore, member });
-        }
-      });
-    });
-    return out;
-  }
-  _approveChore(choreId, memberId) {
-    const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    if (!chore || !member) return;
-    const state = (chore.memberStates || {})[memberId];
-    if (!state || !state.pending || state.completed) return;
-    state.pending = false;
-    state.completed = true;
-    state.completedDate = todayStr();
-    member.points = num(member.points) + num(chore.points);
-    member.dollars = round2(num(member.dollars) + num(chore.dollars));
-    this._fireHAEvent("chore_tracker_chore_approved", {
-      member: member.name,
-      chore: chore.title
-    });
-    this._fireHAEvent("chore_tracker_chore_completed", {
-      member: member.name,
-      chore: chore.title,
-      points: num(chore.points),
-      dollars: num(chore.dollars)
-    });
-    if (this._allChoresDone(memberId)) {
-      this._fireHAEvent("chore_tracker_all_done", {
-        member: member.name,
-        total_points: num(member.points),
-        total_dollars: num(member.dollars)
-      });
-    }
-    this._updateStreak(memberId);
-    this._saveData();
-    this.requestUpdate();
-  }
-  _rejectChore(choreId, memberId) {
-    const chore = (this._data.chores || []).find((c4) => c4.id === choreId);
-    if (!chore) return;
-    const state = (chore.memberStates || {})[memberId];
-    if (!state || !state.pending) return;
-    state.pending = false;
-    const member = (this._data.members || []).find((m2) => m2.id === memberId);
-    this._fireHAEvent("chore_tracker_chore_rejected", {
-      member: member?.name,
-      chore: chore.title
-    });
-    this._saveData();
-    this.requestUpdate();
-  }
-  _fireHAEvent(eventType, data) {
-    if (!this._hass) return;
-    const request = this._integrationEntity() ? this._hass.callService("chore_tracker", "fire_card_event", { event_type: eventType, event_data: data }) : this._hass.callApi("POST", `events/${eventType}`, data);
-    request.catch((e4) => console.warn(`ChoreTracker: could not fire ${eventType} event \u2014`, e4.message || e4));
-  }
-  _getInput(id) {
-    return this.shadowRoot.getElementById(id);
-  }
-  _saveChore(editing) {
-    const title = this._getInput("ec-title")?.value?.trim();
-    if (!title) return;
-    const emoji = this._getInput("ec-emoji")?.value?.trim() || "";
-    const existingChore = editing === "new" ? null : (this._data.chores || []).find((c4) => c4.id === editing);
-    const pointsInput = this._getInput("ec-points");
-    const dollarsInput = this._getInput("ec-dollars");
-    const points = pointsInput ? Math.max(0, Math.round(num(pointsInput.value))) : Math.round(num(existingChore?.points));
-    const dollars = dollarsInput ? Math.max(0, round2(dollarsInput.value)) : round2(existingChore?.dollars);
-    const recurrence = this._getInput("ec-recurrence")?.value || "none";
-    const recurrenceDays = [];
-    for (let i5 = 0; i5 < 7; i5++) {
-      if (this._getInput(`ec-day-${i5}`)?.checked) recurrenceDays.push(i5);
-    }
-    let recurrenceStart = "";
-    if (recurrence === "biweekly") {
-      const picked = this._getInput("ec-start")?.value || todayStr();
-      const old = existingChore?.recurrenceStart;
-      const samePattern = old && old <= picked && Math.round((/* @__PURE__ */ new Date(`${picked}T00:00`) - /* @__PURE__ */ new Date(`${old}T00:00`)) / 864e5) % 14 === 0;
-      recurrenceStart = samePattern ? old : picked;
-    }
-    const monthlyWeek = Number(this._getInput("ec-mweek")?.value || 0);
-    const monthlyDay = monthlyWeek ? Number(this._getInput("ec-mweekday")?.value ?? 6) : Math.min(31, Math.max(1, Math.round(num(this._getInput("ec-mdate")?.value)) || 1));
-    const existing = editing === "new" ? null : (this._data.chores || []).find((c4) => c4.id === editing);
-    const requireApproval = this._requireApproval ? existing?.requireApproval === true : !!this._getInput("ec-approval")?.checked;
-    const assignedTo = [];
-    this.shadowRoot.querySelectorAll('[id^="assign-"]').forEach((cb) => {
-      if (cb.checked) assignedTo.push(cb.id.replace("assign-", ""));
-    });
-    const fields = {
-      title,
-      emoji,
-      points,
-      dollars,
-      recurrence,
-      recurrenceDays,
-      recurrenceStart,
-      monthlyWeek,
-      monthlyDay,
-      assignedTo,
-      requireApproval
-    };
-    if (editing === "new") {
-      const chore = { id: this._uid(), ...fields, memberStates: {} };
-      cacheChoreEmoji(chore);
-      this._data.chores.push(chore);
-    } else {
-      const chore = (this._data.chores || []).find((c4) => c4.id === editing);
-      if (chore) {
-        Object.assign(chore, fields);
-        cacheChoreEmoji(chore);
-      }
-    }
-    this._saveData();
-    this._cancelEdit();
-  }
-  _deleteChore(id) {
-    this._data.chores = (this._data.chores || []).filter((c4) => c4.id !== id);
-    this._saveData();
-    this._cancelEdit();
-  }
-  _saveMember(editing) {
+  async _saveMember(editing) {
     const name = this._getInput("em-name")?.value?.trim();
     if (!name) return;
     const avatar = this._getInput("em-avatar")?.value?.trim() || "";
-    const existingMember = editing === "new" ? null : (this._data.members || []).find((m2) => m2.id === editing);
-    const pointsInput = this._getInput("em-points");
-    const dollarsInput = this._getInput("em-dollars");
-    const points = pointsInput ? Math.max(0, Math.round(num(pointsInput.value))) : Math.round(num(existingMember?.points));
-    const dollars = dollarsInput ? Math.max(0, round2(dollarsInput.value)) : round2(existingMember?.dollars);
-    if (editing === "new") {
-      this._data.members.push({ id: this._uid(), name, avatar, points, dollars });
-    } else {
-      const m2 = (this._data.members || []).find((m3) => m3.id === editing);
-      if (m2) {
-        const dPoints = points - num(m2.points);
-        const dDollars = round2(dollars - num(m2.dollars));
-        if (dPoints !== 0 || dDollars !== 0) {
-          this._logHistory({
-            memberId: m2.id,
-            type: "adjust",
-            label: this._t("adjustment"),
-            emoji: "\u270F\uFE0F",
-            points: dPoints,
-            dollars: dDollars
-          });
-          this._fireHAEvent("chore_tracker_balance_adjusted", {
-            member: name,
-            points_change: dPoints,
-            dollars_change: dDollars,
-            points,
-            dollars
-          });
-        }
-        const streakInput = this._getInput("em-streak");
-        if (streakInput) {
-          const before = this._streakInfo(m2).length;
-          const after = Math.max(0, Math.round(num(streakInput.value)));
-          if (after !== before) {
-            this._setMemberStreak(m2, after);
-            this._logHistory({
-              memberId: m2.id,
-              type: "streak",
-              label: this._t("streak_adjusted", { from: before, to: after }),
-              emoji: "\u{1F525}"
-            });
-            this._fireHAEvent("chore_tracker_streak_adjusted", {
-              member: name,
-              from: before,
-              to: after
-            });
-          }
-        }
-        Object.assign(m2, { name, avatar, points, dollars });
-      }
-    }
-    this._saveData();
-    this._cancelEdit();
+    const ok = editing === "new" ? await this._callService("add_member", { name, avatar }) : await this._callService("update_member", { member_id: editing, name, avatar });
+    if (ok) this._cancelEdit();
   }
-  _deleteMember(id) {
-    this._data.members = (this._data.members || []).filter((m2) => m2.id !== id);
-    (this._data.chores || []).forEach((c4) => {
-      c4.assignedTo = (c4.assignedTo || []).filter((mid) => mid !== id);
-      if (c4.memberStates) delete c4.memberStates[id];
-    });
-    if (this._state.activeTab === id) {
-      this._state.activeTab = (this._data.members[0] || {}).id || "pool";
-    }
-    this._saveData();
-    this._cancelEdit();
+  async _deleteMember(id) {
+    const ok = await this._callService("delete_member", { member_id: id });
+    if (ok) this._cancelEdit();
   }
-  _resetMemberEarnings(id) {
-    const m2 = (this._data.members || []).find((m3) => m3.id === id);
-    if (m2) {
-      m2.points = 0;
-      m2.dollars = 0;
-    }
-    this._saveData();
-    this.requestUpdate();
-  }
-  _savePoolChore(editing) {
-    const title = this._getInput("pc-title")?.value?.trim();
-    if (!title) return;
-    const emoji = this._getInput("pc-emoji")?.value?.trim() || "";
-    const points = Math.max(0, Math.round(num(this._getInput("pc-points")?.value)));
-    const dollars = Math.max(0, round2(this._getInput("pc-dollars")?.value));
-    const weekly = !!this._getInput("pc-weekly")?.checked;
-    if (editing === "new-pool") {
-      if (!this._data.pool) this._data.pool = [];
-      const chore = { id: this._uid(), title, emoji, points, dollars, weekly, claimedBy: null };
-      cacheChoreEmoji(chore);
-      this._data.pool.push(chore);
-    } else {
-      const chore = (this._data.pool || []).find((c4) => c4.id === editing);
-      if (chore) {
-        Object.assign(chore, { title, emoji, points, dollars, weekly });
-        cacheChoreEmoji(chore);
-      }
-    }
-    this._saveData();
-    this._cancelEdit();
-  }
-  _deletePoolChore(id) {
-    this._data.pool = (this._data.pool || []).filter((c4) => c4.id !== id);
-    this._data.chores = (this._data.chores || []).filter((c4) => c4._poolRef !== id);
-    this._saveData();
-    this._cancelEdit();
-  }
-  _unclaimPoolChore(id) {
-    const chore = (this._data.pool || []).find((c4) => c4.id === id);
-    if (chore) chore.claimedBy = null;
-    this._data.chores = (this._data.chores || []).filter((c4) => c4._poolRef !== id);
-    this._saveData();
-    this.requestUpdate();
-  }
-  // A pool chore that offers both points and money makes the claimer pick
-  // one — they earn that reward only, never both.
-  _claimChore(choreId, memberId, rewardType) {
-    const poolChore = (this._data.pool || []).find((c4) => c4.id === choreId);
-    if (!poolChore || poolChore.claimedBy || this._doneThisWeek(poolChore)) return;
-    if (!this._allChoresDone(memberId)) return;
-    const hasBoth = num(poolChore.points) > 0 && num(poolChore.dollars) > 0;
-    if (hasBoth && !rewardType) {
-      this._setState({ claimingMember: memberId });
-      return;
-    }
-    const takePoints = hasBoth ? rewardType === "points" : num(poolChore.points) > 0;
-    const takeDollars = hasBoth ? rewardType === "dollars" : num(poolChore.dollars) > 0;
-    if (!this._data.chores) this._data.chores = [];
-    this._data.chores.push({
-      id: this._uid(),
-      title: poolChore.title,
-      emoji: poolChore.emoji,
-      autoEmoji: poolChore.autoEmoji,
-      autoEmojiTitle: poolChore.autoEmojiTitle,
-      points: takePoints ? num(poolChore.points) : 0,
-      dollars: takeDollars ? num(poolChore.dollars) : 0,
-      assignedTo: [memberId],
-      memberStates: {},
-      recurrence: "none",
-      _poolRef: choreId,
-      claimedDate: todayStr()
-    });
-    poolChore.claimedBy = memberId;
-    this._saveData();
-    this._setState({ claimingChore: null, claimingMember: null, activeTab: memberId });
-  }
-  // ─── STYLES ──────────────────────────────────────────────────────────────
   static styles = i`
     :host { display: block; height: 100%; font-family: var(--paper-font-body1_-_font-family, 'Roboto', sans-serif); }
     * { box-sizing: border-box; }
@@ -6081,15 +4533,8 @@ var ChoreTrackerCard = class extends i4 {
       display: flex;
       flex-direction: column;
     }
-    /* When the grid pins a fixed height, scroll the content instead of
-       cutting it off; with rows: 'auto' this has no visible effect. */
-    .tab-content { flex: 1 1 auto; overflow-y: auto; }
-    .header, .tab-bar, .sync-banner { flex-shrink: 0; }
-    .sync-banner {
-      background: #B71C1C; color: #fff;
-      padding: 7px 14px; font-size: 0.86rem; font-weight: 600;
-      text-align: center;
-    }
+    .tab-content { flex: 1 1 auto; overflow-y: auto; padding: 12px; }
+    .header, .tab-bar { flex-shrink: 0; }
     .header {
       background: #003366;
       color: #fff;
@@ -6116,9 +4561,6 @@ var ChoreTrackerCard = class extends i4 {
       color: var(--primary-text-color, #333);
     }
     .icon-btn.dark:hover { background: var(--divider-color, #ddd); }
-    .icon-btn.dark.armed { background: #c62828; color: #fff; }
-    .move-btn { font-size: 0.77rem; width: 26px; }
-    .move-btn:disabled { opacity: 0.3; cursor: default; }
 
     /* TAB BAR */
     .tab-bar {
@@ -6153,7 +4595,6 @@ var ChoreTrackerCard = class extends i4 {
       transition: all 0.2s;
     }
     .tab-avatar.done { background: linear-gradient(135deg, #2e7d32, #66bb6a); }
-    .tab-avatar.pool-icon { background: linear-gradient(135deg, #4a148c, #9c27b0); font-size: 1.1rem; }
     .small-avatar {
       width: 36px; height: 36px;
       background: linear-gradient(135deg, #003366, #0288D1);
@@ -6177,7 +4618,6 @@ var ChoreTrackerCard = class extends i4 {
     }
     .tab-bar.wide .tab-avatar { width: 40px; height: 40px; font-size: 1.3rem; }
     .tab-info { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
-    .tab-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .tab-bar.wide .tab-name {
       font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
@@ -6194,16 +4634,6 @@ var ChoreTrackerCard = class extends i4 {
     .tab-progress.done > span { background: #66bb6a; }
     .tab-count { font-size: 0.79rem; font-weight: 600; opacity: 0.85; white-space: nowrap; }
 
-    /* CONTENT */
-    .tab-content { padding: 12px; }
-
-    /* MEMBER PANEL */
-    .stat-chip {
-      font-size: 0.83rem; padding: 2px 8px; border-radius: 10px;
-      background: rgba(0,51,102,0.1); color: var(--primary-text-color, #333);
-      font-weight: 600;
-    }
-
     /* CHORE LIST */
     .chores-list { display: flex; flex-direction: column; gap: 7px; }
     .chore-item {
@@ -6214,7 +4644,7 @@ var ChoreTrackerCard = class extends i4 {
       transition: all 0.2s;
     }
     .chore-item.completed { opacity: 0.55; background: rgba(67,160,71,0.06); border-color: rgba(67,160,71,0.3); }
-    .chore-item.claimed { opacity: 0.6; }
+    .chore-item.pending { border-color: rgba(251,140,0,0.5); background: rgba(251,140,0,0.06); }
     /* An empty checkbox has to read clearly against frosted/glass themes,
        where the theme's divider colour is nearly invisible. Accent border
        plus a translucent fill works on light and dark backgrounds alike. */
@@ -6232,9 +4662,30 @@ var ChoreTrackerCard = class extends i4 {
     .chore-check:active { transform: scale(0.92); }
     .chore-check.checked { background: #43A047; border-color: #43A047; }
     .chore-check.pending { background: #FB8C00; border-color: #FB8C00; font-size: 0.77rem; }
-    .chore-item.pending { border-color: rgba(251,140,0,0.5); background: rgba(251,140,0,0.06); }
-    .pending-label { color: #FB8C00; }
-    .pending-item { border-color: rgba(251,140,0,0.5); }
+    .chore-emoji { font-size: 1.38rem; flex-shrink: 0; }
+    .chore-body { flex: 1; min-width: 0; }
+    .chore-title { font-size: 0.99rem; font-weight: 500; display: block; }
+
+    /* ADMIN */
+    .admin-login {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 14px; padding: 32px 24px;
+    }
+    .login-icon { font-size: 3.08rem; }
+    .login-title { font-size: 1.1rem; font-weight: 700; }
+    .admin-input {
+      width: 100%; max-width: 240px; padding: 10px 14px;
+      border: 1.5px solid var(--divider-color, #ccc); border-radius: 8px;
+      font-size: 1.1rem; background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #333); text-align: center;
+    }
+    .admin-input:focus { border-color: #0288D1; outline: none; }
+    .login-error { color: #c62828; font-size: 0.9rem; min-height: 16px; }
+    .admin-section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label {
+      font-size: 0.79rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: #0288D1; margin: 12px 0 6px;
+    }
     .pending-empty {
       padding: 8px 11px; border: 1px dashed var(--divider-color, #ddd);
       border-radius: 10px; display: block;
@@ -6243,35 +4694,6 @@ var ChoreTrackerCard = class extends i4 {
     .icon-btn.approve:hover { background: #2e7d32; }
     .icon-btn.reject { background: #c62828; color: #fff; }
     .icon-btn.reject:hover { background: #b71c1c; }
-    .chore-emoji { font-size: 1.38rem; flex-shrink: 0; }
-    .chore-body { flex: 1; min-width: 0; }
-    .chore-title { font-size: 0.99rem; font-weight: 500; display: block; }
-    .chore-recur { font-size: 0.79rem; color: #0288D1; }
-    .chore-rewards { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
-    .reward-badge { font-size: 0.77rem; padding: 2px 6px; border-radius: 8px; font-weight: 600; }
-    .reward-badge.points { background: rgba(255,193,7,0.15); color: #E65100; }
-    .reward-badge.dollars { background: rgba(67,160,71,0.15); color: #2E7D32; }
-
-    /* CLAIM BTN */
-    .claim-btn {
-      padding: 5px 11px; background: #0288D1; color: #fff; border: none;
-      border-radius: 7px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
-      flex-shrink: 0; transition: background 0.2s;
-    }
-    .claim-btn:hover:not(.disabled) { background: #01579B; }
-    .claim-btn.disabled { background: var(--disabled-color, #ccc); cursor: not-allowed; color: #888; }
-
-    /* POOL */
-    .pool-header { margin-bottom: 10px; }
-    .pool-eligible { font-size: 0.9rem; color: #2e7d32; font-weight: 600; }
-    .pool-none { font-size: 0.9rem; color: var(--secondary-text-color, #888); }
-    .section-label {
-      font-size: 0.79rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1px; color: #0288D1; margin: 12px 0 6px;
-    }
-    .claimed-list { opacity: 0.7; }
-
-    /* CLAIM MODAL */
     .modal-overlay {
       position: absolute; inset: 0;
       background: rgba(0,0,0,0.45);
@@ -6306,32 +4728,6 @@ var ChoreTrackerCard = class extends i4 {
       display: flex; align-items: center; justify-content: center;
       font-size: 1.1rem; font-weight: 700;
     }
-
-    /* CLAIM BANNER */
-    .claim-banner {
-      margin-top: 12px; padding: 11px 14px;
-      background: linear-gradient(135deg, #43A047, #1B5E20);
-      color: #fff; border-radius: 10px; cursor: pointer;
-      font-size: 0.97rem; font-weight: 600; text-align: center;
-    }
-    .claim-banner:hover { opacity: 0.9; }
-
-    /* ADMIN */
-    .admin-login {
-      display: flex; flex-direction: column; align-items: center;
-      gap: 14px; padding: 32px 24px;
-    }
-    .login-icon { font-size: 3.08rem; }
-    .login-title { font-size: 1.1rem; font-weight: 700; }
-    .admin-input {
-      width: 100%; max-width: 240px; padding: 10px 14px;
-      border: 1.5px solid var(--divider-color, #ccc); border-radius: 8px;
-      font-size: 1.1rem; background: var(--card-background-color, #fff);
-      color: var(--primary-text-color, #333); text-align: center;
-    }
-    .admin-input:focus { border-color: #0288D1; outline: none; }
-    .login-error { color: #c62828; font-size: 0.9rem; min-height: 16px; }
-    .admin-section { display: flex; flex-direction: column; gap: 8px; }
     .chore-order-list { display: flex; flex-direction: column; gap: 8px; }
     .chore-order-item { position: relative; }
     .chore-order-item.dragging { opacity: 0.45; }
@@ -6364,8 +4760,6 @@ var ChoreTrackerCard = class extends i4 {
     .emoji-picker em-emoji-picker { width: 100%; }
     .form-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-text-color, #003366); margin-bottom: 4px; }
     .edit-form label { font-size: 0.86rem; font-weight: 600; color: var(--secondary-text-color, #666); margin-top: 3px; }
-    .edit-form .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
-    .edit-form .form-hint { font-size: 0.78rem; color: var(--secondary-text-color, #666); }
     .form-input {
       padding: 8px 11px; border: 1.5px solid var(--divider-color, #ccc);
       border-radius: 7px; font-size: 0.97rem;
@@ -6382,12 +4776,8 @@ var ChoreTrackerCard = class extends i4 {
       border-radius: 7px; border: 1px solid var(--divider-color, #e0e0e0);
     }
     .empty-inline { font-size: 0.9rem; color: var(--secondary-text-color, #999); }
+    .form-hint { font-size: 0.8rem; color: var(--secondary-text-color, #666); }
     .form-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-    .member-totals {
-      display: flex; gap: 16px; padding: 9px 12px;
-      background: var(--secondary-background-color, #f5f5f5);
-      border-radius: 7px; font-size: 0.94rem; font-weight: 600;
-    }
     .primary-btn {
       padding: 8px 16px; background: #003366; color: #fff; border: none;
       border-radius: 7px; cursor: pointer; font-size: 0.94rem; font-weight: 600;
@@ -6411,106 +4801,19 @@ var ChoreTrackerCard = class extends i4 {
       padding: 20px; font-size: 0.97rem;
     }
 
-    /* TOTALS FOOTER */
-    .totals-footer {
-      flex-shrink: 0;
-      border-top: 2px solid #4FC3F7;
-      background: linear-gradient(135deg, rgba(0,51,102,0.06), rgba(79,195,247,0.10));
-      padding: 8px 10px 10px;
+    /* TOAST */
+    .toast {
+      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+      background: #c62828; color: #fff; padding: 8px 16px; border-radius: 8px;
+      font-size: 0.89rem; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      max-width: 90%; text-align: center;
     }
-    .totals-label {
-      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1px; color: #0288D1; margin-bottom: 6px;
-    }
-    .totals-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .total-chip {
-      display: flex; align-items: center; gap: 7px;
-      background: var(--secondary-background-color, #f9f9f9);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 10px; padding: 5px 9px; cursor: pointer;
-      color: var(--primary-text-color, #333); font-family: inherit;
-      transition: border-color 0.2s;
-    }
-    .total-chip:hover { border-color: #0288D1; }
-    .total-avatar {
-      width: 26px; height: 26px; flex-shrink: 0;
-      background: linear-gradient(135deg, #003366, #0288D1);
-      color: #fff; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.88rem; font-weight: 700;
-    }
-    .total-name { font-size: 0.86rem; font-weight: 600; }
-    .total-chip.solo { width: 100%; gap: 10px; padding: 7px 11px; }
-    .total-chip.solo .total-name { flex: 1; text-align: left; font-size: 0.94rem; }
-    .total-chip.solo .total-vals { flex-direction: row; gap: 10px; align-items: center; }
-    .total-chip.solo .total-pts, .total-chip.solo .total-money { font-size: 0.9rem; }
-    .total-cta {
-      font-size: 0.79rem; font-weight: 600; padding: 3px 9px;
-      border-radius: 10px; background: #0288D1; color: #fff; white-space: nowrap;
-    }
-    .total-vals { display: flex; flex-direction: column; line-height: 1.25; }
-    .total-pts { font-size: 0.79rem; color: #E65100; font-weight: 600; }
-    .total-money { font-size: 0.79rem; color: #2E7D32; font-weight: 600; }
-
-    /* WALLET */
-    .wallet-btn {
-      font-size: 0.79rem; padding: 3px 9px; border-radius: 10px;
-      background: #0288D1; color: #fff; border: none; cursor: pointer;
-      font-weight: 600; font-family: inherit;
-    }
-    .wallet-btn:hover { background: #01579B; }
-    .streak-chip { background: rgba(251,140,0,0.18); color: #E65100; }
-    .wide-modal { max-width: 400px; }
-    .wallet-balances { display: flex; gap: 10px; }
-    .wallet-bal {
-      flex: 1; text-align: center; padding: 10px;
-      background: var(--secondary-background-color, #f5f5f5);
-      border-radius: 10px;
-    }
-    .wallet-num { font-size: 1.26rem; font-weight: 700; }
-    .wallet-cap { font-size: 0.77rem; color: var(--secondary-text-color, #888); }
-    .streak-line {
-      font-size: 0.86rem; color: var(--secondary-text-color, #777);
-      text-align: center;
-    }
-    .inline-av { display: inline-flex; width: 26px; height: 26px; font-size: 0.88rem; vertical-align: middle; }
-    .points-av { background: linear-gradient(135deg, #E65100, #FB8C00); }
-    .money-av { background: linear-gradient(135deg, #1B5E20, #43A047); }
-    .modal-member-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-    .reward-choice { justify-content: flex-start; }
-    .rewards-list {
-      display: flex; flex-direction: column; gap: 6px;
-      max-height: 300px; overflow-y: auto;
-    }
-    .reward-row {
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 11px; cursor: pointer; font-family: inherit;
-      background: var(--secondary-background-color, #f9f9f9);
-      border: 1px solid var(--divider-color, #e8e8e8);
-      border-radius: 10px; color: var(--primary-text-color, #333);
-      text-align: left;
-    }
-    .reward-row:hover:not(.locked) { border-color: #0288D1; background: rgba(2,136,209,0.06); }
-    .reward-row.locked { opacity: 0.42; cursor: not-allowed; }
-    .reward-emoji { font-size: 1.32rem; flex-shrink: 0; }
-    .reward-label { flex: 1; font-size: 0.95rem; font-weight: 500; }
-    .reward-cost {
-      font-size: 0.83rem; font-weight: 700; color: #E65100;
-      background: rgba(255,193,7,0.15); padding: 2px 7px; border-radius: 8px;
-      white-space: nowrap;
-    }
-    .history-block { display: flex; flex-direction: column; gap: 4px; }
-    .history-row {
-      display: flex; justify-content: space-between; gap: 8px;
-      font-size: 0.86rem; color: var(--secondary-text-color, #777);
-    }
-    .history-cost { font-weight: 600; white-space: nowrap; }
   `;
   static getStubConfig() {
     return { title: "Family Chores", admin_password: "1234" };
   }
   static getConfigElement() {
-    return document.createElement("chore-tracker-card-editor");
+    return document.createElement("chore-tracker-lite-card-editor");
   }
   getCardSize() {
     return 5;
@@ -6527,7 +4830,7 @@ var ChoreTrackerCard = class extends i4 {
     };
   }
 };
-var ChoreTrackerCardEditor = class extends i4 {
+var ChoreTrackerLiteCardEditor = class extends i4 {
   static styles = i`
     .editor { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.94rem; font-weight: 500; color: var(--primary-text-color); }
@@ -6538,8 +4841,6 @@ var ChoreTrackerCardEditor = class extends i4 {
     }
     input:focus { border-color: #0288D1; outline: none; }
     .hint { font-size: 0.83rem; font-weight: 400; color: var(--secondary-text-color, #888); }
-    .check-line { display: flex; align-items: center; gap: 8px; flex-direction: row; }
-    .check-line input { width: auto; }
   `;
   set hass(hass) {
     this._hass = hass;
@@ -6561,34 +4862,10 @@ var ChoreTrackerCardEditor = class extends i4 {
             @input=${() => this._valueChanged()} />
           <span class="hint">Gate for the parent console. Leave blank to skip the password prompt. Not a security boundary — anyone who can edit the dashboard can see it.</span>
         </label>
-        <label class="check-row">
-          <span class="check-line">
-            <input type="checkbox" id="cfg-approval" .checked=${!!this._config.require_approval}
-              @change=${() => this._valueChanged()} />
-            Require admin approval for all chores
-          </span>
-          <span class="hint">When on, every chore needs admin approval before points are awarded. When off, you choose per chore in the admin console.</span>
-        </label>
-        <label class="check-row">
-          <span class="check-line">
-            <input type="checkbox" id="cfg-simple" .checked=${!!this._config.simple_mode}
-              @change=${() => this._valueChanged()} />
-            Simple checklist mode
-          </span>
-          <span class="hint">Hides points, money, streaks, rewards and extra chores so the card works as a plain chore list. Existing balances are kept if you turn it back off.</span>
-        </label>
-        <label class="check-row">
-          <span class="check-line">
-            <input type="checkbox" id="cfg-scoreboard" .checked=${!!this._config.show_family_totals}
-              @change=${() => this._valueChanged()} />
-            Show everyone's totals at the bottom
-          </span>
-          <span class="hint">Off by default: the footer shows only the selected member's points and money, so siblings can't compare balances. Turn on for a family scoreboard.</span>
-        </label>
-        <label>Dashboard URL path (advanced)
-          <input id="cfg-urlpath" .value=${this._config.lovelace_url_path || ""} placeholder="auto-detected"
+        <label>Language (advanced)
+          <input id="cfg-language" .value=${this._config.language || ""} placeholder="auto-detected"
             @input=${() => this._valueChanged()} />
-          <span class="hint">Leave empty unless sync can't find your dashboard automatically.</span>
+          <span class="hint">Leave empty to follow your Home Assistant user language.</span>
         </label>
       </div>
     `;
@@ -6596,20 +4873,11 @@ var ChoreTrackerCardEditor = class extends i4 {
   _valueChanged() {
     const get = (id) => this.shadowRoot.getElementById(id)?.value?.trim() || "";
     const config = { ...this._config };
-    config.title = get("cfg-title") || "Chore Tracker";
+    config.title = get("cfg-title") || "Chore Tracker Lite";
     config.admin_password = this.shadowRoot.getElementById("cfg-password")?.value ?? "1234";
-    const urlPath = get("cfg-urlpath");
-    if (urlPath) config.lovelace_url_path = urlPath;
-    else delete config.lovelace_url_path;
-    const approval = this.shadowRoot.getElementById("cfg-approval")?.checked;
-    if (approval) config.require_approval = true;
-    else delete config.require_approval;
-    const simple = this.shadowRoot.getElementById("cfg-simple")?.checked;
-    if (simple) config.simple_mode = true;
-    else delete config.simple_mode;
-    const scoreboard = this.shadowRoot.getElementById("cfg-scoreboard")?.checked;
-    if (scoreboard) config.show_family_totals = true;
-    else delete config.show_family_totals;
+    const language = get("cfg-language");
+    if (language) config.language = language;
+    else delete config.language;
     this._config = config;
     this.dispatchEvent(new CustomEvent("config-changed", {
       detail: { config },
@@ -6618,18 +4886,18 @@ var ChoreTrackerCardEditor = class extends i4 {
     }));
   }
 };
-if (!customElements.get("chore-tracker-card")) {
-  customElements.define("chore-tracker-card", ChoreTrackerCard);
+if (!customElements.get("chore-tracker-lite-card")) {
+  customElements.define("chore-tracker-lite-card", ChoreTrackerLiteCard);
 }
-if (!customElements.get("chore-tracker-card-editor")) {
-  customElements.define("chore-tracker-card-editor", ChoreTrackerCardEditor);
+if (!customElements.get("chore-tracker-lite-card-editor")) {
+  customElements.define("chore-tracker-lite-card-editor", ChoreTrackerLiteCardEditor);
 }
 window.customCards = window.customCards || [];
-if (!window.customCards.find((c4) => c4.type === "chore-tracker-card")) {
+if (!window.customCards.find((c4) => c4.type === "chore-tracker-lite-card")) {
   window.customCards.push({
-    type: "chore-tracker-card",
-    name: "Chore Tracker Card",
-    description: "Track family chores with points and allowance rewards"
+    type: "chore-tracker-lite-card",
+    name: "Chore Tracker Lite",
+    description: "Track family chores with a simple shared checklist"
   });
 }
 /*! Bundled license information:

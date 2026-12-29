@@ -1,11 +1,11 @@
 {
-  "name": "chore-tracker-card",
-  "version": "2.2.12",
-  "description": "Home Assistant custom card for tracking family chores with points and allowance rewards",
+  "name": "chore-tracker-lite-card",
+  "version": "3.0.0",
+  "description": "Home Assistant custom card for tracking family chores",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/chore-tracker-card.js --bundle --format=esm --outfile=custom_components/chore_tracker/www/chore-tracker-card.js",
+    "build": "esbuild src/chore-tracker-lite-card.js --bundle --format=esm --outfile=custom_components/chore_tracker_lite/www/chore-tracker-lite-card.js",
     "screenshots": "node tools/screenshot.mjs"
   },
   "dependencies": {

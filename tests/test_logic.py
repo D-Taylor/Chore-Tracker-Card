@@ -1,7 +1,6 @@
-"""Behaviour tests for the ported chore rules.
+"""Behaviour tests for the plain-checklist chore rules.
 
-Mirrors the fixtures in the card's screenshot harness so the Python port can be
-checked against the same cases the JavaScript was verified with.
+Free of Home Assistant imports, same as ``logic.py`` itself.
 
 Runs standalone (``python3 tests/test_logic.py``) or under pytest.
 """
@@ -10,7 +9,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "chore_tracker"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "chore_tracker_lite"))
 
 import logic  # noqa: E402
 
@@ -22,22 +21,15 @@ DOW = logic.weekday_index(TODAY)
 
 def base_data():
     return {
-        "members": [
-            {"id": "m1", "name": "Jordan", "points": 120, "dollars": 12.75,
-             "perfectDays": [], "streak": {"start": None, "awarded": 0}},
-        ],
+        "members": [{"id": "m1", "name": "Jordan", "avatar": ""}],
         "chores": [],
-        "pool": [],
-        "rewards": [],
-        "history": [],
-        "settings": {"require_approval": False, "streak_days": 7, "streak_bonus": 5},
     }
 
 
 def chore(**kwargs):
     base = {
-        "id": "c", "title": "Chore", "points": 5, "dollars": 0.5,
-        "recurrence": "daily", "assignedTo": ["m1"], "memberStates": {},
+        "id": "c", "title": "Chore", "recurrence": "daily",
+        "assignedTo": ["m1"], "memberStates": {},
     }
     base.update(kwargs)
     return base
@@ -57,20 +49,50 @@ def test_weekday_index_matches_javascript():
 def test_weekly_chore_only_shows_on_its_days():
     today_only = chore(id="today", recurrence="weekly", recurrenceDays=[DOW])
     other_day = chore(id="other", recurrence="weekly", recurrenceDays=[(DOW + 3) % 7])
-    assert logic.is_chore_due_on(today_only, DOW) is True
-    assert logic.is_chore_due_on(other_day, DOW) is False
+    assert logic.is_chore_due_on(today_only, TODAY) is True
+    assert logic.is_chore_due_on(other_day, TODAY) is False
 
 
 def test_weekdays_chore_hides_at_the_weekend():
     weekday_chore = chore(recurrence="weekdays")
-    assert logic.is_chore_due_on(weekday_chore, 6) is False  # Saturday
-    assert logic.is_chore_due_on(weekday_chore, 0) is False  # Sunday
-    assert logic.is_chore_due_on(weekday_chore, 3) is True   # Wednesday
+    assert logic.is_chore_due_on(weekday_chore, date(2026, 8, 22)) is False  # Saturday
+    assert logic.is_chore_due_on(weekday_chore, date(2026, 8, 23)) is False  # Sunday
+    assert logic.is_chore_due_on(weekday_chore, date(2026, 8, 26)) is True   # Wednesday
 
 
 def test_weekly_with_no_days_picked_falls_back_to_every_day():
     half_configured = chore(recurrence="weekly", recurrenceDays=[])
-    assert all(logic.is_chore_due_on(half_configured, d) for d in range(7))
+    assert all(logic.is_chore_due_on(half_configured, d) for d in (TODAY + timedelta(days=n) for n in range(7)))
+
+
+def test_biweekly_anchor_and_boundaries():
+    item = chore(recurrence="biweekly", recurrenceStart="2024-02-29")
+    for day, expected in (
+        (date(2024, 2, 15), False), (date(2024, 2, 29), True),
+        (date(2024, 3, 13), False), (date(2024, 3, 14), True),
+        (date(2024, 3, 28), True),
+    ):
+        assert logic.is_chore_due_on(item, day) is expected
+    item["recurrenceStart"] = "invalid"
+    assert not logic.is_chore_due_on(item, TODAY)
+
+
+def test_monthly_clamps_leap_and_short_months():
+    item = chore(recurrence="monthly", monthlyWeek=0, monthlyDay=31)
+    for day in (date(2024, 2, 29), date(2025, 2, 28), date(2026, 4, 30), date(2026, 5, 31)):
+        assert logic.is_chore_due_on(item, day)
+    assert not logic.is_chore_due_on(item, date(2024, 2, 28))
+    assert logic.is_chore_due_on(chore(recurrence="monthly"), date(2026, 5, 1))
+
+
+def test_monthly_nth_and_last_weekdays():
+    for week, day in ((1, 2), (2, 9), (3, 16), (4, 23), (5, 30)):
+        item = chore(recurrence="monthly", monthlyWeek=week, monthlyDay=6)
+        assert logic.is_chore_due_on(item, date(2026, 5, day))
+        assert not logic.is_chore_due_on(item, date(2026, 5, day - 1))
+    assert logic.is_chore_due_on(
+        chore(recurrence="monthly", monthlyWeek=5, monthlyDay=0), date(2026, 2, 22)
+    )
 
 
 def test_member_list_filters_to_todays_chores():
@@ -80,8 +102,82 @@ def test_member_list_filters_to_todays_chores():
         chore(id="today", title="Take Out Trash", recurrence="weekly", recurrenceDays=[DOW]),
         chore(id="other", title="Mow Lawn", recurrence="weekly", recurrenceDays=[(DOW + 3) % 7]),
     ]
-    titles = [c["title"] for c in logic.member_chores(data, "m1", DOW, False)]
+    titles = [c["title"] for c in logic.member_chores(data, "m1", TODAY)]
     assert titles == ["Make Bed", "Take Out Trash"]
+
+
+def test_all_chores_done_requires_every_chore_completed():
+    data = base_data()
+    data["chores"] = [
+        chore(id="c1", memberStates={"m1": {"completed": True}}),
+        chore(id="c2", memberStates={"m1": {"completed": False}}),
+    ]
+    assert logic.all_chores_done(data, "m1", TODAY) is False
+    data["chores"][1]["memberStates"]["m1"]["completed"] = True
+    assert logic.all_chores_done(data, "m1", TODAY) is True
+
+
+def test_all_chores_done_is_false_with_nothing_scheduled():
+    data = base_data()
+    assert logic.all_chores_done(data, "m1", TODAY) is False
+
+
+def test_approval_is_required_by_either_setting():
+    assert logic.chore_needs_approval({}, False) is False
+    assert logic.chore_needs_approval({"requireApproval": False}, True) is True
+    assert logic.chore_needs_approval({"requireApproval": True}, False) is True
+    assert logic.chore_needs_approval({"requireApproval": True}, True) is True
+
+
+def test_pending_projection_is_not_complete_or_all_done():
+    data = base_data()
+    data["chores"] = [
+        chore(id="c1", memberStates={"m1": {"completed": True, "pending": True}}),
+        chore(id="c2"),
+    ]
+    first, second = logic.member_chores(data, "m1", TODAY)
+    assert first["pending"] is True
+    assert first["completed"] is False
+    assert second["pending"] is False
+    assert second["completed"] is False
+    data["chores"].pop()
+    assert logic.all_chores_done(data, "m1", TODAY) is False
+
+
+def test_migrated_undated_pending_request_survives_startup_until_next_occurrence():
+    data = base_data()
+    data["chores"] = [chore(memberStates={"m1": {"pending": True}})]
+    data = logic.sanitize_data(data)
+    assert logic.check_recurrence_resets(data, TODAY)
+    state = data["chores"][0]["memberStates"]["m1"]
+    assert state["pending"] is True
+    assert state["lastResetDate"] == TODAY_KEY
+    assert not logic.check_recurrence_resets(data, TODAY)
+    assert logic.check_recurrence_resets(data, TODAY + timedelta(days=1))
+    assert not data["chores"][0]["memberStates"]["m1"].get("pending")
+
+
+# ── chore ordering ───────────────────────────────────────────────────────────
+
+def test_reorder_chore_moves_to_final_index():
+    data = base_data()
+    data["chores"] = [chore(id=chore_id) for chore_id in ("a", "b", "c", "d")]
+
+    assert logic.reorder_chore(data, "a", 3) is True
+    assert [item["id"] for item in data["chores"]] == ["b", "c", "d", "a"]
+    assert logic.reorder_chore(data, "d", 0) is True
+    assert [item["id"] for item in data["chores"]] == ["d", "b", "c", "a"]
+
+
+def test_reorder_chore_ignores_missing_invalid_and_unchanged_moves():
+    data = base_data()
+    data["chores"] = [chore(id="a"), chore(id="b")]
+
+    assert logic.reorder_chore(data, "missing", 0) is False
+    assert logic.reorder_chore(data, "a", -1) is False
+    assert logic.reorder_chore(data, "a", 2) is False
+    assert logic.reorder_chore(data, "a", 0) is False
+    assert [item["id"] for item in data["chores"]] == ["a", "b"]
 
 
 # ── one-off retirement ───────────────────────────────────────────────────────
@@ -91,7 +187,7 @@ def test_one_off_done_today_stays_visible():
     data["chores"] = [chore(id="c1", title="Sort Recycling", recurrence="none",
                             memberStates={"m1": {"completed": True, "completedDate": TODAY_KEY}})]
     logic.check_recurrence_resets(data, TODAY)
-    assert [c["title"] for c in logic.member_chores(data, "m1", DOW, False)] == ["Sort Recycling"]
+    assert [c["title"] for c in logic.member_chores(data, "m1", TODAY)] == ["Sort Recycling"]
 
 
 def test_one_off_done_yesterday_drops_off():
@@ -99,7 +195,7 @@ def test_one_off_done_yesterday_drops_off():
     data["chores"] = [chore(id="c1", title="Clean Garage", recurrence="none",
                             memberStates={"m1": {"completed": True, "completedDate": YESTERDAY}})]
     logic.check_recurrence_resets(data, TODAY)
-    assert logic.member_chores(data, "m1", DOW, False) == []
+    assert logic.member_chores(data, "m1", TODAY) == []
     assert data["chores"] == []  # everyone finished it, so it is removed outright
 
 
@@ -108,37 +204,28 @@ def test_legacy_one_off_without_completion_date_is_retired():
     data["chores"] = [chore(id="c1", title="Old Chore", recurrence="none",
                             memberStates={"m1": {"completed": True}})]
     logic.check_recurrence_resets(data, TODAY)
-    assert logic.member_chores(data, "m1", DOW, False) == []
-
-
-def test_claimed_pool_chore_retires_like_any_one_off():
-    data = base_data()
-    data["chores"] = [chore(id="c1", title="Wash Car", recurrence="none", _poolRef="p1",
-                            memberStates={"m1": {"completed": True, "completedDate": YESTERDAY}})]
-    logic.check_recurrence_resets(data, TODAY)
-    assert logic.member_chores(data, "m1", DOW, False) == []
+    assert logic.member_chores(data, "m1", TODAY) == []
 
 
 def test_one_off_kept_while_another_member_has_not_finished():
     data = base_data()
-    data["members"].append({"id": "m2", "name": "Sarah", "points": 0, "dollars": 0})
+    data["members"].append({"id": "m2", "name": "Sarah", "avatar": ""})
     data["chores"] = [chore(id="c1", title="Shared", recurrence="none", assignedTo=["m1", "m2"],
                             memberStates={"m1": {"completed": True, "completedDate": YESTERDAY}})]
     logic.check_recurrence_resets(data, TODAY)
-    assert len(data["chores"]) == 1                                  # not deleted
-    assert logic.member_chores(data, "m1", DOW, False) == []         # gone for Jordan
-    assert len(logic.member_chores(data, "m2", DOW, False)) == 1     # still there for Sarah
+    assert len(data["chores"]) == 1                             # not deleted
+    assert logic.member_chores(data, "m1", TODAY) == []            # gone for Jordan
+    assert len(logic.member_chores(data, "m2", TODAY)) == 1        # still there for Sarah
 
 
 # ── recurrence resets ────────────────────────────────────────────────────────
 
-def test_daily_chore_resets_but_keeps_earnings():
+def test_daily_chore_resets():
     data = base_data()
     data["chores"] = [chore(id="c1", memberStates={"m1": {"completed": True,
                                                           "lastResetDate": YESTERDAY}})]
     logic.check_recurrence_resets(data, TODAY)
     assert data["chores"][0]["memberStates"]["m1"]["completed"] is False
-    assert data["members"][0]["points"] == 120  # untouched by the reset
 
 
 def test_reset_is_idempotent_within_a_day():
@@ -151,197 +238,141 @@ def test_reset_is_idempotent_within_a_day():
     assert data["chores"][0]["memberStates"]["m1"]["completed"] is True  # not wiped again
 
 
-# ── streaks ──────────────────────────────────────────────────────────────────
-
-def test_streak_counts_consecutive_perfect_days():
+def test_reset_preserves_pending_request_from_today():
     data = base_data()
-    data["chores"] = [chore(id="c1")]
-    data["members"][0]["perfectDays"] = [
-        logic.date_key(TODAY - timedelta(days=n)) for n in range(5)
-    ]
-    assert logic.streak_run(data, data["members"][0], TODAY)["length"] == 5
+    data["chores"] = [chore(memberStates={
+        "m1": {"completed": False, "pending": True, "lastResetDate": TODAY_KEY}
+    })]
+    logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"][0]["memberStates"]["m1"]["pending"] is True
 
 
-def test_unfinished_today_does_not_break_the_streak():
+def test_weekly_chore_only_resets_on_its_day():
     data = base_data()
-    data["chores"] = [chore(id="c1")]
-    data["members"][0]["perfectDays"] = [
-        logic.date_key(TODAY - timedelta(days=n)) for n in range(1, 5)
-    ]
-    # today missing from perfectDays; the day isn't over
-    assert logic.streak_run(data, data["members"][0], TODAY)["length"] == 4
+    data["chores"] = [chore(id="c1", recurrence="weekly", recurrenceDays=[(DOW + 1) % 7],
+                            memberStates={"m1": {"completed": True,
+                                                  "lastResetDate": YESTERDAY}})]
+    logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"][0]["memberStates"]["m1"]["completed"] is True  # untouched today
 
 
-def test_day_with_nothing_scheduled_neither_extends_nor_breaks():
+def test_catchup_resets_missed_occurrence_and_is_idempotent():
     data = base_data()
-    # Only scheduled on today's weekday, so the six days between had nothing due
-    data["chores"] = [chore(id="c1", recurrence="weekly", recurrenceDays=[DOW])]
-    data["members"][0]["perfectDays"] = [TODAY_KEY, logic.date_key(TODAY - timedelta(days=7))]
-    run = logic.streak_run(data, data["members"][0], TODAY)
-    # Two chore days completed. The empty days bridge the gap but earn nothing,
-    # so a weekly chore cannot inflate a streak to 7 in a fortnight.
-    assert run["length"] == 2
-
-
-def test_weekly_chore_needs_seven_actual_chore_days_for_a_bonus():
-    data = base_data()
-    data["chores"] = [chore(id="c1", recurrence="weekly", recurrenceDays=[DOW],
-                            memberStates={"m1": {"completed": True}})]
-    data["members"][0]["perfectDays"] = [
-        logic.date_key(TODAY - timedelta(days=7 * n)) for n in range(1, 7)
-    ]
-    awarded = logic.update_streak(data, "m1", TODAY, False, 7, 5)
-    assert awarded == 5  # seven Saturdays, not seven calendar days
-
-
-def test_missed_scheduled_day_breaks_the_streak():
-    data = base_data()
-    data["chores"] = [chore(id="c1")]  # daily
-    data["members"][0]["perfectDays"] = [
-        TODAY_KEY,
-        logic.date_key(TODAY - timedelta(days=1)),
-        # day 2 missed
-        logic.date_key(TODAY - timedelta(days=3)),
-    ]
-    assert logic.streak_run(data, data["members"][0], TODAY)["length"] == 2
-
-
-def test_bonus_paid_once_per_seven_days():
-    data = base_data()
-    data["chores"] = [chore(id="c1", memberStates={"m1": {"completed": True}})]
-    data["members"][0]["perfectDays"] = [
-        logic.date_key(TODAY - timedelta(days=n)) for n in range(1, 7)
-    ]
-    awarded = logic.update_streak(data, "m1", TODAY, False, 7, 5)
-    assert awarded == 5
-    assert data["members"][0]["points"] == 125
-    # running again the same day must not pay twice
-    assert logic.update_streak(data, "m1", TODAY, False, 7, 5) == 0
-    assert data["members"][0]["points"] == 125
-
-
-def test_member_with_no_chores_has_no_streak():
-    data = base_data()
-    assert logic.streak_run(data, data["members"][0], TODAY)["length"] == 0
-
-
-# ── streak override ──────────────────────────────────────────────────────────
-
-def test_set_streak_lands_on_the_requested_value():
-    data = base_data()
-    data["chores"] = [chore(id="c1")]  # daily, so every day is scheduled
-    member = data["members"][0]
-    member["perfectDays"] = [logic.date_key(TODAY - timedelta(days=n)) for n in range(5)]
-    for target in (7, 12, 3, 0, 5):
-        logic.set_streak(data, member, target, TODAY, 7)
-        assert logic.streak_run(data, member, TODAY)["length"] == target, f"target {target}"
-
-
-def test_set_streak_to_zero_reaches_past_today():
-    # Today never breaks a run, so clearing today alone would leave it running
-    data = base_data()
-    data["chores"] = [chore(id="c1")]
-    member = data["members"][0]
-    member["perfectDays"] = [logic.date_key(TODAY - timedelta(days=n)) for n in range(5)]
-    logic.set_streak(data, member, 0, TODAY, 7)
-    assert logic.streak_run(data, member, TODAY)["length"] == 0
-
-
-def test_set_streak_respects_each_members_schedule():
-    # A weekend-only chore: three days of streak means three Saturdays
-    data = base_data()
-    data["chores"] = [chore(id="c1", recurrence="weekly", recurrenceDays=[DOW])]
-    member = data["members"][0]
-    logic.set_streak(data, member, 3, TODAY, 7)
-    assert logic.streak_run(data, member, TODAY)["length"] == 3
-    assert member["perfectDays"] == sorted(
-        logic.date_key(TODAY - timedelta(days=7 * n)) for n in range(3)
-    )
-
-
-def test_set_streak_does_not_pay_a_bonus():
-    data = base_data()
-    data["chores"] = [chore(id="c1")]
-    member = data["members"][0]
-    before = member["points"]
-    logic.set_streak(data, member, 14, TODAY, 7)
-    assert member["points"] == before  # admin edits never mint points
-
-
-# ── money ────────────────────────────────────────────────────────────────────
-
-def test_round2_stops_float_drift():
-    total = 0.0
-    for _ in range(10):
-        total = logic.round2(total + 0.1)
-    assert total == 1.0
-
-
-def test_num_treats_garbage_as_zero():
-    assert logic.num("abc") == 0
-    assert logic.num(None) == 0
-    assert logic.num("") == 0
-    assert logic.num("12.5") == 12.5
-
-
-def test_claimed_pool_chore_is_released_the_next_day():
-    data = {
-        "pool": [{"id": "p1", "claimedBy": "kid"}, {"id": "p2", "claimedBy": "kid"}],
-        "chores": [
-            {"id": "c1", "_poolRef": "p1", "assignedTo": ["kid"], "recurrence": "none",
-             "memberStates": {"kid": {"completed": True, "completedDate": "2026-10-11"}}},
-            {"id": "c2", "_poolRef": "p2", "assignedTo": ["kid"], "recurrence": "none",
-             "memberStates": {}},
-        ],
+    data["chores"] = [chore(recurrence="monthly", monthlyWeek=0, monthlyDay=15,
+                            memberStates={"m1": {"completed": True, "pending": True,
+                                                 "lastResetDate": "2026-07-15"}})]
+    assert logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"][0]["memberStates"]["m1"] == {
+        "completed": False, "lastResetDate": "2026-08-15"
     }
-    assert logic.check_recurrence_resets(data, date(2026, 10, 12))
-    assert data["pool"][0]["claimedBy"] is None, "finished claim should be released"
-    assert data["pool"][1]["claimedBy"] == "kid", "unfinished claim should stay"
-    assert [c["id"] for c in data["chores"]] == ["c2"]
+    assert not logic.check_recurrence_resets(data, TODAY)
 
 
-def _weekly_pool(state, claimed="2026-11-24"):
-    return {
-        "pool": [{"id": "p", "weekly": True, "claimedBy": "kid"}],
-        "chores": [{"id": "c", "_poolRef": "p", "assignedTo": ["kid"], "recurrence": "none",
-                    "claimedDate": claimed, "memberStates": {"kid": state}}],
+def test_catchup_preserves_current_occurrence_completions_and_pending():
+    data = base_data()
+    data["chores"] = [
+        chore(id="completed", recurrence="biweekly", recurrenceStart="2026-08-01",
+              memberStates={"m1": {"completed": True, "completedDate": "2026-08-16",
+                                   "lastResetDate": "2026-08-01"}}),
+        chore(id="pending", recurrence="monthly", monthlyDay=15,
+              memberStates={"m1": {"pending": True, "lastResetDate": "2026-08-16"}}),
+    ]
+    assert not logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"][0]["memberStates"]["m1"]["completed"]
+    assert data["chores"][1]["memberStates"]["m1"]["pending"]
+
+
+def test_catchup_biweekly_before_anchor_and_after_missed_occurrence():
+    data = base_data()
+    item = chore(recurrence="biweekly", recurrenceStart="2026-08-01",
+                 memberStates={"m1": {"completed": True, "lastResetDate": "2026-08-01"}})
+    data["chores"] = [item]
+    assert not logic.check_recurrence_resets(data, date(2026, 7, 31))
+    assert logic.check_recurrence_resets(data, date(2026, 8, 17))
+    assert item["memberStates"]["m1"] == {"completed": False, "lastResetDate": "2026-08-15"}
+
+
+# ── migration / sanitize ─────────────────────────────────────────────────────
+
+def test_sanitize_drops_legacy_fields():
+    legacy = {
+        "members": [{"id": "m1", "name": "Jordan", "points": 120, "dollars": 12.75,
+                     "perfectDays": ["2026-01-01"], "streak": {"start": None, "awarded": 0}}],
+        "chores": [{
+            "id": "c1", "title": "Dishes", "points": 5, "dollars": 0.5,
+            "requireApproval": True, "recurrence": "daily", "assignedTo": ["m1"],
+            "memberStates": {"m1": {"completed": True, "completedDate": "2026-01-01",
+                                    "pending": True}},
+        }],
+        "pool": [{"id": "p1", "claimedBy": "m1"}],
+        "rewards": [{"id": "r1", "label": "Movie", "cost": 10}],
+        "history": [{"id": "h1", "type": "reward"}],
+        "settings": {"require_approval": True, "streak_days": 7},
+    }
+    clean = logic.sanitize_data(legacy)
+    assert clean == {
+        "members": [{"id": "m1", "name": "Jordan", "avatar": ""}],
+        "chores": [{
+            "id": "c1", "title": "Dishes", "emoji": "", "recurrence": "daily",
+            "recurrenceDays": [], "assignedTo": ["m1"], "requireApproval": True,
+            "memberStates": {"m1": {"completed": True, "pending": True,
+                                    "completedDate": "2026-01-01"}},
+        }],
+        "settings": {"require_approval": True},
     }
 
 
-def test_weekly_pool_chore_is_locked_until_next_week():
-    # Finished Tuesday 2026-11-24; the chore week runs Sat 11-21 .. Fri 11-27
-    data = _weekly_pool({"completed": True, "completedDate": "2026-11-24"})
-    logic.check_recurrence_resets(data, date(2026, 11, 25))
-    pool = data["pool"][0]
-    assert pool["claimedBy"] is None and pool["doneDate"] == "2026-11-24"
-    assert logic.done_this_week(pool, "2026-11-27"), "should stay locked through Friday"
-    assert not logic.done_this_week(pool, "2026-11-28"), "claimable again Saturday morning"
+def test_sanitize_drops_states_and_assignments_for_unknown_members():
+    legacy = {
+        "members": [{"id": "m1", "name": "Jordan"}],
+        "chores": [{
+            "id": "c1", "title": "Dishes", "recurrence": "none",
+            "assignedTo": ["m1", "ghost"],
+            "memberStates": {"m1": {"completed": True}, "ghost": {"completed": True}},
+        }],
+    }
+    clean = logic.sanitize_data(legacy)
+    assert clean["chores"][0]["assignedTo"] == ["m1"]
+    assert list(clean["chores"][0]["memberStates"]) == ["m1"]
 
 
-def test_weekly_pool_chore_done_saturday_waits_a_full_week():
-    pool = {"weekly": True, "doneDate": "2026-11-28"}
-    assert logic.done_this_week(pool, "2026-12-04")
-    assert not logic.done_this_week(pool, "2026-12-05")
+def test_sanitize_defaults_approval_and_preserves_false_pending():
+    data = base_data()
+    data["chores"] = [chore(memberStates={"m1": {"pending": False}})]
+    clean = logic.sanitize_data(data)
+    assert clean["settings"] == {"require_approval": False}
+    assert clean["chores"][0]["requireApproval"] is False
+    assert clean["chores"][0]["memberStates"]["m1"]["pending"] is False
 
 
-def test_unfinished_weekly_claim_returns_to_pool():
-    data = _weekly_pool({})
-    logic.check_recurrence_resets(data, date(2026, 11, 25))
-    assert data["pool"][0]["claimedBy"] is None
-    assert not data["chores"]
-    assert not logic.done_this_week(data["pool"][0], "2026-11-25")
+def test_sanitize_falls_back_to_none_for_unknown_recurrence():
+    legacy = {
+        "members": [],
+        "chores": [{"id": "c1", "title": "x", "recurrence": "fortnightly", "assignedTo": []}],
+    }
+    assert logic.sanitize_data(legacy)["chores"][0]["recurrence"] == "none"
 
 
-def test_pending_weekly_claim_is_kept():
-    data = _weekly_pool({"pending": True})
-    logic.check_recurrence_resets(data, date(2026, 11, 25))
-    assert data["pool"][0]["claimedBy"] == "kid"
+def test_sanitize_preserves_legacy_recurrence_fields():
+    data = base_data()
+    data["chores"] = [
+        chore(recurrence="biweekly", recurrenceStart="2024-02-29",
+              monthlyWeek=0, monthlyDay=31),
+        chore(id="monthly", recurrence="monthly", monthlyWeek=5, monthlyDay=0),
+    ]
+    first, second = logic.sanitize_data(data)["chores"]
+    assert (first["recurrence"], first["recurrenceStart"], first["monthlyWeek"],
+            first["monthlyDay"]) == ("biweekly", "2024-02-29", 0, 31)
+    assert (second["recurrence"], second["monthlyWeek"], second["monthlyDay"]) == ("monthly", 5, 0)
 
 
-def test_weekly_claim_made_today_is_kept():
-    data = _weekly_pool({}, claimed="2026-11-25")
-    logic.check_recurrence_resets(data, date(2026, 11, 25))
-    assert data["pool"][0]["claimedBy"] == "kid"
+def test_sanitize_handles_missing_or_malformed_input():
+    empty = {"members": [], "chores": [], "settings": {"require_approval": False}}
+    assert logic.sanitize_data(None) == empty
+    assert logic.sanitize_data({}) == empty
+    assert logic.sanitize_data({"members": "oops", "chores": None}) == {
+        "members": [], "chores": [], "settings": {"require_approval": False}
+    }
 
 
 if __name__ == "__main__":

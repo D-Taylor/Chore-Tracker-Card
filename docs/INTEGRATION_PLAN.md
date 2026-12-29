@@ -1,5 +1,8 @@
 # Implementation Plan — Chore Tracker Integration (v2.0.0)
 
+> Historical design notes for the original integration. Names, functionality,
+> and migration steps here do not describe the current Chore Tracker Lite.
+
 Moving chore data out of the Lovelace dashboard config and into a Home Assistant
 custom integration, so saving a chore no longer forces a dashboard reload.
 

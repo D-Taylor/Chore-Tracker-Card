@@ -19,15 +19,11 @@ test('matches grouped words in emoji order and uses a neutral fallback', () => {
   }
 });
 
-test('caches legacy chores and pool entries without overwriting custom emoji', () => {
-  const data = {
-    chores: [{ title: 'Laundry', emoji: '🦊' }],
-    pool: [{ title: 'Take out garbage', emoji: '' }],
-  };
+test('caches chores without overwriting custom emoji', () => {
+  const data = { chores: [{ title: 'Laundry', emoji: '🦊' }] };
   assert.equal(cacheChoreEmojis(data), data);
   assert.equal(data.chores[0].emoji, '🦊');
   assert.equal(data.chores[0].autoEmoji, '👕');
-  assert.equal(data.pool[0].autoEmoji, '🗑️');
 });
 
 test('retains cached matches until the title changes, including when an override exists', () => {
