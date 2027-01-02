@@ -3184,15 +3184,40 @@ function getChoreEmoji(title) {
   }
   return "\u{1F4CB}";
 }
-function cacheChoreEmoji(chore) {
-  if (!chore.autoEmoji || chore.autoEmojiTitle !== chore.title) {
-    chore.autoEmoji = getChoreEmoji(chore.title);
-    chore.autoEmojiTitle = chore.title;
-  }
+function choreEmoji(chore) {
+  return chore.emoji || getChoreEmoji(chore.title);
 }
-function cacheChoreEmojis(data) {
-  for (const chore of data.chores || []) cacheChoreEmoji(chore);
-  return data;
+function emojiInput(id, value, onSelect) {
+  return b2`
+    <div class="emoji-field">
+      <div class="emoji-input-row">
+        <input class="form-input" id=${id} .value=${value || ""} />
+        <button type="button" class="secondary-btn" aria-expanded="false"
+          @click=${(e4) => toggleEmojiPicker(e4, onSelect)}>Pick emoji</button>
+      </div>
+      <div class="emoji-picker" hidden></div>
+    </div>
+  `;
+}
+function toggleEmojiPicker(event, onSelect) {
+  const button = event.currentTarget;
+  const container = button.closest(".emoji-field").querySelector(".emoji-picker");
+  container.hidden = !container.hidden;
+  if (!container.hidden && !container.firstChild) {
+    container.appendChild(new $efa000751917694d$export$2e2bcd8739ae039({
+      data: native_default,
+      locale: "en",
+      dynamicWidth: true,
+      previewPosition: "none",
+      onEmojiSelect: (emoji) => {
+        onSelect(emoji.native);
+        container.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+        button.focus();
+      }
+    }));
+  }
+  button.setAttribute("aria-expanded", String(!container.hidden));
 }
 
 // src/chore-tracker-lite-card.js
@@ -3305,20 +3330,20 @@ var ChoreTrackerLiteCard = class extends i4 {
   _entity() {
     return this._hass?.states?.[INTEGRATION_ENTITY] || null;
   }
-  // Fresh data read on every render, cloned so emoji caching and the
-  // optimistic patch never mutate the entity object hass gave us.
+  // Fresh data read on every render, cloned so the optimistic patch never
+  // mutates the entity object hass gave us.
   get _data() {
     const entity = this._entity();
     if (!entity || entity.state === "unavailable" || entity.state === "unknown") return null;
     const a3 = entity.attributes || {};
     if (!Array.isArray(a3.due_chore_ids)) return null;
-    const data = cacheChoreEmojis({
+    const data = {
       members: JSON.parse(JSON.stringify(a3.members || [])),
       chores: JSON.parse(JSON.stringify(a3.chores || [])),
       settings: a3.settings || {},
       today: a3.today || todayFallback(),
       dueChoreIds: a3.due_chore_ids
-    });
+    };
     if (this._optimistic) {
       const chore = data.chores.find((c4) => c4.id === this._optimistic.choreId);
       if (chore) {
@@ -3449,7 +3474,7 @@ var ChoreTrackerLiteCard = class extends i4 {
             <button class="chore-check ${pending ? "pending" : completed ? "checked" : ""}"
               aria-label=${pending ? "Cancel approval request" : completed ? "Mark incomplete" : "Mark complete"}
               @click=${() => this._toggleChore(c4.id, m2.id)}>${pending ? "\u23F3" : completed ? "\u2714" : ""}</button>
-            <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
+            <span class="chore-emoji">${choreEmoji(c4)}</span>
             <div class="chore-body"><span class="chore-title">${c4.title}</span></div>
           </div>
         `;
@@ -3591,7 +3616,7 @@ var ChoreTrackerLiteCard = class extends i4 {
     return b2`
       <div class="modal-overlay" @click=${close}>
         <div class="modal" @click=${(e4) => e4.stopPropagation()}>
-          <div class="modal-title">🔄 Reset completion: ${chore.emoji || chore.autoEmoji} ${chore.title}</div>
+          <div class="modal-title">🔄 Reset completion: ${choreEmoji(chore)} ${chore.title}</div>
           <div class="modal-subtitle">${resettable.length ? "Select who to reset for this chore:" : "No one has completed or requested this chore, so there is nothing to reset."}</div>
           <div class="modal-members">
             ${resettable.map((m2) => b2`
@@ -3667,39 +3692,6 @@ var ChoreTrackerLiteCard = class extends i4 {
   _getInput(id) {
     return this.shadowRoot.getElementById(id);
   }
-  _emojiInput(id, value) {
-    return b2`
-      <div class="emoji-field">
-        <div class="emoji-input-row">
-          <input class="form-input" id=${id} .value=${value || ""} />
-          <button type="button" class="secondary-btn" aria-expanded="false"
-            @click=${(e4) => this._toggleEmojiPicker(e4, id)}>Pick emoji</button>
-        </div>
-        <div class="emoji-picker" hidden></div>
-      </div>
-    `;
-  }
-  _toggleEmojiPicker(event, id) {
-    const button = event.currentTarget;
-    const container = button.closest(".emoji-field").querySelector(".emoji-picker");
-    container.hidden = !container.hidden;
-    if (!container.hidden && !container.firstChild) {
-      container.appendChild(new $efa000751917694d$export$2e2bcd8739ae039({
-        data: native_default,
-        locale: "en",
-        dynamicWidth: true,
-        previewPosition: "none",
-        onEmojiSelect: (emoji) => {
-          this._getInput(id).value = emoji.native;
-          if (id === "ec-emoji" && this._editChoreDraft) this._editChoreDraft.emoji = emoji.native;
-          container.hidden = true;
-          button.setAttribute("aria-expanded", "false");
-          button.focus();
-        }
-      }));
-    }
-    button.setAttribute("aria-expanded", String(!container.hidden));
-  }
   _startEditChore(id) {
     this._editChoreDraft = null;
     this._setState({ editingChore: id });
@@ -3714,7 +3706,7 @@ var ChoreTrackerLiteCard = class extends i4 {
     const choices = biweeklyChoices(this._data.today, biweekDay);
     return {
       title: chore.title || "",
-      emoji: chore.emoji || "",
+      emoji: chore.title ? choreEmoji(chore) : "",
       recurrence: chore.recurrence || "none",
       recurrenceDays: [...chore.recurrenceDays || []],
       assignedTo: [...chore.assignedTo || []],
@@ -3785,8 +3777,11 @@ var ChoreTrackerLiteCard = class extends i4 {
           <div class="form-title">${isNew ? "Add Chore" : "Edit Chore"}</div>
           <label>Title</label>
           <input class="form-input" id="ec-title" .value=${draft.title} placeholder="Chore name" />
-          <label for="ec-emoji">Emoji (optional override)</label>
-          ${this._emojiInput("ec-emoji", draft.emoji)}
+          <label for="ec-emoji">Emoji (leave blank to pick automatically)</label>
+          ${emojiInput("ec-emoji", draft.emoji, (emoji) => {
+        this._getInput("ec-emoji").value = emoji;
+        draft.emoji = emoji;
+      })}
           <label>Recurrence</label>
           <select class="form-input" id="ec-recurrence" .value=${recurrence}>
             <option value="none">One-time / No reset</option>
@@ -3884,7 +3879,7 @@ var ChoreTrackerLiteCard = class extends i4 {
           ${pending.length === 0 ? b2`<div class="empty-inline pending-empty">Nothing waiting for approval. When a member marks a chore done, it will appear here.</div>` : A}
           ${pending.map(({ chore, member }) => b2`
             <div class="admin-item pending-item">
-              <span class="chore-emoji">${chore.emoji || chore.autoEmoji}</span>
+              <span class="chore-emoji">${choreEmoji(chore)}</span>
               <div class="admin-item-info">
                 <div class="admin-item-title">${chore.title}</div>
                 <div class="admin-item-meta">${member.avatar || ""} ${member.name}</div>
@@ -3912,7 +3907,7 @@ var ChoreTrackerLiteCard = class extends i4 {
                   @pointerup=${(e4) => this._endChoreDrag(true, e4)}
                   @pointercancel=${(e4) => this._endChoreDrag(false, e4)}
                   @lostpointercapture=${(e4) => this._endChoreDrag(false, e4)}>⋮⋮</span>
-                <span class="chore-emoji">${c4.emoji || c4.autoEmoji}</span>
+                <span class="chore-emoji">${choreEmoji(c4)}</span>
                 <div class="admin-item-info">
                   <div class="admin-item-title">${c4.title}</div>
                   <div class="admin-item-meta">${assignedNames || "Unassigned"}${recurLabel}</div>
@@ -3937,7 +3932,7 @@ var ChoreTrackerLiteCard = class extends i4 {
   async _saveChore(editing) {
     const title = this._getInput("ec-title")?.value?.trim();
     if (!title) return;
-    const emoji = this._getInput("ec-emoji")?.value?.trim() || "";
+    const emoji = this._getInput("ec-emoji")?.value?.trim() || getChoreEmoji(title);
     const recurrence = this._getInput("ec-recurrence")?.value || "none";
     const recurrenceDays = [];
     for (let i5 = 0; i5 < 7; i5++) {

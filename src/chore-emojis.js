@@ -1,3 +1,7 @@
+import { html } from 'lit';
+import emojiData from '@emoji-mart/data';
+import { Picker } from 'emoji-mart';
+
 const CHORE_EMOJIS = {
   '🧹': ['vacuum', 'sweep', 'dust'],
   '🪣': ['mop'],
@@ -40,7 +44,7 @@ const CHORE_EMOJIS = {
   '🧽': ['clean', 'scrub', 'wipe', 'wiping', 'counter'],
 };
 
-function getChoreEmoji(title) {
+export function getChoreEmoji(title) {
   const lower = String(title || '').toLowerCase();
   for (const [emoji, words] of Object.entries(CHORE_EMOJIS)) {
     if (words.some(word => lower.includes(word))) return emoji;
@@ -48,14 +52,42 @@ function getChoreEmoji(title) {
   return '📋';
 }
 
-export function cacheChoreEmoji(chore) {
-  if (!chore.autoEmoji || chore.autoEmojiTitle !== chore.title) {
-    chore.autoEmoji = getChoreEmoji(chore.title);
-    chore.autoEmojiTitle = chore.title;
-  }
+// The card saves an emoji with every chore, but chores created earlier or
+// through a service call may not have one.
+export function choreEmoji(chore) {
+  return chore.emoji || getChoreEmoji(chore.title);
 }
 
-export function cacheChoreEmojis(data) {
-  for (const chore of data.chores || []) cacheChoreEmoji(chore);
-  return data;
+export function emojiInput(id, value, onSelect) {
+  return html`
+    <div class="emoji-field">
+      <div class="emoji-input-row">
+        <input class="form-input" id=${id} .value=${value || ''} />
+        <button type="button" class="secondary-btn" aria-expanded="false"
+          @click=${e => toggleEmojiPicker(e, onSelect)}>Pick emoji</button>
+      </div>
+      <div class="emoji-picker" hidden></div>
+    </div>
+  `;
+}
+
+function toggleEmojiPicker(event, onSelect) {
+  const button = event.currentTarget;
+  const container = button.closest('.emoji-field').querySelector('.emoji-picker');
+  container.hidden = !container.hidden;
+  if (!container.hidden && !container.firstChild) {
+    container.appendChild(new Picker({
+      data: emojiData,
+      locale: 'en',
+      dynamicWidth: true,
+      previewPosition: 'none',
+      onEmojiSelect: emoji => {
+        onSelect(emoji.native);
+        container.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.focus();
+      },
+    }));
+  }
+  button.setAttribute('aria-expanded', String(!container.hidden));
 }

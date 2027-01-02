@@ -1,6 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cacheChoreEmoji, cacheChoreEmojis } from '../src/chore-emojis.js';
+import { build } from 'esbuild';
+
+const { outputFiles } = await build({
+  entryPoints: ['src/chore-emojis.js'], bundle: true, write: false, format: 'esm',
+  plugins: [{
+    name: 'browser-stubs',
+    setup(builder) {
+      builder.onResolve({ filter: /^(lit|emoji-mart|@emoji-mart\/data.*)$/ }, args =>
+        ({ path: args.path, namespace: 'stub' }));
+      builder.onLoad({ filter: /.*/, namespace: 'stub' }, () =>
+        ({ contents: 'export const html = null; export class Picker {} export default {};' }));
+    },
+  }],
+});
+const { choreEmoji, getChoreEmoji } =
+  await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
 
 test('matches grouped words in emoji order and uses a neutral fallback', () => {
   for (const [title, expected] of [
@@ -12,27 +27,11 @@ test('matches grouped words in emoji order and uses a neutral fallback', () => {
     ['Fold clothes', '👕'],
     ['Something else', '📋'],
   ]) {
-    const chore = { title };
-    cacheChoreEmoji(chore);
-    assert.equal(chore.autoEmoji, expected);
-    assert.equal(chore.autoEmojiTitle, title);
+    assert.equal(getChoreEmoji(title), expected);
   }
 });
 
-test('caches chores without overwriting custom emoji', () => {
-  const data = { chores: [{ title: 'Laundry', emoji: '🦊' }] };
-  assert.equal(cacheChoreEmojis(data), data);
-  assert.equal(data.chores[0].emoji, '🦊');
-  assert.equal(data.chores[0].autoEmoji, '👕');
-});
-
-test('retains cached matches until the title changes, including when an override exists', () => {
-  const chore = { title: 'Laundry', emoji: '🦊', autoEmoji: 'cached', autoEmojiTitle: 'Laundry' };
-  cacheChoreEmoji(chore);
-  assert.equal(chore.autoEmoji, 'cached');
-  chore.title = 'Vacuum';
-  cacheChoreEmoji(chore);
-  assert.equal(chore.emoji, '🦊');
-  assert.equal(chore.autoEmoji, '🧹');
-  assert.equal(chore.autoEmojiTitle, 'Vacuum');
+test('a saved emoji wins over the title match', () => {
+  assert.equal(choreEmoji({ title: 'Laundry', emoji: '🦊' }), '🦊');
+  assert.equal(choreEmoji({ title: 'Laundry', emoji: '' }), '👕');
 });

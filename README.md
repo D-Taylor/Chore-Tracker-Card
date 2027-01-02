@@ -123,7 +123,7 @@ fires Home Assistant events for `chore_tracker_lite_chore_pending`,
 
 ## Emoji matching
 
-Chores are automatically matched to emoji based on keywords in the title (e.g., "vacuum" → 🧹, "dishes" → 🍽️, "laundry" → 👕); unmatched chores use 📋. The match is saved with the chore and updated when its title changes. In the admin console, use **Pick emoji** or type an emoji to override the automatic choice; clear the field to restore it.
+Chores are automatically matched to emoji based on keywords in the title (e.g., "vacuum" → 🧹, "dishes" → 🍽️, "laundry" → 👕); unmatched chores use 📋. If the emoji field is blank when you save a chore in the admin console, the match is saved as the chore's emoji. It does not change when you later rename the chore; clear the field and save to pick again. Use **Pick emoji** or type an emoji to choose your own. Chores without a saved emoji (created by an earlier version or by a service call) still display a match, and the edit form fills it in so that saving keeps it.
 
 The searchable picker uses the bundled [Emoji Mart](https://github.com/missive/emoji-mart) Unicode emoji catalog and works without an internet connection. Picker labels and search terms are in English.
 

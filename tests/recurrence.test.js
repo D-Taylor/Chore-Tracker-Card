@@ -227,6 +227,14 @@ async function save(card, extra = {}) {
   return call;
 }
 
+test('a blank emoji is picked from the title on save, and unsaved matches show in the edit form', async () => {
+  const { card } = setup({ title: 'Laundry' });
+  assert.equal(card._editChoreDraft.emoji, '👕');
+  change(card, 'ec-emoji', ' ');
+  change(card, 'ec-title', 'Vacuum');
+  assert.equal((await save(card)).data.emoji, '🧹');
+});
+
 test('due list is authoritative, independent of recurrence and member assignment', () => {
   const { card, data } = setup({ recurrence: 'weekly', recurrenceDays: [0] });
   data.chores.push({ id: 'other', assignedTo: ['m'], recurrence: 'daily' });
@@ -330,8 +338,16 @@ test('card labels, dates, and emoji picker stay English for non-English settings
     closest: () => ({ querySelector: () => container }),
     setAttribute() {},
   };
-  card._toggleEmojiPicker({ currentTarget: button }, 'ec-emoji');
+  const field = renderedTemplates(card._renderAdminChores())
+    .find(part => part.strings.join('').includes('class="emoji-field"'));
+  field.values[field.strings.findIndex(part => part.endsWith('@click='))]({ currentTarget: button });
   assert.equal(globalThis.pickerOptions.locale, 'en');
+  const input = {};
+  card._getInput = () => input;
+  button.focus = () => {};
+  globalThis.pickerOptions.onEmojiSelect({ native: '🦊' });
+  assert.equal(input.value, '🦊');
+  assert.equal(card._editChoreDraft.emoji, '🦊');
 
   const Editor = elements.get('chore-tracker-lite-card-editor');
   const editor = Object.create(Editor.prototype);
