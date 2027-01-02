@@ -58,8 +58,16 @@ reset_chore:
 
 add_chore:
   name: Add a chore
-  description: Add a chore.
+  description: >-
+    Add a chore. Each assigned member keeps their own schedule; the recurrence
+    fields apply to everyone assigned.
   fields:
+    schedules:
+      description: >-
+        Per-member schedules, keyed by member ID, using the same recurrence
+        fields. Overrides the shared recurrence fields for that member.
+      selector:
+        object:
     title:
       required: true
       selector:
@@ -117,12 +125,20 @@ add_chore:
 
 update_chore:
   name: Update a chore
-  description: Update a chore.
+  description: >-
+    Update a chore. The recurrence fields change every assigned member's
+    schedule; newly assigned members otherwise copy an existing one.
   fields:
     chore_id:
       required: true
       selector:
         text:
+    schedules:
+      description: >-
+        Per-member schedules, keyed by member ID, using the same recurrence
+        fields. Only the members and fields given are changed.
+      selector:
+        object:
     title:
       required: false
       selector:

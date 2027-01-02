@@ -49,12 +49,15 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
             "title": "Vacuum",
             "recurrence": "biweekly",
             "recurrence_start": "2026-01-03",
+            "assigned_to": ["m"],
         })
         with patch("custom_components.chore_tracker_lite.services.async_dispatcher_send"):
             await service.add_chore(SimpleNamespace(data=payload))
             chore = store.data["chores"][0]
-            self.assertEqual(chore["recurrence"], "biweekly")
-            self.assertEqual(chore["recurrenceStart"], "2026-01-03")
+            self.assertEqual(chore["schedules"], {"m": {
+                "recurrence": "biweekly", "recurrenceDays": [],
+                "recurrenceStart": "2026-01-03",
+            }})
             payload = SERVICE_SCHEMAS["update_chore"]({
                 "chore_id": chore["id"],
                 "recurrence": "monthly",
@@ -62,10 +65,53 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
                 "monthly_day": 6,
             })
             await service.update_chore(SimpleNamespace(data=payload))
-        self.assertEqual(chore["recurrence"], "monthly")
-        self.assertEqual(chore["monthlyWeek"], 5)
-        self.assertEqual(chore["monthlyDay"], 6)
+        schedule = chore["schedules"]["m"]
+        self.assertEqual(schedule["recurrence"], "monthly")
+        self.assertEqual(schedule["monthlyWeek"], 5)
+        self.assertEqual(schedule["monthlyDay"], 6)
         self.assertEqual(store.async_schedule_save.call_count, 2)
+
+    async def test_members_keep_their_own_schedules(self):
+        store = SimpleNamespace(
+            data={"members": [{"id": m} for m in "abc"], "chores": [], "settings": {}},
+            async_schedule_save=Mock(),
+        )
+        service = ChoreTrackerLiteServices(SimpleNamespace(), store, "entry")
+
+        def call(name, **data):
+            return getattr(service, name)(
+                SimpleNamespace(data=SERVICE_SCHEMAS[name](data)))
+
+        with patch("custom_components.chore_tracker_lite.services.async_dispatcher_send"), \
+                patch("custom_components.chore_tracker_lite.services._today",
+                      return_value=date(2027, 1, 5)):
+            await call("add_chore", title="Dishes", assigned_to=["a", "b"], schedules={
+                "a": {"recurrence": "weekly", "recurrence_days": [4]},
+                "b": {"recurrence": "weekly", "recurrence_days": [5]},
+            })
+            chore = store.data["chores"][0]
+            key = {"chore_id": chore["id"]}
+            await call("reschedule_chore", **key, member_ids=["a"],
+                       **{"from": "2027-01-07", "to": "2027-01-06"})
+            await call("reschedule_chore", **key, member_ids=["b"],
+                       **{"from": "2027-01-08", "to": "2027-01-09"})
+            await call("update_chore", **key, schedules={"a": {"recurrence_days": [1]}})
+            self.assertEqual([e["memberId"] for e in chore["exceptions"]], ["b"])
+            self.assertEqual(
+                [chore["schedules"][m]["recurrenceDays"] for m in "ab"], [[1], [5]])
+
+            chore["memberStates"]["b"] = {"completed": True, "completedDate": "2027-01-01"}
+            await call("update_chore", **key, assigned_to=["b", "c"],
+                       schedules={"b": {"recurrence": "none"}})
+            self.assertEqual(list(chore["schedules"]), ["b", "c"])
+            self.assertEqual(chore["schedules"]["c"]["recurrenceDays"], [5])
+            self.assertNotIn("b", chore["memberStates"])  # old weekly tick discarded
+            with self.assertRaises(ServiceValidationError):
+                await call("update_chore", **key, schedules={"x": {"recurrence": "daily"}})
+            with self.assertRaises(ServiceValidationError):
+                await call("update_chore", **key, schedules={"c": {"recurrence": "biweekly"}})
+            await service.delete_member(SimpleNamespace(data={"member_id": "c"}))
+            self.assertEqual(list(chore["schedules"]), ["b"])
 
     async def test_invalid_schedule_does_not_change_existing_chore(self):
         chore = {"id": "c", "title": "Original", "recurrence": "daily"}
@@ -90,8 +136,10 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
             "members": [],
             "settings": {},
             "chores": [
-                {"id": "due", "recurrence": "biweekly", "recurrenceStart": "2026-01-03"},
-                {"id": "not-due", "recurrence": "monthly", "monthlyWeek": 0, "monthlyDay": 31},
+                {"id": "due", "assignedTo": ["a"], "schedules": {
+                    "a": {"recurrence": "biweekly", "recurrenceStart": "2026-01-03"}}},
+                {"id": "not-due", "assignedTo": ["a"], "schedules": {
+                    "a": {"recurrence": "monthly", "monthlyWeek": 0, "monthlyDay": 31}}},
             ],
         })
         sensor = ChoreTrackerLiteDataSensor(SimpleNamespace(entry_id="entry"), store)
@@ -104,8 +152,8 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(attributes["due_chore_ids"], ["due"])
 
     async def test_reschedule_undo_and_cleanup(self):
-        chore = {"id": "c", "title": "Trash", "recurrence": "weekly", "recurrenceDays": [4],
-                 "assignedTo": ["a"],
+        chore = {"id": "c", "title": "Trash", "assignedTo": ["a"],
+                 "schedules": {"a": {"recurrence": "weekly", "recurrenceDays": [4]}},
                  "memberStates": {"b": {"completed": True, "lastResetDate": "2026-12-25"}}}
         store = SimpleNamespace(
             data={"members": [{"id": "a"}, {"id": "b"}], "chores": [chore], "settings": {}},
@@ -153,7 +201,8 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_reset_selected_single_and_all_members(self):
         chore = {
-            "id": "c", "recurrence": "daily", "assignedTo": ["a", "b"],
+            "id": "c", "assignedTo": ["a", "b"],
+            "schedules": {"a": {"recurrence": "daily"}, "b": {"recurrence": "daily"}},
             "memberStates": {"a": {"completed": True}, "b": {"pending": True}},
         }
         store = SimpleNamespace(data={"chores": [chore]}, async_schedule_save=Mock())
@@ -203,7 +252,7 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
         store.async_schedule_save.assert_called_once()
 
     async def test_events_preserve_caller_context_and_member_sensor_pending_count(self):
-        chore = {"id": "c", "title": "Chore", "recurrence": "daily",
+        chore = {"id": "c", "title": "Chore", "schedules": {"m": {"recurrence": "daily"}},
                  "assignedTo": ["m"], "memberStates": {}, "requireApproval": True}
         store = SimpleNamespace(
             data={"members": [{"id": "m", "name": "Member"}], "chores": [chore], "settings": {}},

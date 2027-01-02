@@ -8,7 +8,7 @@ A Home Assistant custom card for tracking family chores as a simple shared check
 
 - **Family Members** — Add any number of family members with custom avatars
 - **Assigned Chores** — Create chores and assign them to one or multiple members
-- **Recurrence** — One-time, daily, weekdays, selected weekdays, every two weeks, or monthly
+- **Recurrence** — One-time, daily, weekdays, selected weekdays, every two weeks, or monthly, set separately for each person
 - **Optional Approval** — Require parent approval for every chore or only selected chores
 - **Day-Scheduled Chores** — A chore set for Tuesday and Wednesday only appears on those days; daily and weekday chores reset at your local midnight
 - **One-off Changes** — Move, skip or add a chore for a single day, per person, without editing its schedule
@@ -87,7 +87,7 @@ Click the ⚙️ gear icon and enter the admin password to:
 - Add / edit / delete family members
 - Add / edit / delete chores
 - Assign chores to one or multiple members
-- Set recurrence (including every two weeks and monthly)
+- Set each member's schedule for a chore (including every two weeks and monthly)
 - Require approval globally or on selected chores; approve or reject requests
 - Reset completion or pending status for selected members
 
@@ -96,7 +96,11 @@ To open the admin console from a dashboard link, add `?chore_tracker_lite_admin=
 
 ## Recurring & day-scheduled chores
 
-Each chore has a recurrence setting in the admin console:
+Every assigned person has their own schedule for a chore, so two people can do
+the same chore on different days. In the chore's edit form, each ticked member
+gets their own recurrence setting. A newly ticked member starts with a copy of
+an assigned member's schedule, and **Copy from…** matches any other. A chore
+with nobody assigned has no schedule.
 
 | Setting | Shows up |
 | --- | --- |
@@ -113,6 +117,23 @@ For monthly dates beyond the end of a shorter month, the chore falls on that
 month's last day. A monthly weekday can be the first, second, third, fourth, or
 last occurrence of that weekday.
 
+In `add_chore` and `update_chore`, the recurrence fields apply to everyone
+assigned. Use `schedules`, keyed by member ID, to set them per person:
+
+```yaml
+action: chore_tracker_lite.update_chore
+data:
+  chore_id: "1a2b3c4d"
+  schedules:
+    "5e6f7a8b":
+      recurrence: weekly
+      recurrence_days: [2, 4]
+```
+
+Chores saved by earlier versions are converted at startup: each assigned member
+receives a copy of the chore's schedule. Take a Home Assistant backup before
+upgrading, because an earlier version can't read the converted schedules.
+
 ## One-off changes
 
 In the admin console, open **Members** and tap a name to see that person's next
@@ -123,7 +144,7 @@ seven days (today included).
 
 The chore's regular schedule is not changed. One-time chores can't be moved, and
 a chore already done or awaiting approval today can't be moved or skipped.
-Changing a chore's regular schedule drops its moves and skips but keeps added
+Changing a person's regular schedule drops their moves and skips but keeps added
 days. Unassigning someone drops their changes for that chore.
 
 Automations can use `reschedule_chore` with `from` and `to` (move), only `from`

@@ -46,8 +46,9 @@ def weekday_index(day: date) -> int:
 
 # ── scheduling ───────────────────────────────────────────────────────────────
 
-def is_chore_due_on(chore: dict, day: date) -> bool:
-    """Whether a chore is scheduled for a local calendar date."""
+def is_chore_due_on(schedule: dict, day: date) -> bool:
+    """Whether a schedule falls on a local calendar date."""
+    chore = schedule
     recurrence = chore.get("recurrence") or RECUR_NONE
     dow = weekday_index(day)
     if recurrence == RECUR_WEEKDAYS:
@@ -74,8 +75,47 @@ def is_chore_due_on(chore: dict, day: date) -> bool:
     return True
 
 
-def is_recurring(chore: dict) -> bool:
-    return (chore.get("recurrence") or RECUR_NONE) != RECUR_NONE
+def is_recurring(schedule: dict) -> bool:
+    return (schedule.get("recurrence") or RECUR_NONE) != RECUR_NONE
+
+
+def schedule_for(chore: dict, member_id: str) -> dict:
+    """An assigned member's own schedule for a chore."""
+    return (chore.get("schedules") or {}).get(member_id) or {}
+
+
+def repeats_for(chore: dict, member_id: str) -> bool:
+    """Whether completion is tracked per date, as opposed to a one-time chore."""
+    if member_id in (chore.get("assignedTo") or []):
+        return is_recurring(schedule_for(chore, member_id))
+    return True  # anyone else only ever has it on specific dates
+
+
+def can_reschedule(chore: dict, member_id: str) -> bool:
+    """One-off changes need a repeating chore, either theirs or someone's."""
+    assigned = chore.get("assignedTo") or []
+    if member_id in assigned or not assigned:
+        return repeats_for(chore, member_id)
+    return any(is_recurring(schedule_for(chore, other)) for other in assigned)
+
+
+def build_schedules(
+    current: dict, assigned: list[str], shared: dict, individual: dict
+) -> dict:
+    """Each assignee's schedule after applying changes for all, then for one.
+
+    A newly assigned member starts from another assignee's schedule.
+    """
+    template = next(
+        (current[m] for m in assigned if m in current),
+        next(iter(current.values()), {"recurrence": RECUR_NONE, "recurrenceDays": []}),
+    )
+    return {
+        member_id: {
+            **current.get(member_id, template), **shared, **individual.get(member_id, {})
+        }
+        for member_id in assigned
+    }
 
 
 def member_exceptions(chore: dict, member_id: str) -> list[dict]:
@@ -88,24 +128,24 @@ def member_exceptions(chore: dict, member_id: str) -> list[dict]:
 def is_chore_due_for(chore: dict, member_id: str, day: date) -> bool:
     """Whether a member has a chore on a date, after one-off changes."""
     assigned = member_id in (chore.get("assignedTo") or [])
-    if not is_recurring(chore):
-        return assigned
+    schedule = schedule_for(chore, member_id)
+    if assigned and not is_recurring(schedule):
+        return True
     key = date_key(day)
     exceptions = member_exceptions(chore, member_id)
     if any(item.get("to") == key for item in exceptions):
         return True
     if any(item.get("from") == key for item in exceptions):
         return False
-    return assigned and is_chore_due_on(chore, day)
+    return assigned and is_chore_due_on(schedule, day)
 
 
 def chore_member_ids(chore: dict) -> list[str]:
     """Assigned members, then anyone who has the chore as a one-off."""
     ids = list(chore.get("assignedTo") or [])
-    if is_recurring(chore):
-        for item in chore.get("exceptions") or []:
-            if item.get("to") and item.get("memberId") not in ids:
-                ids.append(item["memberId"])
+    for item in chore.get("exceptions") or []:
+        if item.get("to") and item.get("memberId") not in ids:
+            ids.append(item["memberId"])
     return ids
 
 
@@ -140,6 +180,8 @@ def _reschedule_member(
     today: date, new_id: Callable[[], str],
 ) -> list[dict]:
     """Return the chore's exceptions after one member's move, skip or add."""
+    if not can_reschedule(chore, member_id):
+        raise ValueError("Only recurring chores can be rescheduled")
     exceptions = list(chore.get("exceptions") or [])
     mine = member_exceptions(chore, member_id)
 
@@ -167,7 +209,7 @@ def _reschedule_member(
     origins = [e["from"] for e in incoming if e.get("from")]
     if (
         member_id in (chore.get("assignedTo") or [])
-        and is_chore_due_on(chore, source)
+        and is_chore_due_on(schedule_for(chore, member_id), source)
         and not any(e.get("from") == key for e in mine)
     ):
         origins.append(key)
@@ -197,8 +239,6 @@ def reschedule_chore(
     Members the change does not apply to are left alone; ``ValueError`` is
     raised only when it applies to none of them.
     """
-    if not is_recurring(chore):
-        raise ValueError("Only recurring chores can be rescheduled")
     if source is None and target is None:
         raise ValueError("Choose a date to move from or to")
     if source == target:
@@ -236,8 +276,9 @@ def undo_reschedule(chore: dict, exception_id: str, today: date) -> None:
     chore["exceptions"] = updated["exceptions"]
 
 
-def schedule_signature(chore: dict) -> tuple:
-    """The parts of a chore that decide its regular dates."""
+def schedule_signature(schedule: dict) -> tuple:
+    """The parts of a schedule that decide its regular dates."""
+    chore = schedule
     recurrence = chore.get("recurrence") or RECUR_NONE
     if recurrence == RECUR_WEEKLY:
         return recurrence, tuple(sorted(chore.get("recurrenceDays") or []))
@@ -275,7 +316,7 @@ def week_schedule(data: dict, today: date) -> list[dict]:
             member_id = member["id"]
             items = []
             for chore in member_chores_all(data, member_id):
-                recurring = is_recurring(chore)
+                recurring = repeats_for(chore, member_id)
                 # One-time chores have no date; list them under today only.
                 if not recurring and offset:
                     continue
@@ -306,16 +347,11 @@ def week_schedule(data: dict, today: date) -> list[dict]:
 
 
 def due_chore_ids(data: dict, today: date) -> list[str]:
-    """Chores anyone has today, plus unassigned chores scheduled today."""
-    result = []
-    for chore in data.get("chores") or []:
-        members = chore_member_ids(chore)
-        if (
-            any(is_chore_due_for(chore, m, today) for m in members)
-            if members else is_chore_due_on(chore, today)
-        ):
-            result.append(chore["id"])
-    return result
+    """Chores anyone has today."""
+    return [
+        chore["id"] for chore in data.get("chores") or []
+        if any(is_chore_due_for(chore, m, today) for m in chore_member_ids(chore))
+    ]
 
 
 def member_state(chore: dict, member_id: str) -> dict:
@@ -390,7 +426,8 @@ def retire_finished_one_offs(data: dict, today: str) -> bool:
     """Drop one-time chores once the day they were finished has passed.
 
     They stay visible, ticked, for the rest of that day so a mis-tap can be
-    undone. A chore every assigned member has finished is removed outright.
+    undone. A chore every assigned member has finished is removed outright, so
+    it stays while anyone still has it on a repeating schedule.
     Entries with no ``completedDate`` predate this feature and are retired now.
     """
     chores = data.get("chores") or []
@@ -398,14 +435,14 @@ def retire_finished_one_offs(data: dict, today: str) -> bool:
     changed = False
 
     for chore in chores:
-        recurrence = chore.get("recurrence") or RECUR_NONE
-        if recurrence != RECUR_NONE:
+        assigned = chore.get("assignedTo") or []
+        one_time = [m for m in assigned if not is_recurring(schedule_for(chore, m))]
+        if not one_time:
             keep.append(chore)
             continue
 
         states = chore.setdefault("memberStates", {})
-        assigned = chore.get("assignedTo") or []
-        for member_id in assigned:
+        for member_id in one_time:
             state = states.get(member_id)
             if not state or not state.get("completed") or state.get("archived"):
                 continue
@@ -413,7 +450,7 @@ def retire_finished_one_offs(data: dict, today: str) -> bool:
                 state["archived"] = True
                 changed = True
 
-        everyone_done = bool(assigned) and all(
+        everyone_done = len(one_time) == len(assigned) and all(
             (states.get(member_id) or {}).get("archived") for member_id in assigned
         )
         if everyone_done:
@@ -432,11 +469,10 @@ def check_recurrence_resets(data: dict, today: date) -> bool:
     changed = prune_exceptions(data, today) or changed
 
     for chore in data.get("chores") or []:
-        if not is_recurring(chore):
-            continue
-
         states = chore.setdefault("memberStates", {})
         for member_id in chore_member_ids(chore):
+            if not repeats_for(chore, member_id):
+                continue
             occurrence = latest_occurrence(chore, member_id, today)
             if occurrence is None:
                 continue
@@ -468,6 +504,20 @@ def _clean_member_state(state: Any) -> dict | None:
             clean[key] = state[key]
     if state.get("archived"):
         clean["archived"] = True
+    return clean
+
+
+def _clean_schedule(stored: dict) -> dict:
+    recurrence = stored.get("recurrence")
+    clean = {
+        "recurrence": recurrence if recurrence in RECURRENCES else RECUR_NONE,
+        "recurrenceDays": [
+            day for day in (stored.get("recurrenceDays") or []) if isinstance(day, int)
+        ],
+    }
+    for key in ("recurrenceStart", "monthlyWeek", "monthlyDay"):
+        if key in stored:
+            clean[key] = stored[key]
     return clean
 
 
@@ -508,7 +558,6 @@ def sanitize_data(stored: Any) -> dict:
     for chore in stored.get("chores") or []:
         if not isinstance(chore, dict) or not chore.get("id"):
             continue
-        recurrence = chore.get("recurrence")
         states = {}
         for member_id, state in (chore.get("memberStates") or {}).items():
             if member_id not in member_ids:
@@ -516,31 +565,32 @@ def sanitize_data(stored: Any) -> dict:
             clean = _clean_member_state(state)
             if clean is not None:
                 states[member_id] = clean
+        assigned = [
+            member_id
+            for member_id in (chore.get("assignedTo") or [])
+            if member_id in member_ids
+        ]
+        stored_schedules = chore.get("schedules") or {}
         clean_chore = {
             "id": chore["id"],
             "title": chore.get("title") or "",
             "emoji": chore.get("emoji") or "",
-            "recurrence": recurrence if recurrence in RECURRENCES else RECUR_NONE,
             "requireApproval": bool(chore.get("requireApproval")),
-            "recurrenceDays": [
-                day for day in (chore.get("recurrenceDays") or []) if isinstance(day, int)
-            ],
-            "assignedTo": [
-                member_id
-                for member_id in (chore.get("assignedTo") or [])
-                if member_id in member_ids
-            ],
+            "assignedTo": assigned,
+            # Data saved before per-member schedules has one on the chore itself.
+            "schedules": {
+                member_id: _clean_schedule(stored_schedules.get(member_id) or chore)
+                for member_id in assigned
+            },
             "memberStates": states,
         }
-        for key in ("recurrenceStart", "monthlyWeek", "monthlyDay"):
-            if key in chore:
-                clean_chore[key] = chore[key]
         exceptions = [
             {key: item.get(key) for key in ("id", "memberId", "from", "to")}
             for item in chore.get("exceptions") or []
             if _valid_exception(item, member_ids)
+            and can_reschedule(clean_chore, item["memberId"])
         ]
-        if exceptions and is_recurring(clean_chore):
+        if exceptions:
             clean_chore["exceptions"] = exceptions
         data["chores"].append(clean_chore)
 

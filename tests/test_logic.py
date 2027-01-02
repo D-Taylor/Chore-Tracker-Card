@@ -27,11 +27,17 @@ def base_data():
 
 
 def chore(**kwargs):
+    """A chore whose schedule fields are given to every assigned member."""
     base = {
         "id": "c", "title": "Chore", "recurrence": "daily",
         "assignedTo": ["m1"], "memberStates": {},
     }
     base.update(kwargs)
+    keys = ("recurrence", "recurrenceDays", "recurrenceStart", "monthlyWeek", "monthlyDay")
+    base.setdefault("schedules", {
+        member: {key: base[key] for key in keys if key in base}
+        for member in base["assignedTo"]
+    })
     return base
 
 
@@ -456,8 +462,9 @@ def test_sanitize_drops_legacy_fields():
     assert clean == {
         "members": [{"id": "m1", "name": "Jordan", "avatar": ""}],
         "chores": [{
-            "id": "c1", "title": "Dishes", "emoji": "", "recurrence": "daily",
-            "recurrenceDays": [], "assignedTo": ["m1"], "requireApproval": True,
+            "id": "c1", "title": "Dishes", "emoji": "",
+            "assignedTo": ["m1"], "requireApproval": True,
+            "schedules": {"m1": {"recurrence": "daily", "recurrenceDays": []}},
             "memberStates": {"m1": {"completed": True, "pending": True,
                                     "completedDate": "2026-01-01"}},
         }],
@@ -490,10 +497,79 @@ def test_sanitize_defaults_approval_and_preserves_false_pending():
 
 def test_sanitize_falls_back_to_none_for_unknown_recurrence():
     legacy = {
-        "members": [],
-        "chores": [{"id": "c1", "title": "x", "recurrence": "fortnightly", "assignedTo": []}],
+        "members": [{"id": "m1"}],
+        "chores": [{"id": "c1", "title": "x", "recurrence": "fortnightly", "assignedTo": ["m1"]}],
     }
-    assert logic.sanitize_data(legacy)["chores"][0]["recurrence"] == "none"
+    clean = logic.sanitize_data(legacy)["chores"][0]
+    assert clean["schedules"]["m1"]["recurrence"] == "none"
+
+
+def test_sanitize_gives_each_assignee_the_old_chore_schedule_once():
+    data = base_data()
+    data["members"].append({"id": "m2", "name": "Sarah", "avatar": ""})
+    old = {
+        "id": "c", "recurrence": "biweekly", "recurrenceStart": "2024-02-29",
+        "assignedTo": ["m1", "m2"],
+    }
+    data["chores"] = [old]
+    data = logic.sanitize_data(data)
+    converted = data["chores"][0]
+    assert "recurrence" not in converted
+    expected = {"recurrence": "biweekly", "recurrenceDays": [],
+                "recurrenceStart": "2024-02-29"}
+    assert converted["schedules"] == {"m1": expected, "m2": expected}
+    converted["schedules"]["m2"] = {"recurrence": "daily", "recurrenceDays": []}
+    assert logic.sanitize_data(data)["chores"] == [converted]  # saved schedules win
+
+
+# ── per-member schedules ─────────────────────────────────────────────────────
+
+def two_schedules(first, second, **kwargs):
+    data = base_data()
+    data["members"].append({"id": "m2", "name": "Sarah", "avatar": ""})
+    data["chores"] = [chore(
+        assignedTo=["m1", "m2"], schedules={"m1": first, "m2": second}, **kwargs
+    )]
+    return data, data["chores"][0]
+
+
+def test_members_are_due_and_reset_on_their_own_schedules():
+    old = {"completed": True, "lastResetDate": logic.date_key(DAY(-5))}
+    data, item = two_schedules(
+        {"recurrence": "weekly", "recurrenceDays": [DOW]},
+        {"recurrence": "weekly", "recurrenceDays": [(DOW + 2) % 7]},
+        memberStates={"m1": dict(old), "m2": dict(old, lastResetDate=YESTERDAY)},
+    )
+    assert (due_days(item), due_days(item, "m2")) == ([0], [2])
+    logic.check_recurrence_resets(data, TODAY)
+    assert item["memberStates"]["m1"]["completed"] is False
+    assert item["memberStates"]["m2"]["completed"] is True
+
+
+def test_one_time_and_repeating_members_can_share_a_chore():
+    done = {"completed": True, "completedDate": YESTERDAY}
+    data, item = two_schedules(
+        {"recurrence": "none"}, {"recurrence": "daily"},
+        memberStates={"m1": dict(done), "m2": dict(done)},
+    )
+    assert rejected(item, source=1)
+    change(item, source=1, members=["m1", "m2"])  # only applies to Sarah
+    assert [e["memberId"] for e in item["exceptions"]] == ["m2"]
+    logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"] == [item]
+    assert logic.member_chores_all(data, "m1") == []
+    assert logic.member_chores_all(data, "m2") == [item]
+
+
+def test_new_assignees_copy_a_schedule_and_individual_changes_win():
+    daily = {"recurrence": "daily"}
+    assert logic.build_schedules({"m1": daily}, ["m1", "m2"], {}, {}) == {
+        "m1": daily, "m2": daily
+    }
+    assert logic.build_schedules(
+        {"m1": daily}, ["m1", "m2"], {"recurrence": "weekdays"},
+        {"m2": {"recurrence": "monthly"}},
+    ) == {"m1": {"recurrence": "weekdays"}, "m2": {"recurrence": "monthly"}}
 
 
 def test_sanitize_preserves_legacy_recurrence_fields():
@@ -503,7 +579,7 @@ def test_sanitize_preserves_legacy_recurrence_fields():
               monthlyWeek=0, monthlyDay=31),
         chore(id="monthly", recurrence="monthly", monthlyWeek=5, monthlyDay=0),
     ]
-    first, second = logic.sanitize_data(data)["chores"]
+    first, second = (c["schedules"]["m1"] for c in logic.sanitize_data(data)["chores"])
     assert (first["recurrence"], first["recurrenceStart"], first["monthlyWeek"],
             first["monthlyDay"]) == ("biweekly", "2024-02-29", 0, 31)
     assert (second["recurrence"], second["monthlyWeek"], second["monthlyDay"]) == ("monthly", 5, 0)

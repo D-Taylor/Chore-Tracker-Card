@@ -1,6 +1,7 @@
 // Chore Tracker Lite for Home Assistant — plain checklist, backed entirely
 // by the Chore Tracker Lite integration (sensor.chore_tracker_lite_data + services).
 import { LitElement, html, css, nothing } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { choreEmoji, emojiInput, getChoreEmoji } from './chore-emojis.js';
 
 const CARD_VERSION = '1.0.0';
@@ -172,7 +173,13 @@ class ChoreTrackerLiteCard extends LitElement {
     if (c.recurrence === 'weekly') {
       return `🔁 ${(c.recurrenceDays || []).map(d => DAYS[d]).join(', ') || 'Weekly'}`;
     }
-    if (c.recurrence === 'biweekly') return '🔁 Every 2 weeks';
+    if (c.recurrence === 'biweekly') {
+      const next = utcDate(c.recurrenceStart);
+      const today = utcDate(this._data.today);
+      if (!next || !today) return '🔁 Every 2 weeks';
+      while (next < today) next.setUTCDate(next.getUTCDate() + 14);
+      return `🔁 Every 2 weeks, next ${next.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`;
+    }
     if (c.recurrence === 'monthly') {
       return c.monthlyWeek
         ? `🔁 ${MONTHLY_WEEKS[c.monthlyWeek]} ${DAYS[c.monthlyDay]}`
@@ -205,10 +212,16 @@ class ChoreTrackerLiteCard extends LitElement {
 
   _choreMemberIds(chore) {
     const ids = new Set(chore.assignedTo || []);
-    if (chore.recurrence && chore.recurrence !== 'none') {
-      (chore.exceptions || []).forEach(e => { if (e.to) ids.add(e.memberId); });
-    }
+    (chore.exceptions || []).forEach(e => { if (e.to) ids.add(e.memberId); });
     return [...ids];
+  }
+
+  // Mirrors can_reschedule in the integration's logic.py.
+  _canReschedule(chore, memberId) {
+    const assigned = chore.assignedTo || [];
+    const repeats = id => (chore.schedules?.[id]?.recurrence || 'none') !== 'none';
+    if (assigned.includes(memberId)) return repeats(memberId);
+    return !assigned.length || assigned.some(repeats);
   }
 
   _memberChoresAll(memberId) {
@@ -551,63 +564,168 @@ class ChoreTrackerLiteCard extends LitElement {
   }
 
   _makeChoreDraft(chore) {
-    const anchor = chore.recurrence === 'biweekly' ? chore.recurrenceStart || '' : '';
+    const assignedTo = [...(chore.assignedTo || [])];
+    return {
+      title: chore.title || '', emoji: chore.title ? choreEmoji(chore) : '',
+      assignedTo,
+      schedules: Object.fromEntries(
+        assignedTo.map(id => [id, this._makeScheduleDraft(chore.schedules?.[id] || {})])),
+      requireApproval: !!chore.requireApproval,
+    };
+  }
+
+  _makeScheduleDraft(schedule) {
+    const anchor = schedule.recurrence === 'biweekly' ? schedule.recurrenceStart || '' : '';
     const biweekDay = utcDate(anchor)?.getUTCDay() ?? 6;
     const choices = biweeklyChoices(this._data.today, biweekDay);
     return {
-      title: chore.title || '', emoji: chore.title ? choreEmoji(chore) : '',
-      recurrence: chore.recurrence || 'none',
-      recurrenceDays: [...(chore.recurrenceDays || [])],
-      assignedTo: [...(chore.assignedTo || [])],
-      requireApproval: !!chore.requireApproval,
+      rev: 0, // bumped to rebuild the editor's inputs after a copy
+      recurrence: schedule.recurrence || 'none',
+      recurrenceDays: [...(schedule.recurrenceDays || [])],
       anchor, anchorChanged: false, biweekDay,
       start: anchor > this._data.today
         ? anchor : choices.find(date => sameBiweeklyPattern(anchor, date)) || choices[0],
-      monthlyWeek: Number(chore.monthlyWeek || 0),
-      monthlyDate: chore.monthlyWeek ? 1 : (chore.monthlyDay ?? 1),
-      monthlyWeekday: chore.monthlyWeek ? (chore.monthlyDay ?? 6) : 6,
+      monthlyWeek: Number(schedule.monthlyWeek || 0),
+      monthlyDate: schedule.monthlyWeek ? 1 : (schedule.monthlyDay ?? 1),
+      monthlyWeekday: schedule.monthlyWeek ? (schedule.monthlyDay ?? 6) : 6,
     };
+  }
+
+  _copySchedule(schedule) {
+    return { ...schedule, recurrenceDays: [...schedule.recurrenceDays] };
   }
 
   _updateChoreDraft(event) {
     const draft = this._editChoreDraft;
     const target = event.target;
     const id = target.id || '';
+    const { member, field } = target.dataset;
     if (id === 'ec-title') draft.title = target.value;
     else if (id === 'ec-emoji') draft.emoji = target.value;
     else if (id === 'ec-require-approval') draft.requireApproval = target.checked;
     else if (id.startsWith('assign-')) {
-      const member = id.slice(7);
-      draft.assignedTo = draft.assignedTo.filter(value => String(value) !== member);
-      if (target.checked) draft.assignedTo.push(member);
-    } else if (id.startsWith('ec-day-')) {
-      const day = Number(id.slice(7));
-      draft.recurrenceDays = draft.recurrenceDays.filter(value => value !== day);
-      if (target.checked) draft.recurrenceDays.push(day);
-    } else if (id === 'ec-recurrence') {
-      if (draft.recurrence !== target.value) {
-        draft.recurrence = target.value;
-        this.requestUpdate();
+      const assigned = id.slice(7);
+      draft.assignedTo = draft.assignedTo.filter(value => String(value) !== assigned);
+      if (target.checked) {
+        const template = draft.schedules[draft.assignedTo[0]];
+        draft.schedules[assigned] ||= template
+          ? this._copySchedule(template) : this._makeScheduleDraft({});
+        draft.assignedTo.push(assigned);
       }
-    } else if (id === 'ec-bday') {
+      this.requestUpdate();
+    } else if (member) {
+      this._updateScheduleDraft(draft, member, field, target);
+    }
+  }
+
+  _updateScheduleDraft(draft, member, field, target) {
+    const schedule = draft.schedules[member];
+    if (field === 'copy') {
+      const source = draft.schedules[target.value];
+      if (!source) return;
+      draft.schedules[member] = { ...this._copySchedule(source), rev: schedule.rev + 1 };
+    } else if (field === 'day') {
       const day = Number(target.value);
-      if (day !== draft.biweekDay) {
-        draft.biweekDay = day;
-        draft.start = biweeklyChoices(this._data.today, day)[0];
-        draft.anchorChanged = true;
-        this.requestUpdate();
-      }
-    } else if (id === 'ec-start') {
-      draft.start = target.value;
-      draft.anchorChanged = true;
-    } else if (id === 'ec-mweek') {
+      schedule.recurrenceDays = schedule.recurrenceDays.filter(value => value !== day);
+      if (target.checked) schedule.recurrenceDays.push(day);
+      return;
+    } else if (field === 'recurrence') {
+      if (schedule.recurrence === target.value) return;
+      schedule.recurrence = target.value;
+    } else if (field === 'bday') {
+      const day = Number(target.value);
+      if (day === schedule.biweekDay) return;
+      schedule.biweekDay = day;
+      schedule.start = biweeklyChoices(this._data.today, day)[0];
+      schedule.anchorChanged = true;
+    } else if (field === 'start') {
+      schedule.start = target.value;
+      schedule.anchorChanged = true;
+    } else if (field === 'mweek') {
       const week = Number(target.value);
-      if (week !== draft.monthlyWeek) {
-        draft.monthlyWeek = week;
-        this.requestUpdate();
-      }
-    } else if (id === 'ec-mdate') draft.monthlyDate = target.value;
-    else if (id === 'ec-mweekday') draft.monthlyWeekday = Number(target.value);
+      if (week === schedule.monthlyWeek) return;
+      schedule.monthlyWeek = week;
+    } else if (field === 'mdate') schedule.monthlyDate = target.value;
+    else if (field === 'mweekday') schedule.monthlyWeekday = Number(target.value);
+    this.requestUpdate();
+  }
+
+  _renderScheduleEditor(member, schedule, others) {
+    const { recurrence } = schedule;
+    const startChoices = biweeklyChoices(this._data.today, schedule.biweekDay);
+    // Keep a selected date visible if the server day rolls over while editing.
+    if (!startChoices.includes(schedule.start)) startChoices.unshift(schedule.start);
+
+    return html`
+      <div class="schedule-block">
+        <div class="schedule-head">
+          <span class="schedule-name">${member.name}’s schedule</span>
+          ${others.length ? html`
+            <select class="form-input schedule-copy" data-member=${member.id} data-field="copy"
+              aria-label="Copy another schedule to ${member.name}">
+              <option value="">Copy from…</option>
+              ${others.map(other => html`<option value=${other.id}>${other.name}</option>`)}
+            </select>
+          ` : nothing}
+        </div>
+        <select class="form-input" data-member=${member.id} data-field="recurrence"
+          aria-label="Recurrence for ${member.name}" .value=${recurrence}>
+          <option value="none">One-time / No reset</option>
+          <option value="daily">🔁 Daily (resets every day)</option>
+          <option value="weekdays">🔁 Weekdays (Mon–Fri)</option>
+          <option value="weekly">🔁 Only on chosen days</option>
+          <option value="biweekly">🔁 Every 2 weeks</option>
+          <option value="monthly">🔁 Monthly</option>
+        </select>
+        ${recurrence === 'weekly' ? html`
+          <div class="assign-list">
+            ${DAYS.map((day, i) => html`
+              <label class="assign-item">
+                <input type="checkbox" data-member=${member.id} data-field="day" value=${i}
+                  .checked=${schedule.recurrenceDays.includes(i)} />
+                ${day}
+              </label>
+            `)}
+          </div>
+        ` : nothing}
+        ${recurrence === 'biweekly' ? html`
+          <label>On</label>
+          <select class="form-input" data-member=${member.id} data-field="bday">
+            ${DAYS.map((name, i) => html`
+              <option value=${i} ?selected=${i === schedule.biweekDay}>${name}</option>
+            `)}
+          </select>
+          <label>Starting</label>
+          <select class="form-input" data-member=${member.id} data-field="start">
+            ${startChoices.map(date => html`
+              <option value=${date} ?selected=${date === schedule.start}>
+                ${utcDate(date).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}
+              </option>
+            `)}
+          </select>
+        ` : nothing}
+        ${recurrence === 'monthly' ? html`
+          <label>On the</label>
+          <div style="display:flex; gap:8px">
+            <select class="form-input" data-member=${member.id} data-field="mweek">
+              ${[0, 1, 2, 3, 4, 5].map(week => html`
+                <option value=${week} ?selected=${week === schedule.monthlyWeek}>${MONTHLY_WEEKS[week]}</option>
+              `)}
+            </select>
+            ${schedule.monthlyWeek === 0 ? html`
+              <input class="form-input" data-member=${member.id} data-field="mdate" type="number" min="1" max="31"
+                .value=${String(schedule.monthlyDate)} />
+            ` : html`
+              <select class="form-input" data-member=${member.id} data-field="mweekday">
+                ${DAYS.map((name, i) => html`
+                  <option value=${i} ?selected=${i === schedule.monthlyWeekday}>${name}</option>
+                `)}
+              </select>
+            `}
+          </div>
+        ` : nothing}
+      </div>
+    `;
   }
 
   _renderAdminChores() {
@@ -618,13 +736,10 @@ class ChoreTrackerLiteCard extends LitElement {
 
     if (editing !== null) {
       const isNew = editing === 'new';
-      const chore = isNew ? { title: '', emoji: '', assignedTo: [], recurrence: 'none' }
+      const chore = isNew ? { title: '', emoji: '', assignedTo: [] }
         : chores.find(c => c.id === editing) || {};
       const draft = this._editChoreDraft ||= this._makeChoreDraft(chore);
-      const recurrence = draft.recurrence;
-      const startChoices = biweeklyChoices(this._data.today, draft.biweekDay);
-      // Keep a selected date visible if the server day rolls over while editing.
-      if (!startChoices.includes(draft.start)) startChoices.unshift(draft.start);
+      const assigned = members.filter(m => draft.assignedTo.includes(m.id));
 
       return html`
         <div class="edit-form" @input=${this._updateChoreDraft} @change=${this._updateChoreDraft}>
@@ -636,65 +751,6 @@ class ChoreTrackerLiteCard extends LitElement {
         this._getInput('ec-emoji').value = emoji;
         draft.emoji = emoji;
       })}
-          <label>Recurrence</label>
-          <select class="form-input" id="ec-recurrence" .value=${recurrence}>
-            <option value="none">One-time / No reset</option>
-            <option value="daily">🔁 Daily (resets every day)</option>
-            <option value="weekdays">🔁 Weekdays (Mon–Fri)</option>
-            <option value="weekly">🔁 Only on chosen days</option>
-            <option value="biweekly">🔁 Every 2 weeks</option>
-            <option value="monthly">🔁 Monthly</option>
-          </select>
-          ${recurrence === 'weekly' ? html`
-            <div class="assign-list">
-              ${DAYS.map((day, i) => html`
-                <label class="assign-item">
-                  <input type="checkbox" id="ec-day-${i}" .checked=${draft.recurrenceDays.includes(i)} />
-                  ${day}
-                </label>
-              `)}
-            </div>
-          ` : nothing}
-          ${recurrence === 'biweekly' ? html`
-            <label>On</label>
-            <select class="form-input" id="ec-bday">
-              ${DAYS.map((name, i) => html`
-                <option value=${i} ?selected=${i === draft.biweekDay}>${name}</option>
-              `)}
-            </select>
-            <label>Starting</label>
-            <select class="form-input" id="ec-start">
-              ${startChoices.map(date => html`
-                <option value=${date} ?selected=${date === draft.start}>
-                  ${utcDate(date).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}
-                </option>
-              `)}
-            </select>
-          ` : nothing}
-          ${recurrence === 'monthly' ? html`
-            <label>On the</label>
-            <div style="display:flex; gap:8px">
-              <select class="form-input" id="ec-mweek">
-                ${[0, 1, 2, 3, 4, 5].map(week => html`
-                  <option value=${week} ?selected=${week === draft.monthlyWeek}>${MONTHLY_WEEKS[week]}</option>
-                `)}
-              </select>
-              ${draft.monthlyWeek === 0 ? html`
-                <input class="form-input" id="ec-mdate" type="number" min="1" max="31" .value=${String(draft.monthlyDate)} />
-              ` : html`
-                <select class="form-input" id="ec-mweekday">
-                  ${DAYS.map((name, i) => html`
-                    <option value=${i} ?selected=${i === draft.monthlyWeekday}>${name}</option>
-                  `)}
-                </select>
-              `}
-            </div>
-          ` : nothing}
-          <label class="assign-item">
-            <input type="checkbox" id="ec-require-approval" .checked=${draft.requireApproval} ?disabled=${globalApproval} />
-            Require approval for this chore
-          </label>
-          ${globalApproval ? html`<span class="form-hint">Approval is required for all chores. This chore’s setting is preserved.</span>` : nothing}
           <label>Assign To</label>
           <div class="assign-list">
             ${members.length ? members.map(m => html`
@@ -704,6 +760,15 @@ class ChoreTrackerLiteCard extends LitElement {
               </label>
             `) : html`<span class="empty-inline">Add members first.</span>`}
           </div>
+          ${assigned.length
+          ? assigned.map(m => keyed(`${m.id}:${draft.schedules[m.id].rev}`,
+            this._renderScheduleEditor(m, draft.schedules[m.id], assigned.filter(other => other !== m))))
+          : html`<span class="form-hint">Assign someone to give this chore a schedule.</span>`}
+          <label class="assign-item">
+            <input type="checkbox" id="ec-require-approval" .checked=${draft.requireApproval} ?disabled=${globalApproval} />
+            Require approval for this chore
+          </label>
+          ${globalApproval ? html`<span class="form-hint">Approval is required for all chores. This chore’s setting is preserved.</span>` : nothing}
           <div class="form-actions">
             <button class="primary-btn" @click=${() => this._saveChore(editing)}>Save</button>
             <button class="secondary-btn" @click=${() => this._cancelEdit()}>Cancel</button>
@@ -754,9 +819,11 @@ class ChoreTrackerLiteCard extends LitElement {
         <button class="primary-btn full-btn" @click=${() => this._startEditChore('new')}>+ Add Chore</button>
         <div class="chore-order-list">
           ${chores.map(c => {
-        const assignedNames = (c.assignedTo || [])
-          .map(id => members.find(m => m.id === id)?.name).filter(Boolean).join(', ');
-        const recurLabel = c.recurrence && c.recurrence !== 'none' ? ` · ${this._recurLabel(c)}` : '';
+          const assigned = (c.assignedTo || [])
+            .map(id => ({ id, name: members.find(m => m.id === id)?.name }))
+            .filter(entry => entry.name)
+            .map(entry => ({ ...entry, label: this._recurLabel(c.schedules?.[entry.id] || {}) }));
+          const shared = assigned.every(entry => entry.label === assigned[0].label);
         return html`
               <div class="admin-item chore-order-item" data-chore-id=${c.id}>
                 <span class="chore-drag-handle" aria-label="Drag to reorder"
@@ -769,7 +836,9 @@ class ChoreTrackerLiteCard extends LitElement {
                 <span class="chore-emoji">${choreEmoji(c)}</span>
                 <div class="admin-item-info">
                   <div class="admin-item-title">${c.title}</div>
-                  <div class="admin-item-meta">${assignedNames || "Unassigned"}${recurLabel}</div>
+                  <div class="admin-item-meta">${!assigned.length ? 'Unassigned'
+            : shared ? [assigned.map(e => e.name).join(', '), assigned[0].label].filter(Boolean).join(' · ')
+              : assigned.map(e => html`<div>${e.name}: ${e.label || 'One-time'}</div>`)}</div>
                 </div>
                 <div class="admin-item-actions">
                   <button class="icon-btn dark" @click=${() => this._startEditChore(c.id)}>✏️</button>
@@ -794,38 +863,38 @@ class ChoreTrackerLiteCard extends LitElement {
     const title = this._getInput('ec-title')?.value?.trim();
     if (!title) return;
     const emoji = this._getInput('ec-emoji')?.value?.trim() || getChoreEmoji(title);
-    const recurrence = this._getInput('ec-recurrence')?.value || 'none';
-    const recurrenceDays = [];
-    for (let i = 0; i < 7; i++) {
-      if (this._getInput(`ec-day-${i}`)?.checked) recurrenceDays.push(i);
-    }
-    const assignedTo = [];
-    this.shadowRoot.querySelectorAll('[id^="assign-"]').forEach(cb => {
-      if (cb.checked) assignedTo.push(cb.id.replace('assign-', ''));
-    });
+    const draft = this._editChoreDraft;
+    const assignedTo = [...draft.assignedTo];
+    const schedules = Object.fromEntries(
+      assignedTo.map(id => [id, this._scheduleFields(draft.schedules[id])]));
 
     const requireApproval = !!this._getInput('ec-require-approval')?.checked;
-    const fields = { title, emoji, recurrence, assigned_to: assignedTo, require_approval: requireApproval };
-    if (recurrence === 'weekly') fields.recurrence_days = recurrenceDays;
+    const fields = { title, emoji, assigned_to: assignedTo, require_approval: requireApproval, schedules };
+    const ok = editing === 'new'
+      ? await this._callService('add_chore', fields)
+      : await this._callService('update_chore', { chore_id: editing, ...fields });
+    if (ok) this._cancelEdit();
+  }
+
+  _scheduleFields(schedule) {
+    const { recurrence } = schedule;
+    const fields = { recurrence };
+    if (recurrence === 'weekly') fields.recurrence_days = [...schedule.recurrenceDays].sort();
     if (recurrence === 'biweekly') {
-      const draft = this._editChoreDraft;
-      const picked = this._getInput('ec-start')?.value || draft.start;
-      fields.recurrence_start = utcDate(draft.anchor) &&
-        (!draft.anchorChanged || (draft.anchor <= picked && sameBiweeklyPattern(draft.anchor, picked)))
-        ? draft.anchor : picked;
+      const { anchor, anchorChanged, start } = schedule;
+      fields.recurrence_start = utcDate(anchor) &&
+        (!anchorChanged || (anchor <= start && sameBiweeklyPattern(anchor, start)))
+        ? anchor : start;
     }
     if (recurrence === 'monthly') {
-      const week = this._editChoreDraft.monthlyWeek;
-      const value = Number(week ? this._getInput('ec-mweekday')?.value : this._getInput('ec-mdate')?.value);
+      const week = schedule.monthlyWeek;
+      const value = Number(week ? schedule.monthlyWeekday : schedule.monthlyDate);
       fields.monthly_week = week;
       fields.monthly_day = week
         ? (Number.isInteger(value) && value >= 0 && value <= 6 ? value : 6)
         : Math.min(31, Math.max(1, Number.isFinite(value) ? Math.round(value) : 1));
     }
-    const ok = editing === 'new'
-      ? await this._callService('add_chore', fields)
-      : await this._callService('update_chore', { chore_id: editing, ...fields });
-    if (ok) this._cancelEdit();
+    return fields;
   }
 
   async _deleteChore(id) {
@@ -949,7 +1018,7 @@ class ChoreTrackerLiteCard extends LitElement {
       .filter(item => item.status !== 'skipped' && item.status !== 'movedAway')
       .map(item => item.choreId));
     const options = this._data.chores.filter(c =>
-      c.recurrence && c.recurrence !== 'none' && !present.has(c.id));
+      this._canReschedule(c, member.id) && !present.has(c.id));
     return html`
       <div class="week-panel">
         <div class="form-hint">Add for ${member.name}, just this once:</div>
@@ -1301,6 +1370,13 @@ class ChoreTrackerLiteCard extends LitElement {
     .week-panel { display: flex; flex-direction: column; gap: 7px; padding: 8px 0 2px; }
     .panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .edit-form { display: flex; flex-direction: column; gap: 7px; }
+    .schedule-block {
+      display: flex; flex-direction: column; gap: 7px; padding: 8px;
+      border: 1px solid var(--divider-color, #e0e0e0); border-radius: 7px;
+    }
+    .schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .schedule-name { font-weight: 700; color: var(--primary-text-color, #003366); }
+    .schedule-copy.form-input { width: auto; max-width: 50%; padding: 4px 8px; font-size: 0.85rem; }
     .emoji-input-row { display: flex; gap: 8px; align-items: center; }
     .emoji-input-row .form-input { flex: 1; min-width: 0; }
     .emoji-picker { margin-top: 8px; max-width: 100%; }

@@ -45,17 +45,40 @@ def _recurrence_start(value: str) -> str:
     return value
 
 
-CHORE_FIELDS = {
-    vol.Optional("title"): cv.string,
-    vol.Optional("emoji"): cv.string,
+SCHEDULE_FIELDS = {
     vol.Optional("recurrence"): vol.In(logic.RECURRENCES),
     vol.Optional("recurrence_days"): [vol.Coerce(int)],
     vol.Optional("recurrence_start"): _recurrence_start,
     vol.Optional("monthly_week"): vol.All(vol.Coerce(int), vol.Range(min=0, max=5)),
     vol.Optional("monthly_day"): vol.All(vol.Coerce(int), vol.Range(min=0, max=31)),
+}
+
+CHORE_FIELDS = {
+    vol.Optional("title"): cv.string,
+    vol.Optional("emoji"): cv.string,
+    **SCHEDULE_FIELDS,
+    vol.Optional("schedules"): {cv.string: vol.Schema(SCHEDULE_FIELDS)},
     vol.Optional("assigned_to"): [cv.string],
     vol.Optional("require_approval"): cv.boolean,
 }
+
+
+def _schedule_fields(values: dict) -> dict:
+    """Service field names to their stored schedule keys."""
+    schedule = {
+        field: values[key]
+        for key, field in (
+            ("recurrence", "recurrence"),
+            ("recurrence_days", "recurrenceDays"),
+            ("recurrence_start", "recurrenceStart"),
+            ("monthly_week", "monthlyWeek"),
+            ("monthly_day", "monthlyDay"),
+        )
+        if key in values
+    }
+    if "recurrenceDays" in schedule:
+        schedule["recurrenceDays"] = schedule["recurrenceDays"] or []
+    return schedule
 
 
 def _date(value: str):
@@ -78,6 +101,21 @@ def _validate_schedule(chore: dict) -> None:
             raise ServiceValidationError("Monthly week must be between 0 and 5")
         if not isinstance(day, int) or not (1 <= day <= 31 if week == 0 else 0 <= day <= 6):
             raise ServiceValidationError("Invalid day for the selected monthly schedule")
+
+
+def _schedules(current: dict, assigned: list[str], call_data: dict) -> dict:
+    """Validated per-member schedules resulting from a service call."""
+    individual = {
+        member_id: _schedule_fields(values)
+        for member_id, values in (call_data.get("schedules") or {}).items()
+    }
+    if any(member_id not in assigned for member_id in individual):
+        raise ServiceValidationError("A schedule was given for an unassigned member")
+    shared = _schedule_fields(call_data)
+    schedules = logic.build_schedules(current, assigned, shared, individual)
+    for schedule in schedules.values() if schedules else [shared]:
+        _validate_schedule(schedule)
+    return schedules
 
 
 def _today(hass: HomeAssistant):
@@ -139,7 +177,7 @@ class ChoreTrackerLiteServices:
             ):
                 if state.get("completed"):
                     return
-                if (chore.get("recurrence") or logic.RECUR_NONE) != logic.RECUR_NONE:
+                if logic.repeats_for(chore, member["id"]):
                     state["lastResetDate"] = logic.date_key(_today(self.hass))
                 state["pending"] = True
                 self._commit()
@@ -148,7 +186,7 @@ class ChoreTrackerLiteServices:
 
             state["completed"] = not state.get("completed")
             state["pending"] = False
-            if (chore.get("recurrence") or logic.RECUR_NONE) != logic.RECUR_NONE:
+            if logic.repeats_for(chore, member["id"]):
                 state["lastResetDate"] = logic.date_key(_today(self.hass))
             if state["completed"]:
                 state["completedDate"] = logic.date_key(_today(self.hass))
@@ -206,30 +244,22 @@ class ChoreTrackerLiteServices:
                         states.pop(member_id)
                         continue
                     states[member_id] = {"completed": False, "pending": False}
-                    if chore.get("recurrence") not in (None, logic.RECUR_NONE):
+                    if logic.repeats_for(chore, member_id):
                         states[member_id]["lastResetDate"] = logic.date_key(_today(self.hass))
             self._commit()
 
     async def add_chore(self, call: ServiceCall) -> None:
         async with self._lock:
+            assigned = call.data.get("assigned_to") or []
             chore = {
                 "id": new_id(),
                 "title": call.data["title"],
                 "emoji": call.data.get("emoji", ""),
-                "recurrence": call.data.get("recurrence", logic.RECUR_NONE),
-                "recurrenceDays": call.data.get("recurrence_days") or [],
-                "assignedTo": call.data.get("assigned_to") or [],
+                "assignedTo": assigned,
+                "schedules": _schedules({}, assigned, call.data),
                 "requireApproval": call.data.get("require_approval", False),
                 "memberStates": {},
             }
-            for key, field in (
-                ("recurrence_start", "recurrenceStart"),
-                ("monthly_week", "monthlyWeek"),
-                ("monthly_day", "monthlyDay"),
-            ):
-                if key in call.data:
-                    chore[field] = call.data[key]
-            _validate_schedule(chore)
             self.data.setdefault("chores", []).append(chore)
             self._commit()
 
@@ -242,29 +272,43 @@ class ChoreTrackerLiteServices:
             for key, field in (
                 ("title", "title"),
                 ("emoji", "emoji"),
-                ("recurrence", "recurrence"),
-                ("recurrence_start", "recurrenceStart"),
-                ("monthly_week", "monthlyWeek"),
-                ("monthly_day", "monthlyDay"),
                 ("require_approval", "requireApproval"),
             ):
                 if key in call.data:
                     updated[field] = call.data[key]
-            if "recurrence_days" in call.data:
-                updated["recurrenceDays"] = call.data["recurrence_days"] or []
+            before = chore.get("assignedTo") or []
+            assigned = before
             if "assigned_to" in call.data:
-                updated["assignedTo"] = call.data["assigned_to"] or []
-            _validate_schedule(updated)
+                assigned = updated["assignedTo"] = call.data["assigned_to"] or []
+            updated["schedules"] = _schedules(
+                chore.get("schedules") or {}, assigned, call.data
+            )
+
+            states = chore.get("memberStates") or {}
+            rescheduled = set()
+            for member_id in set(before) & set(assigned):
+                old = logic.schedule_for(chore, member_id)
+                new = logic.schedule_for(updated, member_id)
+                if logic.schedule_signature(old) != logic.schedule_signature(new):
+                    rescheduled.add(member_id)
+                # Old ticks mean something else once a chore starts or stops repeating.
+                state = states.get(member_id) or {}
+                if (
+                    logic.is_recurring(old) != logic.is_recurring(new)
+                    and not state.get("pending")
+                    and state.get("completedDate") != logic.date_key(_today(self.hass))
+                ):
+                    states.pop(member_id, None)
+
             exceptions = chore.get("exceptions") or []
             if exceptions:
-                unassigned = set(chore.get("assignedTo") or []) - set(updated.get("assignedTo") or [])
-                rescheduled = logic.schedule_signature(chore) != logic.schedule_signature(updated)
+                removed = set(before) - set(assigned)
                 # Moves and skips refer to the old schedule; extra days still make sense.
                 updated["exceptions"] = [
                     item for item in exceptions
-                    if logic.is_recurring(updated)
-                    and item["memberId"] not in unassigned
-                    and not (rescheduled and item.get("from"))
+                    if item["memberId"] not in removed
+                    and logic.can_reschedule(updated, item["memberId"])
+                    and not (item["memberId"] in rescheduled and item.get("from"))
                 ]
             chore.update(updated)
             if exceptions:
@@ -367,6 +411,7 @@ class ChoreTrackerLiteServices:
                     m for m in (chore.get("assignedTo") or []) if m != member_id
                 ]
                 (chore.get("memberStates") or {}).pop(member_id, None)
+                (chore.get("schedules") or {}).pop(member_id, None)
                 if chore.get("exceptions"):
                     chore["exceptions"] = [
                         e for e in chore["exceptions"] if e.get("memberId") != member_id
