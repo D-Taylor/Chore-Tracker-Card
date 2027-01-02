@@ -187,6 +187,43 @@ delete_chore:
       selector:
         text:
 
+reschedule_chore:
+  name: Reschedule a chore once
+  description: >-
+    Change one occurrence of a recurring chore without editing its schedule.
+    Give from and to to move it, only from to skip it, or only to to add it.
+    Dates must be within today and the next six days.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    member_ids:
+      description: Members to change (omit for everyone on the chore).
+      selector:
+        object:
+    from:
+      description: The day to move or skip.
+      selector:
+        date:
+    to:
+      description: The day to move or add to.
+      selector:
+        date:
+
+undo_reschedule:
+  name: Undo a one-off change
+  description: Remove a move, skip or added day.
+  fields:
+    chore_id:
+      required: true
+      selector:
+        text:
+    exception_id:
+      required: true
+      selector:
+        text:
+
 reorder_chore:
   name: Reorder chores
   description: Move a chore to a new position in the shared chore list.

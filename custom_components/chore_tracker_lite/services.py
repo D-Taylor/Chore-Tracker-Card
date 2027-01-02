@@ -58,6 +58,13 @@ CHORE_FIELDS = {
 }
 
 
+def _date(value: str):
+    parsed = logic.parse_key(cv.string(value))
+    if parsed is None or logic.date_key(parsed) != value:
+        raise vol.Invalid("dates must be ISO YYYY-MM-DD")
+    return value
+
+
 def _validate_schedule(chore: dict) -> None:
     recurrence = chore.get("recurrence")
     if recurrence == logic.RECUR_BIWEEKLY:
@@ -188,8 +195,8 @@ class ChoreTrackerLiteServices:
             targets = call.data.get("member_ids")
             if targets is None:
                 targets = ([call.data["member_id"]] if call.data.get("member_id")
-                           else chore.get("assignedTo") or [])
-            assigned = chore.get("assignedTo") or []
+                           else logic.chore_member_ids(chore))
+            assigned = logic.chore_member_ids(chore)
             if "member_ids" in call.data and any(member_id not in assigned for member_id in targets):
                 raise ServiceValidationError("A selected member is not assigned to this chore")
             states = chore.setdefault("memberStates", {})
@@ -248,7 +255,54 @@ class ChoreTrackerLiteServices:
             if "assigned_to" in call.data:
                 updated["assignedTo"] = call.data["assigned_to"] or []
             _validate_schedule(updated)
+            exceptions = chore.get("exceptions") or []
+            if exceptions:
+                unassigned = set(chore.get("assignedTo") or []) - set(updated.get("assignedTo") or [])
+                rescheduled = logic.schedule_signature(chore) != logic.schedule_signature(updated)
+                # Moves and skips refer to the old schedule; extra days still make sense.
+                updated["exceptions"] = [
+                    item for item in exceptions
+                    if logic.is_recurring(updated)
+                    and item["memberId"] not in unassigned
+                    and not (rescheduled and item.get("from"))
+                ]
             chore.update(updated)
+            if exceptions:
+                logic.check_recurrence_resets(self.data, _today(self.hass))
+            self._commit()
+
+    async def reschedule_chore(self, call: ServiceCall) -> None:
+        async with self._lock:
+            chore = logic.find_chore(self.data, call.data["chore_id"])
+            if not chore:
+                raise ServiceValidationError("Chore not found")
+            member_ids = call.data.get("member_ids") or logic.chore_member_ids(chore)
+            if any(not self._member(member_id) for member_id in member_ids):
+                raise ServiceValidationError("Member not found")
+            source, target = (
+                logic.parse_key(call.data[key]) if key in call.data else None
+                for key in ("from", "to")
+            )
+            try:
+                logic.reschedule_chore(
+                    chore, member_ids, source, target, _today(self.hass), new_id
+                )
+            except ValueError as err:
+                raise ServiceValidationError(str(err)) from err
+            # A chore added to today must start unticked.
+            logic.check_recurrence_resets(self.data, _today(self.hass))
+            self._commit()
+
+    async def undo_reschedule(self, call: ServiceCall) -> None:
+        async with self._lock:
+            chore = logic.find_chore(self.data, call.data["chore_id"])
+            if not chore:
+                raise ServiceValidationError("Chore not found")
+            try:
+                logic.undo_reschedule(chore, call.data["exception_id"], _today(self.hass))
+            except ValueError as err:
+                raise ServiceValidationError(str(err)) from err
+            logic.check_recurrence_resets(self.data, _today(self.hass))
             self._commit()
 
     async def delete_chore(self, call: ServiceCall) -> None:
@@ -313,6 +367,10 @@ class ChoreTrackerLiteServices:
                     m for m in (chore.get("assignedTo") or []) if m != member_id
                 ]
                 (chore.get("memberStates") or {}).pop(member_id, None)
+                if chore.get("exceptions"):
+                    chore["exceptions"] = [
+                        e for e in chore["exceptions"] if e.get("memberId") != member_id
+                    ]
             self._commit()
 
     # ── system ───────────────────────────────────────────────────────────
@@ -344,6 +402,19 @@ SERVICE_SCHEMAS: dict[str, vol.Schema] = {
     "add_chore": vol.Schema({vol.Required("title"): cv.string, **CHORE_FIELDS}),
     "update_chore": vol.Schema({vol.Required("chore_id"): cv.string, **CHORE_FIELDS}),
     "delete_chore": vol.Schema({vol.Required("chore_id"): cv.string}),
+    "reschedule_chore": vol.All(
+        vol.Schema({
+            vol.Required("chore_id"): cv.string,
+            vol.Optional("member_ids"): [cv.string],
+            vol.Optional("from"): _date,
+            vol.Optional("to"): _date,
+        }),
+        cv.has_at_least_one_key("from", "to"),
+    ),
+    "undo_reschedule": vol.Schema({
+        vol.Required("chore_id"): cv.string,
+        vol.Required("exception_id"): cv.string,
+    }),
     "reorder_chore": vol.All(
         vol.Schema({
             vol.Required("chore_id"): cv.string,

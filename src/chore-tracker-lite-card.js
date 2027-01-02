@@ -80,8 +80,9 @@ class ChoreTrackerLiteCard extends LitElement {
       confirmKey: null,
       resettingChore: null,
       resetSelected: [],
+      expandedMember: null,
+      schedule: null,         // open panel in a member's week
     };
-    this._loginError = '';
     this._toast = '';
     this._editChoreDraft = null;
     this._optimistic = null;     // {choreId, memberId, completed} instant-feedback patch
@@ -149,6 +150,8 @@ class ChoreTrackerLiteCard extends LitElement {
       settings: a.settings || {},
       today: a.today || todayFallback(),
       dueChoreIds: a.due_chore_ids,
+      dueByMember: a.due_by_member,
+      week: a.week || [],
     };
     if (this._optimistic) {
       const chore = data.chores.find(c => c.id === this._optimistic.choreId);
@@ -190,23 +193,32 @@ class ChoreTrackerLiteCard extends LitElement {
     this.requestUpdate();
   }
 
-  async _callService(service, data) {
+  async _callService(service, data, showReason = false) {
     try {
       await this.hass.callService('chore_tracker_lite', service, data);
       return true;
     } catch (err) {
-      this._showToast('Something went wrong — please try again.');
+      this._showToast((showReason && err?.message) || 'Something went wrong — please try again.');
       return false;
     }
   }
 
+  _choreMemberIds(chore) {
+    const ids = new Set(chore.assignedTo || []);
+    if (chore.recurrence && chore.recurrence !== 'none') {
+      (chore.exceptions || []).forEach(e => { if (e.to) ids.add(e.memberId); });
+    }
+    return [...ids];
+  }
+
   _memberChoresAll(memberId) {
     return (this._data.chores || []).filter(c =>
-      (c.assignedTo || []).includes(memberId) && !c.memberStates?.[memberId]?.archived);
+      this._choreMemberIds(c).includes(memberId) && !c.memberStates?.[memberId]?.archived);
   }
 
   _memberChoresToday(memberId) {
-    const due = new Set(this._data.dueChoreIds);
+    const { dueByMember, dueChoreIds } = this._data;
+    const due = new Set(dueByMember ? dueByMember[memberId] : dueChoreIds);
     return this._memberChoresAll(memberId).filter(c => due.has(c.id));
   }
 
@@ -435,7 +447,7 @@ class ChoreTrackerLiteCard extends LitElement {
   _renderResetModal() {
     const chore = (this._data.chores || []).find(c => c.id === this._uiState.resettingChore);
     if (!chore) return nothing;
-    const resettable = (chore.assignedTo || [])
+    const resettable = this._choreMemberIds(chore)
       .map(id => (this._data.members || []).find(m => m.id === id))
       .filter(m => m && (chore.memberStates?.[m.id]?.completed || chore.memberStates?.[m.id]?.pending));
     const selected = (this._uiState.resetSelected || []).filter(id => resettable.some(m => m.id === id));
@@ -847,18 +859,169 @@ class ChoreTrackerLiteCard extends LitElement {
     return html`
       <div class="admin-section">
         <button class="primary-btn full-btn" @click=${() => this._setState({ editingMember: 'new' })}>+ Add Member</button>
-        ${members.map(m => html`
-          <div class="admin-item">
-            <span class="tab-avatar small-avatar">${m.avatar || m.name[0].toUpperCase()}</span>
-            <div class="admin-item-info"><div class="admin-item-title">${m.name}</div></div>
-            <div class="admin-item-actions">
-              <button class="icon-btn dark" @click=${() => this._setState({ editingMember: m.id })}>✏️</button>
+        ${members.map(m => {
+      const expanded = this._uiState.expandedMember === m.id;
+      return html`
+            <div class="admin-item">
+              <button class="member-expand" aria-expanded=${expanded ? 'true' : 'false'}
+                title=${expanded ? 'Hide week' : 'Show week'}
+                @click=${() => this._setState({ expandedMember: expanded ? null : m.id, schedule: null })}>
+                <span class="tab-avatar small-avatar">${m.avatar || m.name[0].toUpperCase()}</span>
+                <span class="admin-item-info admin-item-title">${m.name}</span>
+                <span class="expand-caret">${expanded ? '▴' : '▾'}</span>
+              </button>
+              <div class="admin-item-actions">
+                <button class="icon-btn dark" title="Edit member"
+                  @click=${() => this._setState({ editingMember: m.id })}>✏️</button>
+              </div>
             </div>
-          </div>
-        `)}
+            ${expanded ? this._renderWeek(m) : nothing}
+          `;
+    })}
         ${members.length === 0 ? html`<div class="empty">No members yet.</div>` : nothing}
       </div>
     `;
+  }
+
+  // ─── ONE-OFF CHANGES ─────────────────────────────────────────────────────
+
+  _dayLabel(date) {
+    if (date === this._data.today) return 'Today';
+    return utcDate(date).toLocaleDateString('en', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+
+  _renderWeek(member) {
+    const week = this._data.week;
+    if (!week.length) return html`<div class="empty-inline">Restart Home Assistant to see the week.</div>`;
+    const chores = new Map(this._data.chores.map(c => [c.id, c]));
+    const selected = this._uiState.schedule?.memberId === member.id ? this._uiState.schedule : null;
+
+    return html`
+      <div class="week">
+        ${week.map(({ date, members }) => {
+      const items = (members[member.id] || []).filter(item => chores.has(item.choreId));
+      const open = selected?.date === date ? selected : null;
+      const adding = open && open.choreId === null;
+      const select = choreId => this._setState({
+        schedule: open && open.choreId === choreId
+          ? null : { memberId: member.id, date, choreId, everyone: false }
+      });
+      return html`
+            <div class="week-day">
+              <div class="week-row">
+                <span class="week-label">${this._dayLabel(date)}</span>
+                <div class="week-chips">
+                  ${items.map(item => {
+        const chore = chores.get(item.choreId);
+        const gone = item.status === 'skipped' || item.status === 'movedAway';
+        const note = {
+          added: 'added',
+          moved: item.from ? `from ${this._dayLabel(item.from)}` : '',
+          movedAway: item.to ? `→ ${this._dayLabel(item.to)}` : '',
+          skipped: 'skipped',
+        }[item.status];
+        return html`
+                      <button class="chip ${gone ? 'gone' : note ? 'changed' : ''} ${open?.choreId === item.choreId ? 'selected' : ''}"
+                        ?disabled=${item.status === 'once'}
+                        title=${item.status === 'once' ? 'One-time chores cannot be moved' : ''}
+                        @click=${() => select(item.choreId)}>
+                        <span class="chip-title">${choreEmoji(chore)} ${chore.title}</span>
+                        ${note ? html`<span class="chip-note">${note}</span>` : nothing}
+                      </button>
+                    `;
+      })}
+                </div>
+                <button class="icon-btn dark add-day ${adding ? 'selected' : ''}" title="Add a chore to this day"
+                  aria-label="Add a chore on ${this._dayLabel(date)}"
+                  @click=${() => select(null)}>＋</button>
+              </div>
+              ${adding ? this._renderAddPanel(member, date, items) : nothing}
+              ${open && !adding ? this._renderChangePanel(member, date, items.find(i => i.choreId === open.choreId)) : nothing}
+            </div>
+          `;
+    })}
+      </div>
+    `;
+  }
+
+  _renderAddPanel(member, date, items) {
+    const present = new Set(items
+      .filter(item => item.status !== 'skipped' && item.status !== 'movedAway')
+      .map(item => item.choreId));
+    const options = this._data.chores.filter(c =>
+      c.recurrence && c.recurrence !== 'none' && !present.has(c.id));
+    return html`
+      <div class="week-panel">
+        <div class="form-hint">Add for ${member.name}, just this once:</div>
+        <div class="panel-actions">
+          ${options.map(c => html`
+            <button class="secondary-btn"
+              @click=${() => this._reschedule(c.id, [member.id], { to: date })}>${choreEmoji(c)} ${c.title}</button>
+          `)}
+          ${options.length ? nothing : html`<span class="empty-inline">No other recurring chores to add.</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  _renderChangePanel(member, date, item) {
+    if (!item) return nothing;
+    const chore = this._data.chores.find(c => c.id === item.choreId);
+    const selected = this._uiState.schedule;
+    const memberIds = this._choreMemberIds(chore);
+    const targets = selected.everyone ? memberIds : [member.id];
+    const gone = item.status === 'skipped' || item.status === 'movedAway';
+    const state = chore.memberStates?.[member.id];
+    const locked = !gone && date === this._data.today && (state?.completed || state?.pending);
+
+    return html`
+      <div class="week-panel">
+        <div class="form-title">${choreEmoji(chore)} ${chore.title}</div>
+        ${memberIds.length > 1 ? html`
+          <label class="assign-item">
+            <input type="checkbox" .checked=${selected.everyone}
+              @change=${e => this._setState({ schedule: { ...selected, everyone: e.target.checked } })} />
+            Everyone on this chore
+          </label>
+        ` : nothing}
+        ${locked ? html`<div class="form-hint">Already done or awaiting approval today, so it can't be moved or skipped.</div>` : nothing}
+        ${!gone && !locked ? html`
+          <div class="form-hint">Move to:</div>
+          <div class="panel-actions">
+            ${this._data.week.filter(day => day.date !== date).map(day => html`
+              <button class="secondary-btn"
+                @click=${() => this._reschedule(chore.id, targets, { from: date, to: day.date })}>${this._dayLabel(day.date)}</button>
+            `)}
+          </div>
+        ` : nothing}
+        <div class="panel-actions">
+          ${!gone && !locked ? html`
+            <button class="danger-btn"
+              @click=${() => this._reschedule(chore.id, targets, { from: date })}>Skip this once</button>
+          ` : nothing}
+          ${item.exceptionId ? html`
+            <button class="primary-btn" @click=${() => this._undoReschedule(chore, item, targets)}>Undo change</button>
+          ` : nothing}
+          <button class="secondary-btn" @click=${() => this._setState({ schedule: null })}>Close</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async _reschedule(choreId, memberIds, dates) {
+    const ok = await this._callService('reschedule_chore',
+      { chore_id: choreId, member_ids: memberIds, ...dates }, true);
+    if (ok) this._setState({ schedule: null });
+  }
+
+  async _undoReschedule(chore, item, memberIds) {
+    // "Everyone" undoes the matching change for each of the selected members.
+    const matches = (chore.exceptions || []).filter(e => e.id === item.exceptionId ||
+      (memberIds.includes(e.memberId) && e.from === item.from && e.to === item.to));
+    for (const { id } of matches) {
+      if (!await this._callService('undo_reschedule', { chore_id: chore.id, exception_id: id }, true)) return;
+    }
+    this._setState({ schedule: null });
   }
 
   async _saveMember(editing) {
@@ -1107,6 +1270,36 @@ class ChoreTrackerLiteCard extends LitElement {
     .admin-item-title { font-size: 0.97rem; font-weight: 600; }
     .admin-item-meta { font-size: 0.81rem; color: var(--secondary-text-color, #777); margin-top: 2px; }
     .admin-item-actions { display: flex; gap: 4px; }
+
+    /* WEEK VIEW */
+    .member-expand {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+      background: none; border: none; padding: 0; cursor: pointer; text-align: left;
+      color: inherit; font: inherit;
+    }
+    .expand-caret { color: var(--secondary-text-color, #777); }
+    .week { display: flex; flex-direction: column; padding: 0 4px 6px; }
+    .week-day { border-bottom: 1px solid var(--divider-color, #e8e8e8); padding: 6px 0; }
+    .week-day:last-child { border-bottom: none; }
+    .week-row { display: flex; align-items: center; gap: 8px; }
+    .week-label { width: 52px; flex-shrink: 0; font-size: 0.83rem; font-weight: 700; }
+    .week-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%;
+      min-height: 34px; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+      background: var(--secondary-background-color, #f5f5f5);
+      border: 1.5px solid var(--divider-color, #ddd);
+      color: var(--primary-text-color, #333); font: inherit; font-size: 0.86rem; text-align: left;
+    }
+    .chip:disabled { cursor: default; opacity: 0.6; }
+    .chip.changed { border-color: #0288D1; }
+    .chip.gone { border-style: dashed; opacity: 0.65; }
+    .chip.gone .chip-title { text-decoration: line-through; }
+    .chip-note { font-size: 0.74rem; font-weight: 700; color: #0288D1; }
+    .chip.selected, .add-day.selected { outline: 2px solid #4FC3F7; }
+    .add-day { flex-shrink: 0; }
+    .week-panel { display: flex; flex-direction: column; gap: 7px; padding: 8px 0 2px; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .edit-form { display: flex; flex-direction: column; gap: 7px; }
     .emoji-input-row { display: flex; gap: 8px; align-items: center; }
     .emoji-input-row .form-input { flex: 1; min-width: 0; }

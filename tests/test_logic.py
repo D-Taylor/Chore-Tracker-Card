@@ -292,6 +292,149 @@ def test_catchup_biweekly_before_anchor_and_after_missed_occurrence():
     assert item["memberStates"]["m1"] == {"completed": False, "lastResetDate": "2026-08-15"}
 
 
+# ── one-off changes ──────────────────────────────────────────────────────────
+# TODAY is a Saturday; DAY(n) is n days later.
+
+def DAY(offset):
+    return TODAY + timedelta(days=offset)
+
+
+def weekly(**kwargs):
+    """A chore normally due on DAY(2)."""
+    return chore(recurrence="weekly", recurrenceDays=[(DOW + 2) % 7], **kwargs)
+
+
+def change(item, source=None, target=None, members=("m1",)):
+    ids = (f"e{n}" for n in range(len(item.get("exceptions", [])), 100))
+    logic.reschedule_chore(
+        item, list(members), None if source is None else DAY(source),
+        None if target is None else DAY(target), TODAY, lambda: next(ids),
+    )
+
+
+def due_days(item, member="m1"):
+    return [n for n in range(7) if logic.is_chore_due_for(item, member, DAY(n))]
+
+
+def rejected(*args, **kwargs):
+    try:
+        change(*args, **kwargs)
+    except ValueError:
+        return True
+    return False
+
+
+def test_move_skip_and_add_affect_only_that_member():
+    item = weekly(assignedTo=["m1", "m2"])
+    change(item, source=2, target=3)
+    assert (due_days(item), due_days(item, "m2")) == ([3], [2])
+    change(item, source=2, members=["m2"])
+    assert due_days(item, "m2") == []
+    change(item, target=5, members=["guest"])
+    assert due_days(item, "guest") == [5]
+    assert logic.chore_member_ids(item) == ["m1", "m2", "guest"]
+
+
+def test_moving_again_rewrites_and_moving_back_clears():
+    item = weekly()
+    change(item, source=2, target=3)
+    change(item, source=3, target=4)
+    assert [(e["from"], e["to"]) for e in item["exceptions"]] == [
+        (logic.date_key(DAY(2)), logic.date_key(DAY(4)))
+    ]
+    change(item, source=4, target=2)
+    assert item["exceptions"] == []
+
+
+def test_skipping_removes_added_moved_and_merged_occurrences():
+    item = weekly()
+    change(item, target=4)
+    change(item, source=4)
+    assert (due_days(item), item["exceptions"]) == ([2], [])
+    item = chore(recurrence="weekly", recurrenceDays=[(DOW + 2) % 7, (DOW + 3) % 7])
+    change(item, source=2, target=3)  # merges with the regular DAY(3)
+    assert due_days(item) == [3]
+    change(item, source=3)
+    assert due_days(item) == []
+    change(item, target=2)  # adding a skipped day simply restores it
+    assert due_days(item) == [2]
+
+
+def test_invalid_changes_are_rejected():
+    item = weekly()
+    assert rejected(item, source=1)              # not on that day
+    assert rejected(item, target=2)              # already on that day
+    assert rejected(item, source=2, target=2)
+    assert rejected(item, source=2, target=7)    # outside the window
+    assert rejected(item, target=-1)
+    assert rejected(chore(recurrence="none"), source=0)
+    assert "exceptions" not in item
+
+
+def test_chore_ticked_today_cannot_be_moved_skipped_or_undone():
+    done = {"m1": {"completed": True, "completedDate": TODAY_KEY}}
+    item = chore(memberStates=done)
+    assert rejected(item, source=0)
+    item = weekly(memberStates=done)
+    item["exceptions"] = [{"id": "x", "memberId": "m1", "from": None, "to": TODAY_KEY}]
+    try:
+        logic.undo_reschedule(item, "x", TODAY)
+        raise AssertionError("expected a rejection")
+    except ValueError:
+        pass
+    item["memberStates"] = {}
+    logic.undo_reschedule(item, "x", TODAY)
+    assert item["exceptions"] == []
+
+
+def test_resets_follow_one_off_changes():
+    old = {"completed": True, "lastResetDate": logic.date_key(DAY(-5))}
+    for recurrence in (
+        {"recurrence": "weekly", "recurrenceDays": [(DOW + 2) % 7]},
+        {"recurrence": "biweekly", "recurrenceStart": logic.date_key(DAY(2))},
+    ):
+        item = chore(**recurrence, memberStates={"m1": dict(old), "guest": dict(old)})
+        data = base_data()
+        data["chores"] = [item]
+        change(item, source=2)
+        change(item, target=3, members=["guest"])
+        logic.check_recurrence_resets(data, DAY(2))
+        assert item["memberStates"]["m1"]["completed"] is True      # skipped: no reset
+        logic.check_recurrence_resets(data, DAY(3))
+        assert item["memberStates"]["guest"]["completed"] is False  # added: reset
+
+
+def test_old_changes_are_pruned_and_current_ones_survive_reload():
+    data = base_data()
+    keep = {"id": "new", "memberId": "m1", "from": YESTERDAY, "to": None}
+    data["chores"] = [chore(exceptions=[
+        {"id": "old", "memberId": "m1", "from": logic.date_key(DAY(-63)), "to": None},
+        keep,
+        {"id": "bad", "memberId": "m1", "from": "nonsense", "to": None},
+        {"id": "ghost", "memberId": "ghost", "from": None, "to": TODAY_KEY},
+    ])]
+    data = logic.sanitize_data(data)
+    assert [e["id"] for e in data["chores"][0]["exceptions"]] == ["old", "new"]
+    assert logic.check_recurrence_resets(data, TODAY)
+    assert data["chores"][0]["exceptions"] == [keep]
+
+
+def test_week_and_today_lists_reflect_changes():
+    data = base_data()
+    data["members"].append({"id": "m2", "name": "Sarah", "avatar": ""})
+    item = chore(recurrence="weekly", recurrenceDays=[DOW])
+    data["chores"] = [item]
+    change(item, source=0, target=1)
+    change(item, target=0, members=["m2"])
+    week = logic.week_schedule(data, TODAY)
+    assert [i["status"] for i in week[0]["members"]["m1"]] == ["movedAway"]
+    assert [i["status"] for i in week[1]["members"]["m1"]] == ["moved"]
+    assert [i["status"] for i in week[0]["members"]["m2"]] == ["added"]
+    assert logic.member_chores(data, "m1", TODAY) == []
+    assert len(logic.member_chores(data, "m2", TODAY)) == 1
+    assert logic.due_chore_ids(data, TODAY) == ["c"]
+
+
 # ── migration / sanitize ─────────────────────────────────────────────────────
 
 def test_sanitize_drops_legacy_fields():

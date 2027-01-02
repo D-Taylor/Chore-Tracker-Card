@@ -103,6 +103,54 @@ class RecurrenceServicesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(attributes["today"], "2026-01-17")
         self.assertEqual(attributes["due_chore_ids"], ["due"])
 
+    async def test_reschedule_undo_and_cleanup(self):
+        chore = {"id": "c", "title": "Trash", "recurrence": "weekly", "recurrenceDays": [4],
+                 "assignedTo": ["a"],
+                 "memberStates": {"b": {"completed": True, "lastResetDate": "2026-12-25"}}}
+        store = SimpleNamespace(
+            data={"members": [{"id": "a"}, {"id": "b"}], "chores": [chore], "settings": {}},
+            async_schedule_save=Mock(),
+        )
+        service = ChoreTrackerLiteServices(SimpleNamespace(), store, "entry")
+
+        def call(name, **data):
+            return getattr(service, name)(
+                SimpleNamespace(data=SERVICE_SCHEMAS[name]({"chore_id": "c", **data})))
+
+        def changes():
+            return [(e["memberId"], e["from"], e["to"]) for e in chore.get("exceptions", [])]
+
+        today = date(2027, 1, 5)  # Tuesday
+        with patch("custom_components.chore_tracker_lite.services.async_dispatcher_send"), \
+                patch("custom_components.chore_tracker_lite.services._today", return_value=today):
+            await call("reschedule_chore", **{"from": "2027-01-07", "to": "2027-01-08"})
+            await call("reschedule_chore", member_ids=["b"], to="2027-01-05")
+            self.assertEqual(changes(), [
+                ("a", "2027-01-07", "2027-01-08"), ("b", None, "2027-01-05"),
+            ])
+            self.assertFalse(chore["memberStates"]["b"]["completed"])
+            await call("reset_chore", member_ids=["b"])
+            with self.assertRaises(ServiceValidationError):
+                await call("reschedule_chore", **{"from": "2027-01-06"})
+
+            # Saving an unchanged schedule keeps changes; a new one drops moves only.
+            await call("update_chore", recurrence="weekly", recurrence_days=[4])
+            self.assertEqual(len(changes()), 2)
+            await call("update_chore", recurrence="weekly", recurrence_days=[3])
+            self.assertEqual(changes(), [("b", None, "2027-01-05")])
+            await call("undo_reschedule", exception_id=chore["exceptions"][0]["id"])
+            self.assertEqual(changes(), [])
+
+            await call("reschedule_chore", to="2027-01-09")
+            await call("update_chore", assigned_to=[])
+            self.assertEqual(changes(), [])
+            await call("reschedule_chore", member_ids=["b"], to="2027-01-09")
+            await service.delete_member(SimpleNamespace(data={"member_id": "b"}))
+            self.assertEqual(changes(), [])
+        for data in ({}, {"from": "tomorrow"}):
+            with self.assertRaises(vol.Invalid):
+                SERVICE_SCHEMAS["reschedule_chore"]({"chore_id": "c", **data})
+
     async def test_reset_selected_single_and_all_members(self):
         chore = {
             "id": "c", "recurrence": "daily", "assignedTo": ["a", "b"],

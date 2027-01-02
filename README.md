@@ -11,6 +11,7 @@ A Home Assistant custom card for tracking family chores as a simple shared check
 - **Recurrence** — One-time, daily, weekdays, selected weekdays, every two weeks, or monthly
 - **Optional Approval** — Require parent approval for every chore or only selected chores
 - **Day-Scheduled Chores** — A chore set for Tuesday and Wednesday only appears on those days; daily and weekday chores reset at your local midnight
+- **One-off Changes** — Move, skip or add a chore for a single day, per person, without editing its schedule
 - **Visual Editor** — Configure title and password right in the dashboard UI editor, no YAML needed
 - **Instant Cross-device Sync** — Data lives in Home Assistant: every device updates live and checking off a chore never reloads the dashboard
 - **Admin Console** — Parent console (password-gated) for managing members and chores
@@ -41,10 +42,10 @@ recorder:
 ### Entities
 | Entity | State | Attributes |
 | --- | --- | --- |
-| `sensor.chore_tracker_lite_data` | number of chores | members, chores, approval settings, today, and IDs of chores due today |
+| `sensor.chore_tracker_lite_data` | number of chores | members, chores, approval settings, today, IDs of chores due today (overall and per member), and the 7-day schedule |
 | `sensor.chore_tracker_lite_<member>` | chores done today | `member_id`, `chores_total`, `chores_done`, `all_done`, `pending_count` |
 
-Every action the card takes goes through a service under `chore_tracker_lite.*` (`toggle_chore`, `approve_chore`, `reject_chore`, `reset_chore`, `reorder_chore`, `set_settings`, `add_chore`, `update_chore`, `delete_chore`, `add_member`, `update_member`, `delete_member`), so automations and scripts can drive it too. `reset_chore` accepts an optional `member_id` or `member_ids` list, and resets all assigned members if neither is supplied. `reorder_chore` accepts either a zero-based `target_index` or the legacy `delta` swap offset.
+Every action the card takes goes through a service under `chore_tracker_lite.*` (`toggle_chore`, `approve_chore`, `reject_chore`, `reset_chore`, `reorder_chore`, `set_settings`, `add_chore`, `update_chore`, `delete_chore`, `reschedule_chore`, `undo_reschedule`, `add_member`, `update_member`, `delete_member`), so automations and scripts can drive it too. `reset_chore` accepts an optional `member_id` or `member_ids` list, and resets all assigned members if neither is supplied. `reorder_chore` accepts either a zero-based `target_index` or the legacy `delta` swap offset.
 
 ## Configuration
 
@@ -111,6 +112,30 @@ So a chore set for **Tue + Wed** is simply absent from everyone's list on Monday
 For monthly dates beyond the end of a shorter month, the chore falls on that
 month's last day. A monthly weekday can be the first, second, third, fourth, or
 last occurrence of that weekday.
+
+## One-off changes
+
+In the admin console, open **Members** and tap a name to see that person's next
+seven days (today included).
+
+- Tap a chore to **move** it to another day, **skip** it once, or **undo** an earlier change. For shared chores, tick **Everyone on this chore** to change it for all of them.
+- Tap **＋** on a day to add any recurring chore, including one the person isn't usually assigned.
+
+The chore's regular schedule is not changed. One-time chores can't be moved, and
+a chore already done or awaiting approval today can't be moved or skipped.
+Changing a chore's regular schedule drops its moves and skips but keeps added
+days. Unassigning someone drops their changes for that chore.
+
+Automations can use `reschedule_chore` with `from` and `to` (move), only `from`
+(skip) or only `to` (add). Omit `member_ids` to change it for everyone on the chore:
+
+```yaml
+action: chore_tracker_lite.reschedule_chore
+data:
+  chore_id: "1a2b3c4d"
+  from: "2027-01-07"
+  to: "2027-01-08"
+```
 
 ## Approval and automations
 

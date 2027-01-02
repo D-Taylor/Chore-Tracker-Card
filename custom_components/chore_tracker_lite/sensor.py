@@ -124,10 +124,15 @@ class ChoreTrackerLiteDataSensor(ChoreTrackerLiteBase):
                 "chores": data.get("chores") or [],
                 "settings": data.get("settings") or {"require_approval": False},
                 "today": logic.date_key(today),
-                "due_chore_ids": [
-                    chore["id"] for chore in data.get("chores") or []
-                    if logic.is_chore_due_on(chore, today)
-                ],
+                "due_chore_ids": logic.due_chore_ids(data, today),
+                "due_by_member": {
+                    member["id"]: [
+                        chore["id"]
+                        for chore in logic.member_chores(data, member["id"], today)
+                    ]
+                    for member in data.get("members") or []
+                },
+                "week": logic.week_schedule(data, today),
             }
         )
 
